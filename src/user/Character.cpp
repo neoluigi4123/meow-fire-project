@@ -70,11 +70,6 @@ namespace P64::Script::C4E8B9D13A5C0760
     float sy = inp.stick_y / STICK_MAX;
     float len = std::sqrt(sx * sx + sy * sy);
 
-    if(inp.btn.z)
-    {
-      body.debugDraw();
-    }
-
     if (len > 0.08f) {
 
     if (len > 1.0f) {
@@ -94,6 +89,11 @@ namespace P64::Script::C4E8B9D13A5C0760
       body.inputVelocity = {};
     }
     body.moveAndSlide(deltaTime);
+
+        if(inp.btn.z)
+    {
+      body.debugDraw();
+    }
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
