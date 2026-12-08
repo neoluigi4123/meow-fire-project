@@ -108,66 +108,6 @@
         "components": [
           {
             "data": {
-              "aspect": 0.0,
-              "far": 100.0,
-              "fov": 65.0,
-              "mode": 0,
-              "near": 1.0,
-              "orthoSize": 0.029999999329447746,
-              "projection": 0,
-              "targetMode": 0,
-              "targetObjUUID": 0,
-              "visMask": 255,
-              "vpOffset": [
-                0,
-                0
-              ],
-              "vpSize": [
-                320,
-                240
-              ],
-              "worldOffset": [
-                0.0,
-                0.0,
-                0.0
-              ]
-            },
-            "enabled": true,
-            "id": 3,
-            "name": "Camera",
-            "uuid": 591397515709753079
-          }
-        ],
-        "enabled": true,
-        "name": "Camera",
-        "pos": [
-          -2.700000047683716,
-          2.299999952316284,
-          1.399999976158142
-        ],
-        "propOverrides": {},
-        "proportionalScale": false,
-        "rot": [
-          -0.2863267958164215,
-          -0.49780282378196716,
-          -0.17839360237121582,
-          0.79899001121521
-        ],
-        "scale": [
-          0.9999967217445374,
-          0.9999942183494568,
-          0.9999811053276062
-        ],
-        "selectable": true,
-        "uuid": 2593312191,
-        "uuidPrefab": 0,
-        "visMask": 1
-      },
-      {
-        "children": [],
-        "components": [
-          {
-            "data": {
               "color": [
                 0.3904136121273041,
                 0.43967923521995544,
@@ -279,10 +219,10 @@
                 ],
                 "lighting": false,
                 "prim": [
-                  1.0,
-                  1.0,
-                  1.0,
-                  1.0
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
                 ],
                 "setDepth": false,
                 "setEnv": false,
@@ -296,11 +236,157 @@
             "enabled": true,
             "id": 1,
             "name": "Model (Static)",
-            "uuid": 1194680501142561258
+            "uuid": 9799223047449646104
+          },
+          {
+            "data": {
+              "bounce": 0.0,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 1,
+              "maskWrite": 1,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 7400580837561300386
+          },
+          {
+            "data": {
+              "centerOffset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "collTypes": 1,
+              "floorMaxAngle": 0.785398006439209,
+              "floorSnapDistance": 0.30000001192092896,
+              "followFloor": true,
+              "gravity": 30.0,
+              "height": 2.0,
+              "maxFallSpeed": 55.0,
+              "maxSlides": 4,
+              "radius": 0.5,
+              "readMask": 1,
+              "stepHeight": 0.25,
+              "up": [
+                0.0,
+                1.0,
+                0.0
+              ]
+            },
+            "enabled": true,
+            "id": 12,
+            "name": "Character-Body",
+            "uuid": 12598002347278748930
           }
         ],
         "enabled": true,
-        "name": "Box",
+        "name": "Character",
+        "pos": [
+          0.05665653571486473,
+          9.28631591796875,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 861310075,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 13630124565975119282
+          },
+          {
+            "data": {
+              "bounce": 0.0,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 1,
+              "maskWrite": 1,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 10311518942904849438
+          }
+        ],
+        "enabled": true,
+        "name": "Plane",
         "pos": [
           0.0,
           0.0,
@@ -315,12 +401,72 @@
           1.0
         ],
         "scale": [
-          0.3199999928474426,
-          0.3199999928474426,
-          0.3199999928474426
+          3.2437613010406494,
+          0.09716015309095383,
+          4.573058128356934
         ],
         "selectable": true,
-        "uuid": 1407552857,
+        "uuid": 3390500151,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "aspect": 0.0,
+              "far": 100.0,
+              "fov": 65.0,
+              "mode": 0,
+              "near": 1.0,
+              "orthoSize": 0.029999999329447746,
+              "projection": 0,
+              "targetMode": 0,
+              "targetObjUUID": 0,
+              "visMask": 255,
+              "vpOffset": [
+                0,
+                0
+              ],
+              "vpSize": [
+                320,
+                240
+              ],
+              "worldOffset": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "enabled": true,
+            "id": 3,
+            "name": "Camera",
+            "uuid": 591397515709753079
+          }
+        ],
+        "enabled": true,
+        "name": "Camera",
+        "pos": [
+          -7.6816229820251465,
+          13.004802703857422,
+          3.8737781047821045
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          -0.0666932463645935,
+          -0.5271672606468201,
+          -0.04155314341187477,
+          0.8461205959320068
+        ],
+        "scale": [
+          0.9999974370002747,
+          0.9999955892562866,
+          2.000868558883667
+        ],
+        "selectable": true,
+        "uuid": 2593312191,
         "uuidPrefab": 0,
         "visMask": 1
       }
