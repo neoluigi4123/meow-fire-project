@@ -1,5 +1,6 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
+#include <cmath>
 
 namespace P64::Script::CACAFE243E551136
 {
@@ -27,6 +28,19 @@ namespace P64::Script::CACAFE243E551136
     // Until the next or an empty group ends it.
     //
     // Other types can be used but are not exposed in the editor.
+
+    [[P64::Name("Player")]]
+    ObjectRef player;
+    [[P64::Name("Step X")]]
+    float stepX = 10.0f;
+    [[P64::Name("Step Z")]]
+    float stepZ = 10.0f;
+    [[P64::Name("Slide Speed")]]
+    float slideSpeed = 8.0f;
+    
+    fm_vec3_t initialPos;
+    float curX;
+    float curZ;
   );
 
   // The following functions are called by the engine at different points in the object's lifecycle.
@@ -35,6 +49,9 @@ namespace P64::Script::CACAFE243E551136
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
+    data->initialPos = obj.pos;
+    data->curX = 0.0f;
+    data->curZ = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -45,7 +62,24 @@ namespace P64::Script::CACAFE243E551136
   void update(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, put your main logic here
-    
+    Object* playerObj = data->player.get();
+    if (!playerObj) return;
+
+    fm_vec3_t playerPos = playerObj->pos;
+    float targetGridX = floorf(playerPos.x / data->stepX);
+    float targetGridZ = floorf(playerPos.z / data->stepZ);
+
+    float blend = data->slideSpeed * deltaTime;
+    if (blend > 1.0f) 
+    {
+      blend = 1.0f;
+    }
+
+    data->curX += (targetGridX - data->curX) * blend;
+    data->curZ += (targetGridZ - data->curZ) * blend;
+
+    obj.pos.x = data->initialPos.x + (data->curX * data->stepX) + (data->stepX / 2.0f);
+    obj.pos.z = data->initialPos.z + (data->curZ * data->stepZ) + (data->stepZ / 2.0f);
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
