@@ -272,8 +272,14 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
+                "baseScale": "0,0,0",
+                "fallingStretch": " 1.4f",
+                "groundSquash": " 0.6f",
+                "moveStretch": " 1.5f",
                 "speed": "4",
-                "stickMax": "100"
+                "stickMax": "100",
+                "stretch_speed": " 12.0f",
+                "wallSquash": " 0.6f"
               },
               "script": 14188794934309160800
             },
