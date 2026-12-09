@@ -272,7 +272,7 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
-                "speed": "20",
+                "speed": "4",
                 "stickMax": "100"
               },
               "script": 14188794934309160800
@@ -287,7 +287,7 @@
         "name": "Character",
         "pos": [
           0.05665653571486473,
-          9.28631591796875,
+          3.5398402214050293,
           0.024829626083374023
         ],
         "propOverrides": {},
@@ -299,9 +299,9 @@
           1.0
         ],
         "scale": [
-          1.0,
-          1.0,
-          1.0
+          0.30000001192092896,
+          0.30000001192092896,
+          0.30000001192092896
         ],
         "selectable": true,
         "uuid": 861310075,
@@ -361,22 +361,22 @@
         "enabled": true,
         "name": "Camera",
         "pos": [
-          -0.0827055424451828,
-          22.253206253051758,
-          17.37833023071289
+          0.0,
+          5.739208221435547,
+          3.6610000133514404
         ],
         "propOverrides": {},
         "proportionalScale": false,
         "rot": [
-          -0.4987282156944275,
-          0.008595135062932968,
-          -0.0060134935192763805,
-          0.8666949272155762
+          -0.5234594941139221,
+          0.0,
+          0.0,
+          0.8520505428314209
         ],
         "scale": [
           0.999995231628418,
-          0.9999881982803345,
-          2.0008747577667236
+          0.9999878406524658,
+          2.0008749961853027
         ],
         "selectable": true,
         "uuid": 2593312191,
@@ -455,12 +455,336 @@
           1.0
         ],
         "scale": [
-          4.0,
-          4.0,
-          4.0
+          1.0,
+          1.0,
+          1.0
         ],
         "selectable": true,
         "uuid": 2802048546,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 2016322364,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          0.0,
+          0.0,
+          -10.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 2815032559,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          10.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 4287771982,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          -10.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 1275134184,
         "uuidPrefab": 0,
         "visMask": 1
       }

@@ -66,8 +66,8 @@ namespace P64::Script::CACAFE243E551136
     if (!playerObj) return;
 
     fm_vec3_t playerPos = playerObj->pos;
-    float targetGridX = floorf(playerPos.x / data->stepX);
-    float targetGridZ = floorf(playerPos.z / data->stepZ);
+    float targetGridX = floorf((playerPos.x + data->stepX / 2) / data->stepX);
+    float targetGridZ = floorf((playerPos.z + data->stepX / 2)/ data->stepZ);
 
     float blend = data->slideSpeed * deltaTime;
     if (blend > 1.0f) 
@@ -78,8 +78,8 @@ namespace P64::Script::CACAFE243E551136
     data->curX += (targetGridX - data->curX) * blend;
     data->curZ += (targetGridZ - data->curZ) * blend;
 
-    obj.pos.x = data->initialPos.x + (data->curX * data->stepX) + (data->stepX / 2.0f);
-    obj.pos.z = data->initialPos.z + (data->curZ * data->stepZ) + (data->stepZ / 2.0f);
+    obj.pos.x = data->initialPos.x + (data->curX * data->stepX);
+    obj.pos.z = data->initialPos.z + (data->curZ * data->stepZ);
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
