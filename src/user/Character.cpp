@@ -2,6 +2,7 @@
 #include "scene/sceneManager.h"
 #include "scene/components/charBody.h"
 #include <cmath>
+#include "scene/components/animModel.h"
 
 static float springStep(float current, float target, float &vel, float stiffness, float damping, float dt)
 // This calculate per step the change of value to respect bouncy/spring like physics for proper squash n streeeeetch
@@ -11,6 +12,17 @@ static float springStep(float current, float target, float &vel, float stiffness
   if (damp < 0.0f) damp = 0.0f;
   vel *= damp;
   return current + vel * dt;
+}
+
+static constexpr int16_t ANIM_RUNNING = 0;
+static constexpr int16_t ANIM_PUNCH = 1;
+static constexpr int16_t ANIM_IDLE = 2;
+
+static inline void setAnim(P64::Object &obj, int16_t idx)
+{
+  if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
+    if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+  }
 }
 
 namespace P64::Script::C4E8B9D13A5C0760
@@ -213,7 +225,8 @@ namespace P64::Script::C4E8B9D13A5C0760
       }
       targetVx = sx * data->speed;
       targetVz = -sy * data->speed;
-    }
+      setAnim(obj, ANIM_RUNNING);
+    } else {setAnim(obj, ANIM_IDLE);}
 
     if(data->bounceLockTimer <= 0.0f)
     {

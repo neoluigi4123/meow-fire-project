@@ -144,7 +144,7 @@
           1.0,
           1.0
         ],
-        "selectable": true,
+        "selectable": false,
         "uuid": 2808468358,
         "uuidPrefab": 0,
         "visMask": 1
@@ -206,14 +206,14 @@
                 0.0
               ],
               "collTypes": 255,
-              "floorMaxAngle": 0.785398006439209,
+              "floorMaxAngle": 0.9599310755729675,
               "floorSnapDistance": 0.30000001192092896,
               "followFloor": true,
               "gravity": 30.0,
               "height": 2.0,
               "maxFallSpeed": 55.0,
               "maxSlides": 4,
-              "radius": 0.5,
+              "radius": 0.30000001192092896,
               "readMask": 1,
               "stepHeight": 0.25,
               "up": [
@@ -232,7 +232,7 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
-                "accel": " 5.0f",
+                "accel": " 4.0f",
                 "baseScale": "0,0,0",
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
@@ -243,15 +243,15 @@
                 "iceAccel": " 4.0f",
                 "iceFriction": " 2.0f",
                 "maxZoomiesSpeed": "12.0f",
-                "motionStretch": " 0.05f",
+                "motionStretch": "0.03f",
                 "moveStretch": " 1.5f",
-                "speed": "15.0f",
-                "squashImpulse": "2.5f",
+                "speed": "20.0f",
+                "squashImpulse": "2.0f",
                 "stickMax": "80.0f",
-                "stretchDamping": " 12.0f",
-                "stretchStiffness": " 220.0f",
+                "stretchDamping": " 15.0f",
+                "stretchStiffness": " 260.0f",
                 "stretch_speed": " 12.0f",
-                "turnSpeed": " 12.0f",
+                "turnSpeed": " 8.5f",
                 "wallSquash": " 0.6f",
                 "zoomies": "0",
                 "zoomiesBoost": " 2.0f"
@@ -306,9 +306,9 @@
         "enabled": true,
         "name": "Character",
         "pos": [
-          0.05665653571486473,
-          5.803872108459473,
-          0.024829626083374023
+          0.10000000149011612,
+          5.700000286102295,
+          0.0
         ],
         "propOverrides": {},
         "proportionalScale": false,
@@ -319,9 +319,9 @@
           1.0
         ],
         "scale": [
-          0.30000001192092896,
-          0.30000001192092896,
-          0.30000001192092896
+          0.4000000059604645,
+          0.4000000059604645,
+          0.4000000059604645
         ],
         "selectable": true,
         "uuid": 861310075,
