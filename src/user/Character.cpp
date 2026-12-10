@@ -3,14 +3,50 @@
 #include "scene/components/charBody.h"
 #include <cmath>
 
+static float springStep(float current, float target, float &vel, float stiffness, float damping, float dt)
+// This calculate per step the change of value to respect bouncy/spring like physics for proper squash n streeeeetch
+{
+  vel += (target - current) * stiffness * dt;
+  float damp = 1.0f - damping * dt;
+  if (damp < 0.0f) damp = 0.0f;
+  vel *= damp;
+  return current + vel * dt;
+}
 
 namespace P64::Script::C4E8B9D13A5C0760
 {
   P64_DATA(
     [[P64::Name("Speed")]]
-    float speed;
+    float speed = 2.5f;
     [[P64::Name("Max Stick Value")]]
-    float stickMax;
+    float stickMax = 80.0f;
+    [[P64::Name("Impact Impulse")]]
+    float squashImpulse = 2.0f;
+    [[P64::Name("Spring Stiffness")]]
+    float stretchStiffness = 220.0f;
+    [[P64::Name("Spring Damping")]]
+    float stretchDamping = 12.0f;
+    [[P64::Name("Motion Stretch")]]
+    float motionStretch = 0.03f;
+    [[P64::Name("Acceleration")]]
+    float accel = 4.0f;
+    [[P64::Name("Friction")]]
+    float friction = 2.0f;
+    [[P64::Name("Turn Speed")]]
+    float turnSpeed = 8.0f;
+
+    fm_vec3_t baseScale;
+    float x_stretch;
+    float y_stretch;
+    float z_stretch;
+    float x_stretch_vel = 0.0f;
+    float y_stretch_vel = 0.0f;
+    float z_stretch_vel = 0.0f;
+    float prevHorizSpeed = 0.0f;
+    float prevVertSpeed = 0.0f;
+    float velX = 0.0f;
+    float velZ = 0.0f;
+    float curYaw = 0.0f;
     // Put your arguments and runtime values bound to an object here.
     // If you need them to show up in the editor, add a [[P64::Name("...")]] attribute.
     //
@@ -42,12 +78,29 @@ namespace P64::Script::C4E8B9D13A5C0760
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
-    if (data->speed <= 0.0f) {
-      data->speed = 2.5f;
-    }
-    if (data->stickMax <= 0.0f) {
-      data->stickMax = 80.0f;
-    }
+
+    if (data->speed <= 0.0f) data->speed = 2.5f;
+    if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
+    if (data->squashImpulse <= 0.0f) data->squashImpulse = 2.0f;
+    if (data->stretchStiffness <= 0.0f) data->stretchStiffness = 220.0f;
+    if (data->stretchDamping <= 0.0f) data->stretchDamping = 12.0f;
+    if (data->motionStretch < 0.0f) data->motionStretch = 0.03f;
+    if (data->accel <= 0.0f) data->accel = 4.5f;
+    if (data->friction <= 0.0f) data->friction = 2.0f;
+    if (data->turnSpeed <= 0.0f) data->turnSpeed = 8.0f;
+
+    data->baseScale = obj.scale;
+    data->x_stretch = 1.0f;
+    data->y_stretch = 1.0f;
+    data->z_stretch = 1.0f;
+    data->x_stretch_vel = 0.0f;
+    data->y_stretch_vel = 0.0f;
+    data->z_stretch_vel = 0.0f;
+    data->prevHorizSpeed = 0.0f;
+    data->prevVertSpeed = 0.0f;
+    data->velX = 0.0f;
+    data->velZ = 0.0f;
+    data->curYaw = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -58,6 +111,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void update(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, put your main logic here
+
     float MOVE_SPEED = data->speed;
     float STICK_MAX = data->stickMax;
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
@@ -70,30 +124,91 @@ namespace P64::Script::C4E8B9D13A5C0760
     float sy = inp.stick_y / STICK_MAX;
     float len = std::sqrt(sx * sx + sy * sy);
 
+    float targetVx = 0.0f;
+    float targetVz = 0.0f;
+
     if (len > 0.08f) {
+      if (len > 1.0f) {
+        sx /= len;
+        sy /= len;
+      }
 
-    if (len > 1.0f) {
-      sx /= len;
-      sy /= len;
+      targetVx = sx * MOVE_SPEED;
+      targetVz = -sy * MOVE_SPEED;
+
+      // Smoothly turn into the slide (shortest-angle lerp)
+      float targetYaw = atan2f(sx, -sy);
+      float diff = targetYaw - data->curYaw;
+      while (diff >  3.14159265f) diff -= 6.2831853f;
+      while (diff < -3.14159265f) diff += 6.2831853f;
+
+      float turnBlend = data->turnSpeed * deltaTime;
+      if (turnBlend > 1.0f) turnBlend = 1.0f;
+      data->curYaw += diff * turnBlend;
+
+      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
     }
 
-    body.inputVelocity = {sx * MOVE_SPEED, 0.0f, -sy * MOVE_SPEED};
+    // Use Traction when holding the stick, Slide Friction when released
+    float rate = (len > 0.08f) ? data->accel : data->friction;
+    float blend = rate * deltaTime;
+    if (blend > 1.0f) blend = 1.0f;
 
-    fm_vec3_t cur_vel = body.getVelocity();
-    obj.scale.x = abs(cur_vel.x) / 15.0f + 1.0f;
-    obj.scale.y = abs(cur_vel.y) / 15.0f + 1.0f;
+    data->velX += (targetVx - data->velX) * blend;
+    data->velZ += (targetVz - data->velZ) * blend;
 
-    float yaw = atan2f(sx, -sy);
-    fm_quat_from_euler_zyx(&obj.rot, 0.0f, yaw, 0.0f);
-    } else {
-      body.inputVelocity = {};
-    }
+    body.inputVelocity = {data->velX, 0.0f, data->velZ};
+
+    fm_vec3_t prevPos = obj.pos; // Store objects positions before applying body movements;
     body.moveAndSlide(deltaTime);
 
-        if(inp.btn.z)
-    {
-      body.debugDraw();
-    }
+    if (deltaTime <= 0.0001f) return; // this avoids dividing by 0
+
+    // this is like using velocity, but since velocity don't resovles/returns a static object, we use the delta directly from obj.pos
+    float dx = (obj.pos.x - prevPos.x) / deltaTime;
+    float dy = (obj.pos.y - prevPos.y) / deltaTime;
+    float dz = (obj.pos.z - prevPos.z) / deltaTime;
+
+    data->velX = dx;
+    data->velZ = dz;
+
+    float horizSpeed = std::sqrt(dx * dx + dz * dz);
+    float vertSpeed  = std::fabs(dy);
+
+    float dHoriz = horizSpeed - data->prevHorizSpeed;
+    float dVert  = vertSpeed  - data->prevVertSpeed;
+    data->prevHorizSpeed = horizSpeed;
+    data->prevVertSpeed  = vertSpeed;
+
+    float horizKick = dHoriz * data->squashImpulse;
+    data->z_stretch_vel += horizKick;
+    data->x_stretch_vel -= horizKick * 0.5f;
+    data->y_stretch_vel -= horizKick * 0.5f;
+
+    float vertKick = dVert * data->squashImpulse;
+    data->y_stretch_vel += vertKick;
+    data->x_stretch_vel -= vertKick * 0.5f;
+    data->z_stretch_vel -= vertKick * 0.5f;
+
+    float stretchZ = horizSpeed * data->motionStretch;
+    float stretchY = vertSpeed  * data->motionStretch;
+    if (stretchZ > 0.35f) stretchZ = 0.35f;
+    if (stretchY > 0.35f) stretchY = 0.35f;
+
+    float targetZ = 1.0f + stretchZ - stretchY * 0.5f;
+    float targetY = 1.0f + stretchY - stretchZ * 0.5f;
+    float targetX = 1.0f - (stretchZ + stretchY) * 0.5f;
+
+    // Step the springs (Like lerp, but with bouncy/overshoot effect, not possible with simple lerp function)
+    float dt = (deltaTime > 0.05f) ? 0.05f : deltaTime;
+
+    data->x_stretch = springStep(data->x_stretch, targetX, data->x_stretch_vel, data->stretchStiffness, data->stretchDamping, dt);
+    data->y_stretch = springStep(data->y_stretch, targetY, data->y_stretch_vel, data->stretchStiffness, data->stretchDamping, dt);
+    data->z_stretch = springStep(data->z_stretch, targetZ, data->z_stretch_vel, data->stretchStiffness, data->stretchDamping, dt);
+
+    obj.scale.x = data->baseScale.x * data->x_stretch;
+    obj.scale.y = data->baseScale.y * data->y_stretch;
+    obj.scale.z = data->baseScale.z * data->z_stretch;
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
