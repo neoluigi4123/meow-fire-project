@@ -34,7 +34,15 @@ namespace P64::Script::C4E8B9D13A5C0760
     float friction = 2.0f;
     [[P64::Name("Turn Speed")]]
     float turnSpeed = 8.0f;
+    [[P64::Name("zoomies boost")]]
+    float zoomiesBoost = 1.25f;
+    [[P64::Name("max zoomies speed")]]
+    float maxZoomiesSpeed = 7.5f;
+    [[P64::Name("bounce steer lock")]]
+    float bounceSteerLock = 0.18f;
 
+    float bounceLockTimer = 0.0f;
+    float bounceCooldown = 0.0f;
     fm_vec3_t baseScale;
     float x_stretch;
     float y_stretch;
@@ -70,6 +78,8 @@ namespace P64::Script::C4E8B9D13A5C0760
     // Until the next or an empty group ends it.
     //
     // Other types can be used but are not exposed in the editor.
+    [[P64::Name("zoomies mode")]]
+    bool zoomies = false;
   );
 
   // The following functions are called by the engine at different points in the object's lifecycle.
@@ -101,6 +111,12 @@ namespace P64::Script::C4E8B9D13A5C0760
     data->velX = 0.0f;
     data->velZ = 0.0f;
     data->curYaw = 0.0f;
+
+    if (data->zoomiesBoost <= 0.0f) data->zoomiesBoost = 1.25f;
+      if(data->maxZoomiesSpeed <= 0.0f) data->maxZoomiesSpeed = 7.5f;
+      if(data->bounceSteerLock < 0.0f) data->bounceSteerLock = 0.18f;
+      data->bounceLockTimer = 0.0f;
+      data->bounceCooldown = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -112,65 +128,201 @@ namespace P64::Script::C4E8B9D13A5C0760
   {
     // this is called once every frame, put your main logic here
 
-    float MOVE_SPEED = data->speed;
-    float STICK_MAX = data->stickMax;
+    // float MOVE_SPEED = data->speed;
+    // float STICK_MAX = data->stickMax;
+    // auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    // if (!cb) return;
+
+    // auto &body = cb->getBody();
+    // auto inp = joypad_get_inputs(JOYPAD_PORT_1);
+
+    // float sx = inp.stick_x / STICK_MAX;
+    // float sy = inp.stick_y / STICK_MAX;
+    // float len = std::sqrt(sx * sx + sy * sy);
+
+    // float targetVx = 0.0f;
+    // float targetVz = 0.0f;
+
+    // if (len > 0.08f) {
+    //   if (len > 1.0f) {
+    //     sx /= len;
+    //     sy /= len;
+    //   }
+
+    //   targetVx = sx * MOVE_SPEED;
+    //   targetVz = -sy * MOVE_SPEED;
+
+    //   // Smoothly turn into the slide (shortest-angle lerp)
+    //   float targetYaw = atan2f(sx, -sy);
+    //   float diff = targetYaw - data->curYaw;
+    //   while (diff >  3.14159265f) diff -= 6.2831853f;
+    //   while (diff < -3.14159265f) diff += 6.2831853f;
+
+    //   float turnBlend = data->turnSpeed * deltaTime;
+    //   if (turnBlend > 1.0f) turnBlend = 1.0f;
+    //   data->curYaw += diff * turnBlend;
+
+    //   fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
+    // }
+
+    // // Use Traction when holding the stick, Slide Friction when released
+    // float rate = (len > 0.08f) ? data->accel : data->friction;
+    // float blend = rate * deltaTime;
+    // if (blend > 1.0f) blend = 1.0f;
+
+    // data->velX += (targetVx - data->velX) * blend;
+    // data->velZ += (targetVz - data->velZ) * blend;
+
+    // body.inputVelocity = {data->velX, 0.0f, data->velZ};
+
+    // fm_vec3_t prevPos = obj.pos; // Store objects positions before applying body movements;
+    // body.moveAndSlide(deltaTime);
+
+    // if (deltaTime <= 0.0001f) return; // this avoids dividing by 0
+
+    // // this is like using velocity, but since velocity don't resovles/returns a static object, we use the delta directly from obj.pos
+    // float dx = (obj.pos.x - prevPos.x) / deltaTime;
+    // float dy = (obj.pos.y - prevPos.y) / deltaTime;
+    // float dz = (obj.pos.z - prevPos.z) / deltaTime;
+
+    // data->velX = dx;
+    // data->velZ = dz;
+
+    if (deltaTime <= 0.0001f) return;
+
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
-    if (!cb) return;
-
+    if(!cb) return;
     auto &body = cb->getBody();
-    auto inp = joypad_get_inputs(JOYPAD_PORT_1);
 
-    float sx = inp.stick_x / STICK_MAX;
-    float sy = inp.stick_y / STICK_MAX;
+    if(data->bounceLockTimer > 0.0f) data->bounceLockTimer -= deltaTime;
+    if(data->bounceCooldown > 0.0f) data->bounceCooldown -= deltaTime;
+
+    auto inp = joypad_get_inputs(JOYPAD_PORT_1);
+    float sx = inp.stick_x / data->stickMax;
+    float sy = inp.stick_y / data->stickMax;
     float len = std::sqrt(sx * sx + sy * sy);
 
     float targetVx = 0.0f;
     float targetVz = 0.0f;
 
-    if (len > 0.08f) {
-      if (len > 1.0f) {
+    if (len > 0.08f)
+    {
+      if(len > 1.0f) {
         sx /= len;
         sy /= len;
       }
+      targetVx = sx * data->speed;
+      targetVz = -sy * data->speed;
+    }
 
-      targetVx = sx * MOVE_SPEED;
-      targetVz = -sy * MOVE_SPEED;
+    if(data->bounceLockTimer <= 0.0f)
+    {
+      float curSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
 
-      // Smoothly turn into the slide (shortest-angle lerp)
+      if(data->zoomies && curSpeed > data->speed && len > 0.08f)
+      {
+        float desiredDirX = sx;
+        float desiredDirZ = -sy;
+        float curDirX = data->velX / curSpeed;
+        float curDirZ = data->velZ / curSpeed;
+
+        float steerBlend = data->accel * deltaTime;
+        if(steerBlend > 1.0f) steerBlend = 1.0f;
+
+        float newDirX = curDirX + (desiredDirX - curDirX) * steerBlend;
+        float newDirZ = curDirZ + (desiredDirZ - curDirZ) * steerBlend;
+        float dirLen = std::sqrt(newDirX * newDirX + newDirZ * newDirZ);
+        if(dirLen > 0.0001f)
+        {
+          data->velX = (newDirX / dirLen) * curSpeed;
+          data->velZ = (newDirZ / dirLen) * curSpeed;
+        }
+      }else{
+        float rate = (len > 0.08f) ? data->accel : data->friction;
+        float blend = rate * deltaTime;
+        if(blend > 1.0f) blend = 1.0f;
+        data->velX += (targetVx - data->velX) * blend;
+        data->velZ += (targetVz - data->velZ) * blend;
+      }
+    }
+
+    float preVelX = data->velX;
+    float preVelZ = data->velZ;
+    float preSpeed = std::sqrt(preVelX * preVelX + preVelZ * preVelZ);
+
+    body.inputVelocity = {data->velX, 0.0f, data->velZ};
+
+    fm_vec3_t prevPos = obj.pos;
+    body.moveAndSlide(deltaTime);
+
+    float dx = (obj.pos.x - prevPos.x) / deltaTime;
+    float dy = (obj.pos.y - prevPos.y) / deltaTime;
+    float dz = (obj.pos.z - prevPos.z) / deltaTime;
+
+    bool bounced = false;
+    if(data->zoomies && data->bounceCooldown <= 0.0f && preSpeed > 0.5f)
+    {
+      float blockedX = dx - preVelX;
+      float blockedZ = dz - preVelZ;
+      float blockedLen = std::sqrt(blockedX * blockedX + blockedZ * blockedZ);
+
+      bool hitWallLike = !body.isOnFloor() || body.isOnSteepSurface() || (blockedLen > preSpeed * 0.35f);
+      if(hitWallLike && blockedLen > preSpeed * 0.25f)
+      {
+        float nx = blockedX / blockedLen;
+        float nz = blockedZ / blockedLen;
+        float dot = preVelX * nx + preVelZ * nz;
+
+        if(dot < 0.0f)
+        {
+          float refX = preVelX - 2.0f * dot * nx;
+          float refZ = preVelZ - 2.0f * dot * nz;
+          float refLen = std::sqrt(refX * refX + refZ * refZ);
+
+          if(refLen > 0.0001f)
+          {
+            float newSpeed = preSpeed * data->zoomiesBoost;
+            if(newSpeed > data->maxZoomiesSpeed) newSpeed = static_cast<float>(data->maxZoomiesSpeed);
+
+            data->velX = (refX / refLen) * newSpeed;
+            data->velZ = (refZ / refLen) * newSpeed;
+            data->bounceLockTimer = data->bounceSteerLock;
+            data->bounceCooldown = 0.08f;
+            bounced = true;
+          }
+        }
+      }
+    }
+
+    if(!bounced)
+    {
+      data->velX = dx;
+      data->velZ = dz;
+    }
+
+    float velSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
+    if((bounced || data->bounceLockTimer > 0.0f) && velSpeed > 0.1f)
+    {
+      float targetYaw = atan2f(data->velX, data->velZ);
+      float diff = targetYaw - data->curYaw;
+      while(diff > 3.14159265f) diff -= 6.2831853f;
+      while(diff < -3.14159265f) diff += 6.2831853f;
+
+      float turnBlend = (bounced ? 1.0f : data->turnSpeed * 2.0f * deltaTime);
+      if(turnBlend > 1.0f) turnBlend = 1.0f;
+      data->curYaw += diff * turnBlend;
+      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
+    }else if(len > 0.08f){
       float targetYaw = atan2f(sx, -sy);
       float diff = targetYaw - data->curYaw;
       while (diff >  3.14159265f) diff -= 6.2831853f;
       while (diff < -3.14159265f) diff += 6.2831853f;
 
       float turnBlend = data->turnSpeed * deltaTime;
-      if (turnBlend > 1.0f) turnBlend = 1.0f;
+      if(turnBlend > 1.0f) turnBlend = 1.0f;
       data->curYaw += diff * turnBlend;
-
       fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
     }
-
-    // Use Traction when holding the stick, Slide Friction when released
-    float rate = (len > 0.08f) ? data->accel : data->friction;
-    float blend = rate * deltaTime;
-    if (blend > 1.0f) blend = 1.0f;
-
-    data->velX += (targetVx - data->velX) * blend;
-    data->velZ += (targetVz - data->velZ) * blend;
-
-    body.inputVelocity = {data->velX, 0.0f, data->velZ};
-
-    fm_vec3_t prevPos = obj.pos; // Store objects positions before applying body movements;
-    body.moveAndSlide(deltaTime);
-
-    if (deltaTime <= 0.0001f) return; // this avoids dividing by 0
-
-    // this is like using velocity, but since velocity don't resovles/returns a static object, we use the delta directly from obj.pos
-    float dx = (obj.pos.x - prevPos.x) / deltaTime;
-    float dy = (obj.pos.y - prevPos.y) / deltaTime;
-    float dz = (obj.pos.z - prevPos.z) / deltaTime;
-
-    data->velX = dx;
-    data->velZ = dz;
 
     float horizSpeed = std::sqrt(dx * dx + dz * dz);
     float vertSpeed  = std::fabs(dy);
