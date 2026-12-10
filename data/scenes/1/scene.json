@@ -272,19 +272,24 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
+                "accel": " 5.0f",
                 "baseScale": "0,0,0",
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
                 "fallingStretch": " 1.4f",
+                "friction": "7.0f",
                 "groundSquash": " 0.6f",
+                "iceAccel": " 4.0f",
+                "iceFriction": " 2.0f",
                 "motionStretch": " 0.05f",
                 "moveStretch": " 1.5f",
                 "speed": "15.0f",
-                "squashImpulse": " 4.0f",
+                "squashImpulse": "2.5f",
                 "stickMax": "80.0f",
                 "stretchDamping": " 12.0f",
                 "stretchStiffness": " 220.0f",
                 "stretch_speed": " 12.0f",
+                "turnSpeed": " 12.0f",
                 "wallSquash": " 0.6f"
               },
               "script": 14188794934309160800
@@ -299,7 +304,7 @@
         "name": "Character",
         "pos": [
           0.05665653571486473,
-          3.5398402214050293,
+          5.803872108459473,
           0.024829626083374023
         ],
         "propOverrides": {},
@@ -327,7 +332,7 @@
             "data": {
               "aspect": 0.0,
               "far": 100.0,
-              "fov": 80.0,
+              "fov": 100.0,
               "mode": 1,
               "near": 1.0,
               "orthoSize": 0.029999999329447746,
@@ -374,21 +379,21 @@
         "name": "Camera",
         "pos": [
           0.0,
-          5.739208221435547,
-          3.6610000133514404
+          4.182002544403076,
+          0.7941564917564392
         ],
         "propOverrides": {},
         "proportionalScale": false,
         "rot": [
-          -0.5234594941139221,
+          -0.6508437991142273,
           0.0,
           0.0,
-          0.8520505428314209
+          0.7592116594314575
         ],
         "scale": [
           0.999995231628418,
-          0.9999878406524658,
-          2.0008749961853027
+          0.9999873042106628,
+          2.0008742809295654
         ],
         "selectable": true,
         "uuid": 2593312191,
