@@ -200,46 +200,6 @@
         "components": [
           {
             "data": {
-              "culling": false,
-              "layerIdx": 758828833,
-              "material": {
-                "depth": 0,
-                "env": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "fresnel": 0,
-                "fresnelColor": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "lighting": false,
-                "prim": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "setDepth": false,
-                "setEnv": false,
-                "setFresnel": false,
-                "setLighting": false,
-                "setPrim": false
-              },
-              "meshFilter": "",
-              "model": 17660758381478844321
-            },
-            "enabled": true,
-            "id": 1,
-            "name": "Model (Static)",
-            "uuid": 9799223047449646104
-          },
-          {
-            "data": {
               "centerOffset": [
                 0.0,
                 1.0,
@@ -302,6 +262,45 @@
             "id": 0,
             "name": "Code",
             "uuid": 10885165521829771728
+          },
+          {
+            "data": {
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "model": 16857554927770861840,
+              "previewAnimName": "Running"
+            },
+            "enabled": true,
+            "id": 10,
+            "name": "Model (Animated)",
+            "uuid": 16666222375767779656
           }
         ],
         "enabled": true,
