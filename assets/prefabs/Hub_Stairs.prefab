@@ -1,0 +1,85 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 9179847762770449705
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 10833438779527682455
+      },
+      {
+        "data": {
+          "maskRead": 1,
+          "maskWrite": 1,
+          "meshFilter": "",
+          "modelUUID": 9179847762770449705
+        },
+        "enabled": true,
+        "id": 4,
+        "name": "Collision-Mesh",
+        "uuid": 13996113143557698496
+      }
+    ],
+    "enabled": true,
+    "name": "Hub_Stairs",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": true,
+    "uuid": 1411712543,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 3821201827,
+  "version": 2
+}
