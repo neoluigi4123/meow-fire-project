@@ -238,7 +238,11 @@ namespace P64::Script::C4E8B9D13A5C0760
           data->velZ = (newDirZ / dirLen) * curSpeed;
         }
       }else{
-        float rate = (len > 0.08f) ? data->accel : data->friction;
+        float postFriction = data->friction;
+        if (data->zoomies){
+          postFriction = data->friction * 0.4f;
+        }
+        float rate = (len > 0.08f) ? data->accel : postFriction;
         float blend = rate * deltaTime;
         if(blend > 1.0f) blend = 1.0f;
         data->velX += (targetVx - data->velX) * blend;

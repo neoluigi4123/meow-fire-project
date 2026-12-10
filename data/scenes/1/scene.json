@@ -238,11 +238,11 @@
                 "bounceForce": " 6.0f",
                 "bounceSteerLock": " 0.18f",
                 "fallingStretch": " 1.4f",
-                "friction": "7.0f",
+                "friction": "14.0f",
                 "groundSquash": " 0.6f",
                 "iceAccel": " 4.0f",
                 "iceFriction": " 2.0f",
-                "maxZoomiesSpeed": " 7.5f",
+                "maxZoomiesSpeed": "12.0f",
                 "motionStretch": " 0.05f",
                 "moveStretch": " 1.5f",
                 "speed": "15.0f",
@@ -254,7 +254,7 @@
                 "turnSpeed": " 12.0f",
                 "wallSquash": " 0.6f",
                 "zoomies": "0",
-                "zoomiesBoost": " 1.25f"
+                "zoomiesBoost": " 2.0f"
               },
               "script": 14188794934309160800
             },
