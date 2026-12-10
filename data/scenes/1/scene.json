@@ -242,7 +242,7 @@
             "data": {
               "centerOffset": [
                 0.0,
-                0.0,
+                1.0,
                 0.0
               ],
               "collTypes": 255,
@@ -272,8 +272,25 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
-                "speed": "4",
-                "stickMax": "100"
+                "accel": " 5.0f",
+                "baseScale": "0,0,0",
+                "bounceDecay": " 10.0f",
+                "bounceForce": " 6.0f",
+                "fallingStretch": " 1.4f",
+                "friction": "7.0f",
+                "groundSquash": " 0.6f",
+                "iceAccel": " 4.0f",
+                "iceFriction": " 2.0f",
+                "motionStretch": " 0.05f",
+                "moveStretch": " 1.5f",
+                "speed": "15.0f",
+                "squashImpulse": "2.5f",
+                "stickMax": "80.0f",
+                "stretchDamping": " 12.0f",
+                "stretchStiffness": " 220.0f",
+                "stretch_speed": " 12.0f",
+                "turnSpeed": " 12.0f",
+                "wallSquash": " 0.6f"
               },
               "script": 14188794934309160800
             },
@@ -286,9 +303,165 @@
         "enabled": true,
         "name": "Character",
         "pos": [
-          0.05665653571486473,
-          3.5398402214050293,
-          0.024829626083374023
+          0.10000000149011612,
+          5.800000190734863,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.30000001192092896,
+          0.30000001192092896,
+          0.30000001192092896
+        ],
+        "selectable": true,
+        "uuid": 861310075,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "aspect": 0.0,
+              "far": 100.0,
+              "fov": 100.0,
+              "mode": 1,
+              "near": 1.0,
+              "orthoSize": 0.029999999329447746,
+              "projection": 0,
+              "targetMode": 0,
+              "targetObjUUID": 0,
+              "visMask": 255,
+              "vpOffset": [
+                0,
+                0
+              ],
+              "vpSize": [
+                320,
+                240
+              ],
+              "worldOffset": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "enabled": true,
+            "id": 3,
+            "name": "Camera",
+            "uuid": 591397515709753079
+          },
+          {
+            "data": {
+              "args": {
+                "player": "861310075",
+                "slideSpeed": "4.0f",
+                "stepX": "10.0f",
+                "stepZ": "10.0f"
+              },
+              "script": 14612771372575035702
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 14390995583027908025
+          }
+        ],
+        "enabled": true,
+        "name": "Camera",
+        "pos": [
+          0.0,
+          4.182002544403076,
+          0.7941564917564392
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          -0.6508437991142273,
+          0.0,
+          0.0,
+          0.7592116594314575
+        ],
+        "scale": [
+          0.999995231628418,
+          0.9999873042106628,
+          2.0008742809295654
+        ],
+        "selectable": true,
+        "uuid": 2593312191,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
         ],
         "propOverrides": {},
         "proportionalScale": false,
