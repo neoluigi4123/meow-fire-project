@@ -3,36 +3,42 @@
 #include "scene/components/charBody.h"
 #include <cmath>
 
+static float springStep(float current, float target, float &vel, float stiffness, float damping, float dt)
+// This calculate per step the change of value to respect bouncy/spring like physics for proper squash n streeeeetch
+{
+  vel += (target - current) * stiffness * dt;
+  float damp = 1.0f - damping * dt;
+  if (damp < 0.0f) damp = 0.0f;
+  vel *= damp;
+  return current + vel * dt;
+}
 
 namespace P64::Script::C4E8B9D13A5C0760
 {
   P64_DATA(
     [[P64::Name("Speed")]]
-    float speed;
+    float speed = 2.5f;
     [[P64::Name("Max Stick Value")]]
-    float stickMax;
-    [[P64::Name("move stretch")]]
-    float moveStretch = 1.5f;
-    [[P64::Name("falling stretch")]]
-    float fallingStretch = 1.4f;
-    [[P64::Name("ground squash")]]
-    float groundSquash = 0.6f;
-    [[P64::Name("stretch speed")]]
-    float stretch_speed = 12.0f;
-    [[P64::Name("wall squash")]]
-    float wallSquash = 0.6f;
-    [[P64::Name("bonce force")]]
-    float bounceForce = 6.0f;
-    [[P64::Name("Bounce decay")]]
-    float bounceDecay = 10.0f;
+    float stickMax = 80.0f;
+    [[P64::Group("Squash & Stretch")]]
+    [[P64::Name("Impact Impulse")]]
+    float squashImpulse = 2.0f;
+    [[P64::Name("Spring Stiffness")]]
+    float stretchStiffness = 220.0f;
+    [[P64::Name("Spring Damping")]]
+    float stretchDamping = 12.0f;
+    [[P64::Name("Motion Stretch")]]
+    float motionStretch = 0.03f;
 
     fm_vec3_t baseScale;
-    fm_vec3_t bounceVel;
     float x_stretch;
     float y_stretch;
     float z_stretch;
-    bool isGrounded;
-    bool wasHitWall;
+    float x_stretch_vel = 0.0f;
+    float y_stretch_vel = 0.0f;
+    float z_stretch_vel = 0.0f;
+    float prevHorizSpeed = 0.0f;
+    float prevVertSpeed = 0.0f;
     // Put your arguments and runtime values bound to an object here.
     // If you need them to show up in the editor, add a [[P64::Name("...")]] attribute.
     //
@@ -64,23 +70,23 @@ namespace P64::Script::C4E8B9D13A5C0760
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
-    if (data->speed <= 0.0f) {
-      data->speed = 2.5f;
-    }
-    if (data->stickMax <= 0.0f) {
-      data->stickMax = 80.0f;
-    }
+
+    if (data->speed <= 0.0f) data->speed = 2.5f;
+    if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
+    if (data->squashImpulse <= 0.0f) data->squashImpulse = 2.0f;
+    if (data->stretchStiffness <= 0.0f) data->stretchStiffness = 220.0f;
+    if (data->stretchDamping <= 0.0f) data->stretchDamping = 12.0f;
+    if (data->motionStretch < 0.0f) data->motionStretch = 0.03f;
+
     data->baseScale = obj.scale;
     data->x_stretch = 1.0f;
     data->y_stretch = 1.0f;
     data->z_stretch = 1.0f;
-    data->isGrounded = false;
-    data->wasHitWall = false;
-    if (data->moveStretch <= 0.0f)    data->moveStretch = 1.5f;
-    if (data->fallingStretch <= 0.0f) data->fallingStretch = 1.4f;
-    if (data->groundSquash <= 0.0f)   data->groundSquash = 0.6f;
-    if (data->wallSquash <= 0.0f)     data->wallSquash = 0.6f;
-    if (data->stretch_speed <= 0.0f)  data->stretch_speed = 12.0f;
+    data->x_stretch_vel = 0.0f;
+    data->y_stretch_vel = 0.0f;
+    data->z_stretch_vel = 0.0f;
+    data->prevHorizSpeed = 0.0f;
+    data->prevVertSpeed = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -91,10 +97,6 @@ namespace P64::Script::C4E8B9D13A5C0760
   void update(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, put your main logic here
-
-    float targetX = 1.0f;
-    float targetY = 1.0f;
-    float targetZ = 1.0f;
 
     float MOVE_SPEED = data->speed;
     float STICK_MAX = data->stickMax;
@@ -122,54 +124,52 @@ namespace P64::Script::C4E8B9D13A5C0760
     } else {
       body.inputVelocity = {};
     }
+
+    fm_vec3_t prevPos = obj.pos; // Store objects positions before applying body movements;
     body.moveAndSlide(deltaTime);
 
-    fm_vec3_t vel = body.getVelocity();
-    bool isGrounded = body.isOnFloor();
+    // this is like using velocity, but since velocity don't resovles/returns a static object, we use the delta directly from obj.pos
+    float dx = (obj.pos.x - prevPos.x) / deltaTime;
+    float dy = (obj.pos.y - prevPos.y) / deltaTime;
+    float dz = (obj.pos.z - prevPos.z) / deltaTime;
 
-    float horizSpeed = std::sqrt(vel.x * vel.x + vel.z * vel.z);
-    if (horizSpeed > 0.2f) 
-    {
-      targetZ = data->moveStretch;
-      targetX = 1.0f / data->moveStretch;
-    }
+    float horizSpeed = std::sqrt(dx * dx + dz * dz);
+    float vertSpeed  = std::fabs(dy);
 
-    if(!isGrounded && vel.y < -0.5f) 
-    {
-      targetY = data->fallingStretch;
-      float comp = 1.0f / std::sqrt(data->fallingStretch);
-      targetX = comp;
-      targetZ = comp;
-    }
+    float dHoriz = horizSpeed - data->prevHorizSpeed;
+    float dVert  = vertSpeed  - data->prevVertSpeed;
+    data->prevHorizSpeed = horizSpeed;
+    data->prevVertSpeed  = vertSpeed;
 
-    if (!data->isGrounded && isGrounded)
-    {
-      data->y_stretch = data->groundSquash;
-      float comp = 1.0f / std::sqrt(data->groundSquash);
-      data->x_stretch = comp;
-      data->z_stretch = comp;
-    }
-    data->isGrounded = isGrounded;
+    const float IMPULSE = 2.0f; // squash velocity on hit (wall, ground, etc)
 
-    float wantedSpeed = std::sqrt(body.inputVelocity.x * body.inputVelocity.x + 
-                                  body.inputVelocity.z * body.inputVelocity.z);
-    bool hitWall = (wantedSpeed > 0.5f && horizSpeed < wantedSpeed * 0.4f);
+    float horizKick = dHoriz * IMPULSE;
+    data->z_stretch_vel += horizKick;
+    data->x_stretch_vel -= horizKick * 0.5f;
+    data->y_stretch_vel -= horizKick * 0.5f;
 
-    if(!data->wasHitWall && hitWall)
-    {
-      data->z_stretch = data->wallSquash;
-      float comp = 1.0f / std::sqrt(data->wallSquash);
-      data->y_stretch = comp;
-      data->x_stretch = comp;
-    }
-    data->wasHitWall = hitWall;
+    float vertKick = dVert * IMPULSE;
+    data->y_stretch_vel += vertKick;
+    data->x_stretch_vel -= vertKick * 0.5f;
+    data->z_stretch_vel -= vertKick * 0.5f;
 
-    float blend = data->stretch_speed * deltaTime;
-    if (blend > 1.0f) blend = 1.0f;
+    float stretchZ = horizSpeed * 0.03f;
+    float stretchY = vertSpeed  * 0.03f;
+    if (stretchZ > 0.35f) stretchZ = 0.35f;
+    if (stretchY > 0.35f) stretchY = 0.35f;
 
-    data->x_stretch += (targetX - data->x_stretch) * blend;
-    data->y_stretch += (targetY - data->y_stretch) * blend;
-    data->z_stretch += (targetZ - data->z_stretch) * blend;
+    float targetZ = 1.0f + stretchZ - stretchY * 0.5f;
+    float targetY = 1.0f + stretchY - stretchZ * 0.5f;
+    float targetX = 1.0f - (stretchZ + stretchY) * 0.5f;
+
+    // Step the springs (Like lerp, but with bouncy/overshoot effect, not possible with simple lerp function)
+    float dt = (deltaTime > 0.05f) ? 0.05f : deltaTime;
+    const float STIFFNESS = 220.0f;
+    const float DAMPING = 12.0f;
+
+    data->x_stretch = springStep(data->x_stretch, targetX, data->x_stretch_vel, STIFFNESS, DAMPING, dt);
+    data->y_stretch = springStep(data->y_stretch, targetY, data->y_stretch_vel, STIFFNESS, DAMPING, dt);
+    data->z_stretch = springStep(data->z_stretch, targetZ, data->z_stretch_vel, STIFFNESS, DAMPING, dt);
 
     obj.scale.x = data->baseScale.x * data->x_stretch;
     obj.scale.y = data->baseScale.y * data->y_stretch;
