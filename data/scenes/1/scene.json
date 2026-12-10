@@ -276,11 +276,13 @@
                 "baseScale": "0,0,0",
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
+                "bounceSteerLock": " 0.18f",
                 "fallingStretch": " 1.4f",
                 "friction": "7.0f",
                 "groundSquash": " 0.6f",
                 "iceAccel": " 4.0f",
                 "iceFriction": " 2.0f",
+                "maxZoomiesSpeed": " 7.5f",
                 "motionStretch": " 0.05f",
                 "moveStretch": " 1.5f",
                 "speed": "15.0f",
@@ -290,7 +292,9 @@
                 "stretchStiffness": " 220.0f",
                 "stretch_speed": " 12.0f",
                 "turnSpeed": " 12.0f",
-                "wallSquash": " 0.6f"
+                "wallSquash": " 0.6f",
+                "zoomies": "0",
+                "zoomiesBoost": " 1.25f"
               },
               "script": 14188794934309160800
             },
@@ -802,6 +806,87 @@
         ],
         "selectable": true,
         "uuid": 1275134184,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 9179847762770449705
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 6957662248925293712
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 9179847762770449705
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 14293147108834751199
+          }
+        ],
+        "enabled": true,
+        "name": "Hub_Stairs",
+        "pos": [
+          -10.0,
+          0.0,
+          10.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 2093957086,
         "uuidPrefab": 0,
         "visMask": 1
       }
