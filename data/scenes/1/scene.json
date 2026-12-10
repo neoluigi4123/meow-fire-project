@@ -242,7 +242,7 @@
             "data": {
               "centerOffset": [
                 0.0,
-                0.0,
+                1.0,
                 0.0
               ],
               "collTypes": 255,
