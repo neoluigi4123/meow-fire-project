@@ -242,10 +242,10 @@
                 "groundSquash": " 0.6f",
                 "iceAccel": " 4.0f",
                 "iceFriction": " 2.0f",
-                "maxZoomiesSpeed": "15.0f",
+                "maxZoomiesSpeed": "16.5f",
                 "motionStretch": "0.03f",
                 "moveStretch": " 1.5f",
-                "speed": "15.0f",
+                "speed": "10.0f",
                 "squashImpulse": "2.0f",
                 "stickMax": "80.0f",
                 "stretchDamping": " 15.0f",
@@ -254,7 +254,7 @@
                 "turnSpeed": " 8.5f",
                 "wallSquash": " 0.6f",
                 "zoomies": "1",
-                "zoomiesBoost": " 2.0f"
+                "zoomiesBoost": " 3.5f"
               },
               "script": 14188794934309160800
             },
@@ -389,6 +389,10 @@
           {
             "data": {
               "args": {
+                "FOV": " 100.0f",
+                "baseFOV": " 100.0f",
+                "blend": " 5.0f",
+                "camBlend": " 3.5f",
                 "player": "861310075",
                 "slideSpeed": "4.0f",
                 "stepX": "10.0f",

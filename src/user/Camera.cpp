@@ -1,5 +1,6 @@
 #include "script/userScript.h"
-#include "scene/sceneManager.h"
+#include "scene/sceneManager.h"  
+#include "CharacterData.h"
 #include <cmath>
 
 namespace P64::Script::CACAFE243E551136
@@ -37,6 +38,10 @@ namespace P64::Script::CACAFE243E551136
     float stepZ = 10.0f;
     [[P64::Name("Slide Speed")]]
     float slideSpeed = 8.0f;
+    [[P64::Name("Default_FOV")]]
+    float baseFOV = 100.0f;
+    [[P64::Name("FOV Lerp")]]
+    float camBlend = 5.0f;
     
     fm_vec3_t initialPos;
     float curX;
@@ -65,16 +70,33 @@ namespace P64::Script::CACAFE243E551136
     Object* playerObj = data->player.get();
     if (!playerObj) return;
 
+    auto* playerData = playerObj->getScriptData<User::CharacterData>();
+    if (!playerData) return;
+
+    float playerSpeed = std::sqrt(playerData->velX * playerData->velX + playerData->velZ * playerData->velZ);
+    bool zoomies = playerData->zoomies;
+
     fm_vec3_t playerPos = playerObj->pos;
     float targetGridX = floorf((playerPos.x + data->stepX / 2) / data->stepX);
     float targetGridZ = floorf((playerPos.z + data->stepX / 2)/ data->stepZ);
+    
+    float tarFOV = (data->baseFOV + (playerSpeed + 1) * 1.0f) * 3.14159265f / 180.0f;
+    auto& cam = obj.getScene().getActiveCamera();
+    float prevFOV = cam.fov;
+    float t = 1.0f - std::exp(-data->camBlend * deltaTime);
+    float newFOV = prevFOV + (tarFOV - prevFOV) * t;
+    cam.setPerspective(newFOV);
 
-    float blend = data->slideSpeed * deltaTime;
-    if (blend > 1.0f) 
+    float slideSpeedFactor = 0.0f;
+    if (zoomies) { slideSpeedFactor = 1.5; }
+
+    float blend = (data->slideSpeed + slideSpeedFactor) * deltaTime;
+    if (blend > 1.0f)
     {
-      blend = 1.0f;
+        blend = 1.0f;
     }
 
+    // Apply position to camera
     data->curX += (targetGridX - data->curX) * blend;
     data->curZ += (targetGridZ - data->curZ) * blend;
 

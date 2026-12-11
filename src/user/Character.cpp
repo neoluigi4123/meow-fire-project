@@ -3,6 +3,7 @@
 #include "scene/components/charBody.h"
 #include <cmath>
 #include "scene/components/animModel.h"
+#include "CharacterData.h"
 
 static float springStep(float current, float target, float &vel, float stiffness, float damping, float dt)
 // This calculate per step the change of value to respect bouncy/spring like physics for proper squash n streeeeetch
@@ -29,72 +30,7 @@ static inline void setAnim(P64::Object &obj, int16_t idx)
 
 namespace P64::Script::C4E8B9D13A5C0760
 {
-  P64_DATA(
-    [[P64::Name("Speed")]]
-    float speed = 2.5f;
-    [[P64::Name("Max Stick Value")]]
-    float stickMax = 80.0f;
-    [[P64::Name("Impact Impulse")]]
-    float squashImpulse = 2.0f;
-    [[P64::Name("Spring Stiffness")]]
-    float stretchStiffness = 220.0f;
-    [[P64::Name("Spring Damping")]]
-    float stretchDamping = 12.0f;
-    [[P64::Name("Motion Stretch")]]
-    float motionStretch = 0.03f;
-    [[P64::Name("Acceleration")]]
-    float accel = 4.0f;
-    [[P64::Name("Friction")]]
-    float friction = 2.0f;
-    [[P64::Name("Turn Speed")]]
-    float turnSpeed = 8.0f;
-    [[P64::Name("zoomies boost")]]
-    float zoomiesBoost = 1.25f;
-    [[P64::Name("max zoomies speed")]]
-    float maxZoomiesSpeed = 7.5f;
-    [[P64::Name("bounce steer lock")]]
-    float bounceSteerLock = 0.18f;
-
-    float bounceLockTimer = 0.0f;
-    float bounceCooldown = 0.0f;
-    fm_vec3_t baseScale;
-    float x_stretch;
-    float y_stretch;
-    float z_stretch;
-    float x_stretch_vel = 0.0f;
-    float y_stretch_vel = 0.0f;
-    float z_stretch_vel = 0.0f;
-    float prevHorizSpeed = 0.0f;
-    float prevVertSpeed = 0.0f;
-    float velX = 0.0f;
-    float velZ = 0.0f;
-    float curYaw = 0.0f;
-    // Put your arguments and runtime values bound to an object here.
-    // If you need them to show up in the editor, add a [[P64::Name("...")]] attribute.
-    //
-    // Types that can be set in the editor:
-    // - uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t
-    // - float
-    // - bool (checkbox)
-    // - color_t (color picker, default e.g. `color_t tint = {255, 0, 0, 255};`)
-    // - fm_vec3_t, fm_quat_t
-    // - AssetRef<sprite_t>
-    // - ObjectRef
-    //
-    // For numbers you can add [[P64::Range(0, 10)]] to edit them as a slider,
-    // or [[P64::Min(0)]] / [[P64::Max(10)]] to only clamp the entered value.
-    //
-    // For unsigned integers (uint8_t/uint16_t/uint32_t) you can add a
-    // [[P64::Bitmask("0=Fire, 1=Water, 2=Earth")]] attribute to edit them as a
-    // named multi-select of bits instead of a plain number.
-    //
-    // [[P64::Group("Your Name")]] puts this and all following members into a group.
-    // Until the next or an empty group ends it.
-    //
-    // Other types can be used but are not exposed in the editor.
-    [[P64::Name("zoomies mode")]]
-    bool zoomies = false;
-  );
+  P64_DATA_TYPE(User::CharacterData);
 
   // The following functions are called by the engine at different points in the object's lifecycle.
   // If you don't need a specific function you can remove it.
@@ -153,6 +89,12 @@ namespace P64::Script::C4E8B9D13A5C0760
     float sx = inp.stick_x / data->stickMax;
     float sy = inp.stick_y / data->stickMax;
     float len = std::sqrt(sx * sx + sy * sy);
+
+    // A toggles zoomies one & off
+    auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
+    if (btns.a) {
+        data->zoomies = !data->zoomies;
+    }
 
     float targetVx = 0.0f;
     float targetVz = 0.0f;
