@@ -15,8 +15,10 @@ static float springStep(float current, float target, float &vel, float stiffness
 }
 
 static constexpr int16_t ANIM_RUNNING = 0;
-static constexpr int16_t ANIM_PUNCH = 1;
-static constexpr int16_t ANIM_IDLE = 2;
+static constexpr int16_t ANIM_JUMP = 1;
+static constexpr int16_t ANIM_PUNCH = 2;
+static constexpr int16_t ANIM_IDLE = 3;
+static constexpr int16_t ANIM_SCARED = 4;
 
 static inline void setAnim(P64::Object &obj, int16_t idx)
 {
@@ -138,68 +140,6 @@ namespace P64::Script::C4E8B9D13A5C0760
 
   void update(Object& obj, Data *data, float deltaTime)
   {
-    // this is called once every frame, put your main logic here
-
-    // float MOVE_SPEED = data->speed;
-    // float STICK_MAX = data->stickMax;
-    // auto *cb = obj.getComponent<P64::Comp::CharBody>();
-    // if (!cb) return;
-
-    // auto &body = cb->getBody();
-    // auto inp = joypad_get_inputs(JOYPAD_PORT_1);
-
-    // float sx = inp.stick_x / STICK_MAX;
-    // float sy = inp.stick_y / STICK_MAX;
-    // float len = std::sqrt(sx * sx + sy * sy);
-
-    // float targetVx = 0.0f;
-    // float targetVz = 0.0f;
-
-    // if (len > 0.08f) {
-    //   if (len > 1.0f) {
-    //     sx /= len;
-    //     sy /= len;
-    //   }
-
-    //   targetVx = sx * MOVE_SPEED;
-    //   targetVz = -sy * MOVE_SPEED;
-
-    //   // Smoothly turn into the slide (shortest-angle lerp)
-    //   float targetYaw = atan2f(sx, -sy);
-    //   float diff = targetYaw - data->curYaw;
-    //   while (diff >  3.14159265f) diff -= 6.2831853f;
-    //   while (diff < -3.14159265f) diff += 6.2831853f;
-
-    //   float turnBlend = data->turnSpeed * deltaTime;
-    //   if (turnBlend > 1.0f) turnBlend = 1.0f;
-    //   data->curYaw += diff * turnBlend;
-
-    //   fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
-    // }
-
-    // // Use Traction when holding the stick, Slide Friction when released
-    // float rate = (len > 0.08f) ? data->accel : data->friction;
-    // float blend = rate * deltaTime;
-    // if (blend > 1.0f) blend = 1.0f;
-
-    // data->velX += (targetVx - data->velX) * blend;
-    // data->velZ += (targetVz - data->velZ) * blend;
-
-    // body.inputVelocity = {data->velX, 0.0f, data->velZ};
-
-    // fm_vec3_t prevPos = obj.pos; // Store objects positions before applying body movements;
-    // body.moveAndSlide(deltaTime);
-
-    // if (deltaTime <= 0.0001f) return; // this avoids dividing by 0
-
-    // // this is like using velocity, but since velocity don't resovles/returns a static object, we use the delta directly from obj.pos
-    // float dx = (obj.pos.x - prevPos.x) / deltaTime;
-    // float dy = (obj.pos.y - prevPos.y) / deltaTime;
-    // float dz = (obj.pos.z - prevPos.z) / deltaTime;
-
-    // data->velX = dx;
-    // data->velZ = dz;
-
     if (deltaTime <= 0.0001f) return;
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
