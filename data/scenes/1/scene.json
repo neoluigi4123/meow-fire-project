@@ -144,7 +144,7 @@
           1.0,
           1.0
         ],
-        "selectable": true,
+        "selectable": false,
         "uuid": 2808468358,
         "uuidPrefab": 0,
         "visMask": 1
@@ -206,14 +206,14 @@
                 0.0
               ],
               "collTypes": 255,
-              "floorMaxAngle": 0.785398006439209,
+              "floorMaxAngle": 0.9599310755729675,
               "floorSnapDistance": 0.30000001192092896,
               "followFloor": true,
               "gravity": 30.0,
               "height": 2.0,
               "maxFallSpeed": 55.0,
               "maxSlides": 4,
-              "radius": 0.5,
+              "radius": 0.30000001192092896,
               "readMask": 1,
               "stepHeight": 0.25,
               "up": [
@@ -232,29 +232,29 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
-                "accel": " 5.0f",
+                "accel": " 4.0f",
                 "baseScale": "0,0,0",
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
-                "bounceSteerLock": " 0.18f",
+                "bounceSteerLock": " 0.12f",
                 "fallingStretch": " 1.4f",
                 "friction": "14.0f",
                 "groundSquash": " 0.6f",
                 "iceAccel": " 4.0f",
                 "iceFriction": " 2.0f",
-                "maxZoomiesSpeed": "12.0f",
-                "motionStretch": " 0.05f",
+                "maxZoomiesSpeed": "16.5f",
+                "motionStretch": "0.03f",
                 "moveStretch": " 1.5f",
-                "speed": "15.0f",
-                "squashImpulse": "2.5f",
+                "speed": "10.0f",
+                "squashImpulse": "2.0f",
                 "stickMax": "80.0f",
-                "stretchDamping": " 12.0f",
-                "stretchStiffness": " 220.0f",
+                "stretchDamping": " 15.0f",
+                "stretchStiffness": " 260.0f",
                 "stretch_speed": " 12.0f",
-                "turnSpeed": " 12.0f",
+                "turnSpeed": " 8.5f",
                 "wallSquash": " 0.6f",
-                "zoomies": "0",
-                "zoomiesBoost": " 2.0f"
+                "zoomies": "1",
+                "zoomiesBoost": " 3.5f"
               },
               "script": 14188794934309160800
             },
@@ -295,20 +295,44 @@
                 "setPrim": false
               },
               "model": 16857554927770861840,
-              "previewAnimName": "Running"
+              "previewAnimName": "Idle"
             },
             "enabled": true,
             "id": 10,
             "name": "Model (Animated)",
             "uuid": 16666222375767779656
+          },
+          {
+            "data": {
+              "bounce": 0.0,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                0.73046875,
+                1.0,
+                1.5
+              ],
+              "isTrigger": false,
+              "maskRead": 0,
+              "maskWrite": 2,
+              "offset": [
+                0.0,
+                1.0,
+                0.189453125
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 10038147645298947112
           }
         ],
         "enabled": true,
         "name": "Character",
         "pos": [
-          0.05665653571486473,
-          5.803872108459473,
-          0.024829626083374023
+          0.10000000149011612,
+          5.700000286102295,
+          0.0
         ],
         "propOverrides": {},
         "proportionalScale": false,
@@ -319,9 +343,9 @@
           1.0
         ],
         "scale": [
-          0.30000001192092896,
-          0.30000001192092896,
-          0.30000001192092896
+          0.4000000059604645,
+          0.4000000059604645,
+          0.4000000059604645
         ],
         "selectable": true,
         "uuid": 861310075,
@@ -365,6 +389,10 @@
           {
             "data": {
               "args": {
+                "FOV": " 100.0f",
+                "baseFOV": " 100.0f",
+                "blend": " 5.0f",
+                "camBlend": " 3.5f",
                 "player": "861310075",
                 "slideSpeed": "4.0f",
                 "stepX": "10.0f",
@@ -837,6 +865,1266 @@
         ],
         "selectable": true,
         "uuid": 2093957086,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          10.0,
+          0.0,
+          -10.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 764625040,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          -10.0,
+          0.0,
+          -10.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 1407841003,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 17172984983131030301
+          },
+          {
+            "data": {
+              "maskRead": 1,
+              "maskWrite": 1,
+              "meshFilter": "",
+              "modelUUID": 10146239270800402906
+            },
+            "enabled": true,
+            "id": 4,
+            "name": "Collision-Mesh",
+            "uuid": 9208024320132400556
+          }
+        ],
+        "enabled": true,
+        "name": "Hub",
+        "pos": [
+          10.0,
+          0.0,
+          10.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 1619210979,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          0.0,
+          4.1822333335876465,
+          -8.775449752807617
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 3477962719,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          0.0,
+          4.1822333335876465,
+          -9.939760208129883
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 3773430153,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          0.0,
+          4.1822333335876465,
+          -7.692948341369629
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 2704145086,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          1.1457123756408691,
+          4.1822333335876465,
+          -7.692948341369629
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 1671489701,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          1.1457123756408691,
+          4.1822333335876465,
+          -8.775449752807617
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 368227996,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          1.1457123756408691,
+          4.1822333335876465,
+          -9.939760208129883
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 3838059928,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          2.476238965988159,
+          4.1822333335876465,
+          -7.692948341369629
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 259283188,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          2.476238965988159,
+          4.1822333335876465,
+          -8.775449752807617
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 1757777098,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 17660758381478844321
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10816963369665933363
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.5,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 17773932796964083734
+          },
+          {
+            "data": {
+              "bounce": 0.20000000298023224,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                2.0,
+                2.0,
+                2.0
+              ],
+              "isTrigger": false,
+              "maskRead": 3,
+              "maskWrite": 3,
+              "offset": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 4990010121796743481
+          }
+        ],
+        "enabled": true,
+        "name": "box",
+        "pos": [
+          2.476238965988159,
+          4.1822333335876465,
+          -9.939760208129883
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.20000000298023224,
+          0.20000000298023224,
+          0.20000000298023224
+        ],
+        "selectable": true,
+        "uuid": 951493189,
         "uuidPrefab": 0,
         "visMask": 1
       }
