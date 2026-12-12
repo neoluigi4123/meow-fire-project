@@ -389,7 +389,15 @@
           {
             "data": {
               "args": {
-                "roomSize": "10.0f"
+                "floorCount": "3",
+                "player": "3195017745",
+                "roomSize": "10.0f",
+                "roomsPerFloor": " 10",
+                "slideSpeed": " 8.0f",
+                "speed": "",
+                "stepX": " 10.0f",
+                "stepZ": " 10.0f",
+                "stickMax": ""
               },
               "script": 14101427008637502084
             },
