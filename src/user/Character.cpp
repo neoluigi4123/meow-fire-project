@@ -98,8 +98,9 @@ namespace P64::Script::C4E8B9D13A5C0760
 
     float targetVx = 0.0f;
     float targetVz = 0.0f;
-
-    if (len > 0.08f)
+    //if the stick value is greater than the deadzone, the animation is set to running and the player moves.
+    //else, the animation is set to idle.
+    if (len > 0.08f) // 0.08f is the deadzone for the stick value.
     {
       if(len > 1.0f) {
         sx /= len;
