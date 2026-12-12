@@ -1,0 +1,87 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "args": {},
+          "script": 14866305457814292010
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 10526308199515699754
+      },
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 17660758381478844321
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 4879003692927759214
+      }
+    ],
+    "enabled": true,
+    "name": "bossFire",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {
+      "11272843812465326562": "1:0.200000,0.200000,0.200000",
+      "13911321452997764027": "1:0.000000,0.000000,0.000000",
+      "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+    },
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      0.20000000298023224,
+      0.20000000298023224,
+      0.20000000298023224
+    ],
+    "selectable": true,
+    "uuid": 2424527444,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 2756670829,
+  "version": 2
+}

@@ -76,6 +76,7 @@ namespace P64::Script::C4E8B9D13A5C0760
 
   void update(Object& obj, Data *data, float deltaTime)
   {
+    data->attack = 0;
     if (deltaTime <= 0.0001f) return;
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
@@ -94,6 +95,10 @@ namespace P64::Script::C4E8B9D13A5C0760
     auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
     if (btns.a) {
         data->zoomies = !data->zoomies;
+    }
+    //Thecoolsun : c'est ici que je passe de l'état pas attaque = 0 à attaque basique = 1 à spillwater_attaque = 2 ou à bouce_attaque = 3 (pour l'instant l'attaque basique "fonctionne" mais faudra la paufinner)
+    if (btns.b) {
+      data->attack = 1;
     }
 
     float targetVx = 0.0f;
@@ -261,6 +266,10 @@ namespace P64::Script::C4E8B9D13A5C0760
     obj.scale.x = data->baseScale.x * data->x_stretch;
     obj.scale.y = data->baseScale.y * data->y_stretch;
     obj.scale.z = data->baseScale.z * data->z_stretch;
+
+    gPlayerX = obj.pos.x;
+    gPlayerZ = obj.pos.z;
+    gPlayerYaw = data->curYaw;
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)

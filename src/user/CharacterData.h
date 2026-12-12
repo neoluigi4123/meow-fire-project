@@ -2,6 +2,11 @@
 #pragma once
 #include "script/userScript.h"
 
+
+    inline float gPlayerX = 0.0f;
+    inline float gPlayerZ = 0.0f;
+    inline float gPlayerYaw = 0.0f;
+
 namespace P64::User
 {
     struct CharacterData
@@ -45,6 +50,7 @@ namespace P64::User
         float velX = 0.0f;
         float velZ = 0.0f;
         float curYaw = 0.0f;
+        int attack = 0;
         [[P64::Name("zoomies mode")]]
         bool zoomies = false;
     };

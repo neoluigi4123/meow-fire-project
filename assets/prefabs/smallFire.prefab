@@ -1,0 +1,92 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "args": {
+            "damage": " 1.0f",
+            "hitRange": " 1.5f",
+            "player": "861310075",
+            "startLife": " 2.0f"
+          },
+          "script": 14869302970442424756
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 6132374609155884548
+      },
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 17660758381478844321
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 9189286318041892536
+      }
+    ],
+    "enabled": true,
+    "name": "smallFire",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {
+      "11272843812465326562": "1:0.100000,0.100000,0.100000",
+      "13911321452997764027": "1:0.919169,0.000000,0.000000",
+      "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+    },
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      0.10000000149011612,
+      0.10000000149011612,
+      0.10000000149011612
+    ],
+    "selectable": true,
+    "uuid": 1008573032,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 2216398982,
+  "version": 2
+}
