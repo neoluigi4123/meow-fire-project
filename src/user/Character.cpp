@@ -38,7 +38,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
-
+    gPlayerObj = &obj;
     if (data->speed <= 0.0f) data->speed = 2.5f;
     if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
     if (data->squashImpulse <= 0.0f) data->squashImpulse = 2.0f;
@@ -72,6 +72,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void destroy(Object& obj, Data *data)
   {
     // clean-up, this is called when the object gets deleted
+    if (gPlayerObj == &obj) gPlayerObj = nullptr; // This is used to clean up some unused pointed ref
   }
 
   void update(Object& obj, Data *data, float deltaTime)
@@ -270,6 +271,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     gPlayerX = obj.pos.x;
     gPlayerZ = obj.pos.z;
     gPlayerYaw = data->curYaw;
+    gPlayerAttack = data->attack;
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)

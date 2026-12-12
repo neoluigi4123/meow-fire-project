@@ -27,6 +27,10 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (data->damage <= 0.0f) data->damage = 1.0f;
 
     data->life = data->startLife;
+
+    debugf("smallFire spawned at (%.2f, %.2f) player=%p\n",
+    obj.pos.x, obj.pos.z, data->player.get());
+
   }
 
   void destroy(Object& obj, Data *data)
@@ -40,6 +44,7 @@ namespace P64::Script::CE5A60454AE1A1B4
     setAnim(obj, 0);
 
     Object* playerObj = data->player.get();
+    if (!playerObj) playerObj = gPlayerObj;
     if (!playerObj) return;
 
     auto* playerData = playerObj->getScriptData<User::CharacterData>();
@@ -58,7 +63,7 @@ namespace P64::Script::CE5A60454AE1A1B4
         float fwdX = std::sin(gPlayerYaw);
         float fwdZ = std::cos(gPlayerYaw);
         float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
-        if (dot >= 0.866f) {
+        if (dot >= 0.6f) {
           facing = true;
         }
       }

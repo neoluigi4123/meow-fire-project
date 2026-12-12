@@ -6,6 +6,8 @@
     inline float gPlayerX = 0.0f;
     inline float gPlayerZ = 0.0f;
     inline float gPlayerYaw = 0.0f;
+    inline P64::Object* gPlayerObj = nullptr;
+    inline int gPlayerAttack = 0;
 
 namespace P64::User
 {
