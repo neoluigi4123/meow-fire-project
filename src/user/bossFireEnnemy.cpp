@@ -15,13 +15,16 @@ namespace P64::Script::CE4FBA0C7F78C62A
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
+    if (data->minBurstDelay <= 0.0f) data->minBurstDelay = 2.0f;
+    if (data->maxBurstDelay < data->minBurstDelay) data->maxBurstDelay = data->minBurstDelay;
+    if (data->minBurstCount <= 0) data->minBurstCount = 1;
+    if (data->maxBurstCount < data->minBurstCount) data->maxBurstCount = data->minBurstCount;
     if (data->startLife <= 0.0f) data->startLife = 10.0f;
     if (data->hitRange <= 0.0f) data->hitRange = 2.5f;
     if (data->damage <= 0.0f) data->damage = 1.0f;
-    if (data->spawnInterval <= 0.0f) data->spawnInterval = 2.5f;
 
     data->life = data->startLife;
-    data->spawnTimer = data->spawnInterval;
+    data->spawnTimer = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -70,18 +73,26 @@ namespace P64::Script::CE4FBA0C7F78C62A
     if (data->life < data->startLife * 0.5f) {
       data->spawnTimer -= deltaTime;
       if (data->spawnTimer <= 0.0f) {
-        data->spawnTimer = data->spawnInterval;
+        float rDelay = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+        data->spawnTimer = data->minBurstDelay + rDelay * (data->maxBurstDelay - data->minBurstDelay);
 
-        float rx = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
-        float rz = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+        int32_t minC = data->minBurstCount;
+        int32_t maxC = data->maxBurstCount;
+        if (maxC < minC) maxC = minC;
+        int32_t count = minC + (std::rand() % (maxC - minC + 1));
 
-        fm_vec3_t spawnPos = {
-          data->roomMinX + rx * (data->roomMaxX - data->roomMinX),
-          data->spawnY,
-          data->roomMinZ + rz * (data->roomMaxZ - data->roomMinZ)
-        };
+        for (int32_t i = 0; i < count; ++i) {
+          float rx = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+          float rz = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
-        obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);
+          fm_vec3_t spawnPos = {
+            data->roomMinX + rx * (data->roomMaxX - data->roomMinX),
+            obj.pos.y,
+            data->roomMinZ + rz * (data->roomMaxZ - data->roomMinZ)
+          };
+
+          obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);
+        }
       }
     }
   }

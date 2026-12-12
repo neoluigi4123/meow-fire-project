@@ -40,7 +40,14 @@ namespace P64::User
     [[P64::Name("Damage Per Hit")]]
     float damage = 1.0f;
 
-    [[P64::Group("Phase 2 Fire Spawns")]]
+    [[P64::Group("Phase 2"), P64::Name("Min Burst Delay")]]
+    float minBurstDelay = 2.0f;
+    [[P64::Name("Max Burst Delay")]]
+    float maxBurstDelay = 5.0f;
+    [[P64::Name("Min Burst Count")]]
+    int32_t minBurstCount = 2;
+    [[P64::Name("Max Burst Count")]]
+    int32_t maxBurstCount = 5;
     [[P64::Name("Spawn Interval")]]
     float spawnInterval = 2.5f;
     [[P64::Name("Room Min X")]]
@@ -51,8 +58,6 @@ namespace P64::User
     float roomMinZ = -4.0f;
     [[P64::Name("Room Max Z")]]
     float roomMaxZ = 4.0f;
-    [[P64::Name("Spawn Y")]]
-    float spawnY = 0.025f;
     [[P64::Group("")]]
 
     float life = 0.0f;
