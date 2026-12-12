@@ -19,7 +19,7 @@ namespace P64::Script::C3B25526DBF00284
   constexpr int MAX_FLOOR = 5;
 
   constexpr float STAIRS_HEIGHT = 2.0f;
-  constexpr float UP_TRIGGER_Y = 2.5f;
+  constexpr float UP_TRIGGER_Y = 1.5f;
   constexpr float DOWN_TRIGGER_Y = -0.5f;
 
   constexpr int8_t DIR_X[4] = { 0, 1, 0, -1 };
