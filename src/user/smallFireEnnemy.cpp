@@ -63,7 +63,7 @@ namespace P64::Script::CE5A60454AE1A1B4
         float fwdX = std::sin(gPlayerYaw);
         float fwdZ = std::cos(gPlayerYaw);
         float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
-        if (dot >= 0.6f) {
+        if (dot >= 0.55f) {
           facing = true;
         }
       }
