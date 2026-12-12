@@ -19,7 +19,6 @@
       },
       {
         "data": {
-          "culling": false,
           "layerIdx": 0,
           "material": {
             "depth": 0,
@@ -49,13 +48,13 @@
             "setLighting": false,
             "setPrim": false
           },
-          "meshFilter": "",
-          "model": 17660758381478844321
+          "model": 12664519758054991839,
+          "previewAnimName": "Fire_Anim"
         },
         "enabled": true,
-        "id": 1,
-        "name": "Model (Static)",
-        "uuid": 9189286318041892536
+        "id": 10,
+        "name": "Model (Animated)",
+        "uuid": 3117080830537396124
       }
     ],
     "enabled": true,
