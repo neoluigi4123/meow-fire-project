@@ -31,5 +31,31 @@ namespace P64::User
     // Until the next or an empty group ends it.
     //
     // Other types can be used but are not exposed in the editor.
+    [[P64::Name("Player")]]
+    ObjectRef player;
+    [[P64::Name("Starting Life")]]
+    float startLife = 10.0f;
+    [[P64::Name("Hit Range")]]
+    float hitRange = 2.5f;
+    [[P64::Name("Damage Per Hit")]]
+    float damage = 1.0f;
+
+    [[P64::Group("Phase 2 Fire Spawns")]]
+    [[P64::Name("Spawn Interval")]]
+    float spawnInterval = 2.5f;
+    [[P64::Name("Room Min X")]]
+    float roomMinX = -4.0f;
+    [[P64::Name("Room Max X")]]
+    float roomMaxX = 4.0f;
+    [[P64::Name("Room Min Z")]]
+    float roomMinZ = -4.0f;
+    [[P64::Name("Room Max Z")]]
+    float roomMaxZ = 4.0f;
+    [[P64::Name("Spawn Y")]]
+    float spawnY = 0.025f;
+    [[P64::Group("")]]
+
+    float life = 0.0f;
+    float spawnTimer = 0.0f;
   };
 }

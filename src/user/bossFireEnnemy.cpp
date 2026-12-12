@@ -1,6 +1,9 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "bossFireEnnemyData.h"
+#include "CharacterData.h"
+#include <cmath>
+#include <cstdlib>
 
 namespace P64::Script::CE4FBA0C7F78C62A
 {
@@ -12,6 +15,13 @@ namespace P64::Script::CE4FBA0C7F78C62A
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
+    if (data->startLife <= 0.0f) data->startLife = 10.0f;
+    if (data->hitRange <= 0.0f) data->hitRange = 2.5f;
+    if (data->damage <= 0.0f) data->damage = 1.0f;
+    if (data->spawnInterval <= 0.0f) data->spawnInterval = 2.5f;
+
+    data->life = data->startLife;
+    data->spawnTimer = data->spawnInterval;
   }
 
   void destroy(Object& obj, Data *data)
@@ -22,6 +32,58 @@ namespace P64::Script::CE4FBA0C7F78C62A
   void update(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, put your main logic here
+    std::rand();
+
+    Object* playerObj = data->player.get();
+    if (!playerObj) return;
+
+    auto* playerData = playerObj->getScriptData<User::CharacterData>();
+    if (!playerData) return;
+
+    int attack = playerData->attack;
+    if (attack == 1) {
+    float toX = obj.pos.x - gPlayerX;
+    float toZ = obj.pos.z - gPlayerZ;
+    float dist = std::sqrt(toX * toX + toZ * toZ);
+
+    if (dist <= data->hitRange) {
+      bool facing = (dist < 0.001f);
+      if (!facing) {
+        float fwdX = std::sin(gPlayerYaw);
+        float fwdZ = std::cos(gPlayerYaw);
+        float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
+        if (dot >= 0.866f) {
+          facing = true;
+          }
+        }
+
+        if (facing) {
+          data->life -= data->damage;
+          if (data->life <= 0.0f) {
+            obj.remove();
+            return;
+          }
+        }
+      }
+    }
+
+    if (data->life < data->startLife * 0.5f) {
+      data->spawnTimer -= deltaTime;
+      if (data->spawnTimer <= 0.0f) {
+        data->spawnTimer = data->spawnInterval;
+
+        float rx = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+        float rz = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+
+        fm_vec3_t spawnPos = {
+          data->roomMinX + rx * (data->roomMaxX - data->roomMinX),
+          data->spawnY,
+          data->roomMinZ + rz * (data->roomMaxZ - data->roomMinZ)
+        };
+
+        obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);
+      }
+    }
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
