@@ -1,0 +1,327 @@
+#include "script/userScript.h"
+#include "scene/sceneManager.h"
+#include "scene/components/charBody.h"
+#include <cstdlib>
+#include <cmath>
+
+namespace P64::Script::C3B25526DBF00284
+{
+  enum RoomType
+  {
+    HUB_ROOM = 0, // 4 direction available
+    CORRIDOR_ROOM = 1, // 2 direction available
+    DEADEND_ROOM = 2, // 1 direction available
+    HUB_STAIRS_ROOM = 3 // 4 direction available + Stairs
+  };
+
+  constexpr float ROOM_SIZE = 10.0f;
+  constexpr int MAX_ROOMS_PER_FLOOR = 16;
+  constexpr int MAX_FLOOR = 5;
+
+  constexpr float STAIRS_HEIGHT = 2.0f;
+  constexpr float UP_TRIGGER_Y = 2.5f;
+  constexpr float DOWN_TRIGGER_Y = -0.5f;
+
+  constexpr int8_t DIR_X[4] = { 0, 1, 0, -1 };
+  constexpr int8_t DIR_Z[4] = { 1, 0, -1, 0 };
+
+  const fm_quat_t ROT[4] = {
+    { 0,  0,       0, 1       },  // door faces +Z (no turn)
+    { 0,  0.7071f, 0, 0.7071f },  // door faces +X
+    { 0,  1,       0, 0       },  // door faces -Z (half turn)
+    { 0, -0.7071f, 0, 0.7071f },  // door faces -X
+  };
+
+  inline int opposite(int d) { return (d + 2) % 4; }
+
+  struct OpenDoor
+  {
+    uint8_t room;
+    uint8_t dir;
+  };
+
+  struct Room
+  {
+    int8_t x;
+    int8_t z;
+    uint8_t type;
+    uint8_t rot;
+    uint8_t depth;
+    bool hasStairsUp;
+  };
+
+  P64_DATA(
+    [[P64::Name("Player")]]
+    ObjectRef player;
+    uint16_t stairsId;
+    [[P64::Name("Rooms per floor"), P64::Range(5, 16)]]
+    uint8_t roomsPerFloor = 10;
+    [[P64::Name("Floor count"), P64::Range(1, 5)]]
+    uint8_t floorCount = 3;
+    uint8_t currentFloor;
+    int8_t pendingMove;
+    int8_t centerX;
+    int8_t centerZ;
+
+    Room rooms[MAX_FLOOR][MAX_ROOMS_PER_FLOOR];
+    uint8_t roomCount[MAX_FLOOR];
+    uint16_t roomIds[MAX_ROOMS_PER_FLOOR];
+  );
+
+  bool isCellTaken(const Data *data, int floor, int x, int z, const OpenDoor *doors, int doorCount)
+  {
+    for (int i = 0; i < data->roomCount[floor]; i++)
+    {
+      const Room &r = data->rooms[floor][i];
+      if (r.x == x && r.z == z)
+        return true;
+    }
+
+    for (int i = 0; i < doorCount; i++)
+    {
+      const Room &from = data->rooms[floor][doors[i].room];
+      if (from.x + DIR_X[doors[i].dir] == x && from.z + DIR_Z[doors[i].dir] == z)
+        return true;
+    }
+    return false;
+  }
+
+  uint8_t addRoom(Data *data, int floor, int x, int z, uint8_t type, uint8_t rot, uint8_t depth)
+  {
+    uint8_t idx = data->roomCount[floor]++;
+    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, false };
+    return idx;
+  }
+
+  void generateFloor(Data *data, int floor, int startX, int startZ, uint8_t startRot)
+  {
+    const int target = data->roomsPerFloor;
+    OpenDoor doors[MAX_ROOMS_PER_FLOOR];
+    int doorCount = 0;
+
+    data->roomCount[floor] = 0;
+    uint8_t start = addRoom(data, floor, startX, startZ, floor == 0 ? HUB_ROOM : HUB_STAIRS_ROOM, startRot, 0);
+    for (uint8_t d = 0; d < 4; d++)
+      doors[doorCount++] = { start, d };
+
+    while (doorCount > 0)
+    {
+      int pick = rand() % doorCount;
+      OpenDoor door = doors[pick];
+      doors[pick] = doors[--doorCount];
+
+      const Room &from = data->rooms[floor][door.room];
+      int d = door.dir;
+      int x = from.x + DIR_X[d];
+      int z = from.z + DIR_Z[d];
+      uint8_t depth = from.depth + 1;
+
+      int committed = data->roomCount[floor] + doorCount;
+
+      int left = (d + 3) % 4;
+      int right = (d + 1) % 4;
+      bool aheadFree = !isCellTaken(data, floor, x + DIR_X[d], z + DIR_Z[d], doors, doorCount);
+      bool hubFits = committed + 1 + 3 <= target && aheadFree
+        && !isCellTaken(data, floor, x + DIR_X[left], z + DIR_Z[left], doors, doorCount)
+        && !isCellTaken(data, floor, x + DIR_X[right], z + DIR_Z[right], doors, doorCount);
+      bool corridorFits = committed + 1 + 1 <= target && aheadFree;
+
+      uint8_t options[3];
+      int optionCount = 0;
+      if (hubFits) options[optionCount++] = HUB_ROOM;
+      if (corridorFits) options[optionCount++] = CORRIDOR_ROOM;
+
+      bool mustContinue = doorCount == 0 && data->roomCount[floor] + 1 < target;
+      if (optionCount == 0 || !mustContinue) options[optionCount++] = DEADEND_ROOM;
+
+      uint8_t type = options[rand() % optionCount];
+
+      if (type == HUB_ROOM)
+      {
+        uint8_t idx = addRoom(data, floor, x, z, HUB_ROOM, 0, depth);
+        doors[doorCount++] = { idx, (uint8_t)d };
+        doors[doorCount++] = { idx, (uint8_t)left };
+        doors[doorCount++] = { idx, (uint8_t)right };
+      }
+      else if (type == CORRIDOR_ROOM)
+      {
+        uint8_t idx = addRoom(data, floor, x, z, CORRIDOR_ROOM, d, depth);
+        doors[doorCount++] = { idx, (uint8_t)d };
+      }
+      else
+      {
+        addRoom(data, floor, x, z, DEADEND_ROOM, opposite(d), depth);
+      }
+    }
+  }
+
+  int placeStairs(Data *data, int floor)
+  {
+    int best = -1;
+    int ties = 0;
+    for (int i = 0; i < data->roomCount[floor]; i++)
+    {
+      const Room &r = data->rooms[floor][i];
+      if (r.type != DEADEND_ROOM) continue;
+
+      if (best < 0 || r.depth > data->rooms[floor][best].depth)
+      {
+        best = i;
+        ties = 1;
+      }
+      else if (r.depth == data->rooms[floor][best].depth && rand() % ++ties == 0)
+      {
+        best = i;
+      }
+    }
+    if (best >= 0) data->rooms[floor][best].hasStairsUp = true;
+    return best;
+  }
+
+  void spawnRoom(Object &obj, Data *data, int i)
+  {
+    const Room &r = data->rooms[data->currentFloor][i];
+    fm_vec3_t pos = {
+      obj.pos.x + r.x * ROOM_SIZE,
+      obj.pos.y,
+      obj.pos.z + r.z * ROOM_SIZE
+    };
+
+    uint32_t prefab;
+    if (r.type == HUB_ROOM) prefab = "prefabs/Hub"_prefab;
+    else if (r.type == CORRIDOR_ROOM) prefab = "prefabs/Corridor"_prefab;
+    else if (r.type == DEADEND_ROOM) prefab = "prefabs/Room"_prefab;
+    else prefab = "prefabs/Hub_Stairs"_prefab;
+
+    data->roomIds[i] = obj.getScene().addObject(prefab, pos, {1, 1, 1}, ROT[r.rot]);
+
+    // the next floor's Hub_Stairs uses this same rotation so both ramps overlap
+    if (r.hasStairsUp)
+      data->stairsId = obj.getScene().addObject("prefabs/Stairs"_prefab, pos, {1, 1, 1}, ROT[opposite(r.rot)]);
+  }
+
+  void removeById(Object &obj, uint16_t &id)
+  {
+    if (id == 0) return;
+    Object *o = obj.getScene().getObjectById(id);
+    if (o) obj.getScene().removeObject(*o);
+    id = 0;
+  }
+
+  void despawnRoom(Object &obj, Data *data, int i)
+  {
+    removeById(obj, data->roomIds[i]);
+    if (data->rooms[data->currentFloor][i].hasStairsUp) removeById(obj, data->stairsId);
+  }
+
+  // only the 3x3 rooms around centerX/centerZ exist, the others are removed for optimization reason ☝️🤓
+  void updateVisibleRooms(Object &obj, Data *data)
+  {
+    int f = data->currentFloor;
+    for (int i = 0; i < data->roomCount[f]; i++)
+    {
+      const Room &r = data->rooms[f][i];
+      bool near = abs(r.x - data->centerX) <= 1 && abs(r.z - data->centerZ) <= 1;
+      if (near && data->roomIds[i] == 0) spawnRoom(obj, data, i);
+      else if (!near && data->roomIds[i] != 0) despawnRoom(obj, data, i);
+    }
+  }
+
+  void changeFloor(Object &obj, Data *data, int newFloor, int8_t move)
+  {
+    for (int i = 0; i < data->roomCount[data->currentFloor]; i++)
+      despawnRoom(obj, data, i);
+
+    // the player keeps its x/z, so the 3x3 stays centered on the same cell
+    data->currentFloor = newFloor;
+    updateVisibleRooms(obj, data);
+
+    // the new rooms only exist next frame, the player is moved then
+    data->pendingMove = move;
+  }
+
+  void init(Object &obj, Data *data)
+  {
+    if (data->roomsPerFloor < 5) data->roomsPerFloor = 5;
+    if (data->roomsPerFloor > MAX_ROOMS_PER_FLOOR) data->roomsPerFloor = MAX_ROOMS_PER_FLOOR;
+    if (data->floorCount < 1) data->floorCount = 1;
+    if (data->floorCount > MAX_FLOOR) data->floorCount = MAX_FLOOR;
+
+    srand((uint32_t)get_ticks());
+
+    // each upper floor starts on the cell of the stairs room below it
+    int startX = 0;
+    int startZ = 0;
+    uint8_t startRot = 0;
+    for (int f = 0; f < data->floorCount; f++)
+    {
+      generateFloor(data, f, startX, startZ, startRot);
+      if (f < data->floorCount - 1)
+      {
+        int s = placeStairs(data, f);
+        if (s >= 0)
+        {
+          const Room &stairs = data->rooms[f][s];
+          startX = stairs.x;
+          startZ = stairs.z;
+          startRot = opposite(stairs.rot);
+        }
+      }
+    }
+
+    for (int i = 0; i < MAX_ROOMS_PER_FLOOR; i++) data->roomIds[i] = 0;
+    data->stairsId = 0;
+    data->currentFloor = 0;
+    data->pendingMove = 0;
+
+    // the player starts in the first room, the first update re-centers on its real cell anyway
+    data->centerX = 0;
+    data->centerZ = 0;
+    updateVisibleRooms(obj, data);
+  }
+
+  void update(Object &obj, Data *data, float deltaTime)
+  {
+    Object *player = data->player.get();
+    if (!player) return;
+
+    if (data->pendingMove != 0)
+    {
+      // same x/z, only the height changes: the player lands on the other ramp and keeps its velocity
+      fm_vec3_t pos = player->pos;
+      pos.y += data->pendingMove > 0 ? -STAIRS_HEIGHT : STAIRS_HEIGHT;
+
+      auto *cb = player->getComponent<P64::Comp::CharBody>();
+      if (cb) cb->getBody().teleport(pos, false);
+      else player->pos = pos;
+
+      data->pendingMove = 0;
+      return;
+    }
+
+    int cellX = (int)floorf((player->pos.x - obj.pos.x) / ROOM_SIZE + 0.5f);
+    int cellZ = (int)floorf((player->pos.z - obj.pos.z) / ROOM_SIZE + 0.5f);
+    if (cellX != data->centerX || cellZ != data->centerZ)
+    {
+      data->centerX = cellX;
+      data->centerZ = cellZ;
+      updateVisibleRooms(obj, data);
+    }
+
+    float y = player->pos.y - obj.pos.y;
+    int f = data->currentFloor;
+
+    // stairs up: same cell as the next floor's Hub_Stairs. stairs down: this floors Hub_Stairs (room 0)
+    if (f + 1 < data->floorCount && y >= UP_TRIGGER_Y
+      && cellX == data->rooms[f + 1][0].x && cellZ == data->rooms[f + 1][0].z)
+    {
+      changeFloor(obj, data, f + 1, 1);
+    }
+    else if (f > 0 && y <= DOWN_TRIGGER_Y
+      && cellX == data->rooms[f][0].x && cellZ == data->rooms[f][0].z)
+    {
+      changeFloor(obj, data, f - 1, -1);
+    }
+  }
+
+}

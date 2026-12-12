@@ -405,60 +405,7 @@
       },
       {
         "children": [],
-        "components": [
-          {
-            "data": {
-              "culling": false,
-              "layerIdx": 758828833,
-              "material": {
-                "depth": 0,
-                "env": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "fresnel": 0,
-                "fresnelColor": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "lighting": false,
-                "prim": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "setDepth": false,
-                "setEnv": false,
-                "setFresnel": false,
-                "setLighting": false,
-                "setPrim": false
-              },
-              "meshFilter": "",
-              "model": 10146239270800402906
-            },
-            "enabled": true,
-            "id": 1,
-            "name": "Model (Static)",
-            "uuid": 17172984983131030301
-          },
-          {
-            "data": {
-              "maskRead": 1,
-              "maskWrite": 1,
-              "meshFilter": "",
-              "modelUUID": 10146239270800402906
-            },
-            "enabled": true,
-            "id": 4,
-            "name": "Collision-Mesh",
-            "uuid": 9208024320132400556
-          }
-        ],
+        "components": [],
         "enabled": true,
         "name": "Hub",
         "pos": [
@@ -466,7 +413,11 @@
           0.0,
           0.0
         ],
-        "propOverrides": {},
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
         "proportionalScale": false,
         "rot": [
           0.0,
@@ -481,7 +432,7 @@
         ],
         "selectable": true,
         "uuid": 2802048546,
-        "uuidPrefab": 0,
+        "uuidPrefab": 1936731416,
         "visMask": 1
       },
       {

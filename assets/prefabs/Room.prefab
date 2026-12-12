@@ -1,0 +1,85 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 9728647373870957773
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 15342227201218267113
+      },
+      {
+        "data": {
+          "maskRead": 1,
+          "maskWrite": 1,
+          "meshFilter": "",
+          "modelUUID": 9728647373870957773
+        },
+        "enabled": true,
+        "id": 4,
+        "name": "Collision-Mesh",
+        "uuid": 3622580121574200455
+      }
+    ],
+    "enabled": true,
+    "name": "Room",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": true,
+    "uuid": 219373255,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 2289043303,
+  "version": 2
+}
