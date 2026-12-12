@@ -1,8 +1,16 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "smallFireEnnemyData.h"
+#include "scene/components/animModel.h"
 #include "CharacterData.h"
 #include <cmath>
+
+static inline void setAnim(P64::Object &obj, int16_t idx)
+{
+  if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
+    if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+  }
+}
 
 namespace P64::Script::CE5A60454AE1A1B4
 {
@@ -19,6 +27,7 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (data->damage <= 0.0f) data->damage = 1.0f;
 
     data->life = data->startLife;
+    setAnim(obj, 0);
   }
 
   void destroy(Object& obj, Data *data)
