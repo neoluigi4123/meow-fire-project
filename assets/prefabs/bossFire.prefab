@@ -65,6 +65,23 @@
         "id": 10,
         "name": "Model (Animated)",
         "uuid": 15946728358697810103
+      },
+      {
+        "data": {
+          "args": {
+            "angleCoverage": "20.625",
+            "boneForward": "0,1,1",
+            "clampOutside": "1",
+            "targetBones": "12",
+            "targetObj": "861310075",
+            "turnSpeed": "1"
+          },
+          "script": 14364453487426151778
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 9654811899972528493
       }
     ],
     "enabled": true,

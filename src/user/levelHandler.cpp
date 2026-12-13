@@ -14,6 +14,36 @@ namespace P64::Script::CAE1FE30BF923578
     ENEMY_SMALL_FIRE = 0,
   };
 
+  constexpr uint8_t MAX_PENDING_ENEMY_REMOVALS = 32;
+  static uint16_t gPendingEnemyRemovals[MAX_PENDING_ENEMY_REMOVALS];
+  static uint8_t gPendingEnemyRemovalCount = 0;
+
+  static void queuePendingEnemyRemoval(uint16_t id)
+  {
+    if (id == 0) return;
+
+    for (uint8_t i = 0; i < gPendingEnemyRemovalCount; i++)
+    {
+      if (gPendingEnemyRemovals[i] == id) return;
+    }
+
+    if (gPendingEnemyRemovalCount < MAX_PENDING_ENEMY_REMOVALS)
+      gPendingEnemyRemovals[gPendingEnemyRemovalCount++] = id;
+  }
+
+  static void flushPendingEnemyRemovals(Object &obj)
+  {
+    if (gPendingEnemyRemovalCount == 0) return;
+
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < gPendingEnemyRemovalCount; i++)
+    {
+      if (Object *enemy = scene.getObjectById(gPendingEnemyRemovals[i]))
+        scene.removeObject(*enemy);
+    }
+    gPendingEnemyRemovalCount = 0;
+  }
+
   static bool isPlayerInRoom(const Object &obj, const Data *data)
   {
     int dx = (int)std::floor((gPlayerX - obj.pos.x) / data->roomSize + 0.5f);
@@ -78,7 +108,7 @@ namespace P64::Script::CAE1FE30BF923578
     data->spawned = true;
   }
 
-  static void despawnEnemies(Object &obj, Data *data)
+  static void despawnEnemies(Object &obj, Data *data, bool fromDestroy = false)
   {
     if (!data->spawned) return;
 
@@ -89,8 +119,14 @@ namespace P64::Script::CAE1FE30BF923578
     {
       if (data->enemyIds[i] != 0)
       {
-        if (Object *enemy = scene.getObjectById(data->enemyIds[i]))
+        if (fromDestroy)
+        {
+          queuePendingEnemyRemoval(data->enemyIds[i]);
+        }
+        else if (Object *enemy = scene.getObjectById(data->enemyIds[i]))
+        {
           scene.removeObject(*enemy);
+        }
         data->enemyIds[i] = 0;
       }
     }
@@ -100,6 +136,18 @@ namespace P64::Script::CAE1FE30BF923578
 
   void init(Object& obj, Data *data)
   {
+    // If enemy memory was just reset for a new level, drop any leftover pending IDs
+    bool anySaved = false;
+    for (int i = 0; i < User::MAX_SAVED_ROOMS; i++)
+    {
+      if (User::gSavedRooms[i].used)
+      {
+        anySaved = true;
+        break;
+      }
+    }
+    if (!anySaved) gPendingEnemyRemovalCount = 0;
+
     if (data->roomSize <= 0.0f) data->roomSize = 10.0f;
     if (data->maxEnemies > User::MAX_ROOM_ENEMIES) data->maxEnemies = User::MAX_ROOM_ENEMIES;
     if (data->minEnemies > data->maxEnemies) data->minEnemies = data->maxEnemies;
@@ -163,14 +211,19 @@ namespace P64::Script::CAE1FE30BF923578
 
   void destroy(Object& obj, Data *data)
   {
-    despawnEnemies(obj, data);
+    despawnEnemies(obj, data, true);
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
+    flushPendingEnemyRemovals(obj);
+
     if (data->enemyCount == 0 || !gPlayerObj) return;
 
-    if (!isPlayerInRoom(obj, data))
+    bool onCurrentFloor = (data->saveIndex < 0 || data->saveIndex >= User::MAX_SAVED_ROOMS)
+      || (User::gSavedRooms[data->saveIndex].floor == User::gCurrentFloor);
+
+    if (!onCurrentFloor || !isPlayerInRoom(obj, data))
     {
       despawnEnemies(obj, data);
       return;

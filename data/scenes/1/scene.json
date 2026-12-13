@@ -109,9 +109,9 @@
           {
             "data": {
               "color": [
-                0.3904136121273041,
-                0.43967923521995544,
-                0.4677419066429138,
+                0.22603349387645721,
+                0.19128836691379547,
+                0.7298387289047241,
                 1.0
               ],
               "index": 0,
@@ -155,9 +155,9 @@
           {
             "data": {
               "color": [
-                0.9153226017951965,
-                0.7936446666717529,
-                0.3764633536338806,
+                1.0,
+                0.8980554342269897,
+                0.7701612710952759,
                 0.9529411792755127
               ],
               "index": 0,
@@ -206,8 +206,8 @@
                 0.0
               ],
               "collTypes": 255,
-              "floorMaxAngle": 0.9599310755729675,
-              "floorSnapDistance": 0.30000001192092896,
+              "floorMaxAngle": 0.7853981852531433,
+              "floorSnapDistance": 0.3499999940395355,
               "followFloor": true,
               "gravity": 30.0,
               "height": 2.0,
@@ -215,7 +215,7 @@
               "maxSlides": 4,
               "radius": 0.30000001192092896,
               "readMask": 1,
-              "stepHeight": 0.25,
+              "stepHeight": 0.30000001192092896,
               "up": [
                 0.0,
                 1.0,
@@ -331,8 +331,8 @@
         "name": "Character",
         "pos": [
           0.0,
-          6.877957344055176,
-          -1.3451851606369019
+          6.900000095367432,
+          -1.3000000715255737
         ],
         "propOverrides": {},
         "proportionalScale": false,
@@ -508,26 +508,7 @@
       },
       {
         "children": [],
-        "components": [
-          {
-            "data": {
-              "args": {
-                "angleCoverage": "18.75",
-                "animIndex": " -1",
-                "boneForward": "0,1,1",
-                "clampOutside": "1",
-                "targetBones": "12",
-                "targetObj": "861310075",
-                "turnSpeed": "2"
-              },
-              "script": 14364453487426151778
-            },
-            "enabled": true,
-            "id": 0,
-            "name": "Code",
-            "uuid": 40565197211196516
-          }
-        ],
+        "components": [],
         "enabled": true,
         "name": "bossFire",
         "pos": [
