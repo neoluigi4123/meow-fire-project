@@ -477,7 +477,7 @@
       {
         "children": [],
         "components": [],
-        "enabled": true,
+        "enabled": false,
         "name": "smallFire",
         "pos": [
           0.0,
@@ -509,7 +509,7 @@
       {
         "children": [],
         "components": [],
-        "enabled": true,
+        "enabled": false,
         "name": "bossFire",
         "pos": [
           0.0,
@@ -540,23 +540,7 @@
       },
       {
         "children": [],
-        "components": [
-          {
-            "data": {
-              "args": {
-                "maxEnemies": " 3",
-                "minEnemies": " 0",
-                "roomSize": " 10.0f",
-                "spawnMargin": " 2.0f"
-              },
-              "script": 14619245350747256184
-            },
-            "enabled": true,
-            "id": 0,
-            "name": "Code",
-            "uuid": 7105640679009629315
-          }
-        ],
+        "components": [],
         "enabled": false,
         "name": "Corridor",
         "pos": [
@@ -680,6 +664,70 @@
         "selectable": true,
         "uuid": 4247316944,
         "uuidPrefab": 2289043303,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "E_cat",
+        "pos": [
+          1.7597392797470093,
+          0.3868735432624817,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:0.400000,0.400000,0.400000",
+          "13911321452997764027": "1:1.656710,0.653362,0.006885",
+          "9467563534403475754": "0:0.000000,-0.755041,0.000000,0.655678"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.4000000059604645,
+          0.4000000059604645,
+          0.4000000059604645
+        ],
+        "selectable": true,
+        "uuid": 2552147276,
+        "uuidPrefab": 2775553101,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "E_dog",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "selectable": true,
+        "uuid": 3934052996,
+        "uuidPrefab": 1704650720,
         "visMask": 1
       }
     ],

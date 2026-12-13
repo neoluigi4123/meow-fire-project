@@ -12,6 +12,9 @@ namespace P64::Script::CAE1FE30BF923578
   enum EnemyType : uint8_t
   {
     ENEMY_SMALL_FIRE = 0,
+    ENEMY_CAT_NORMAL = 1,
+    ENEMY_DOG_NORMAL = 2,
+    ENEMY_COUNT //let this at the end of the EnemyType list, it's there to count all different ennemy types
   };
 
   constexpr uint8_t MAX_PENDING_ENEMY_REMOVALS = 32;
@@ -86,23 +89,55 @@ namespace P64::Script::CAE1FE30BF923578
     float halfSpread = data->roomSize * 0.5f - data->spawnMargin;
     if (halfSpread < 0.0f) halfSpread = 0.0f;
 
-    for (uint8_t i = 0; i < data->enemyCount; i++)
+    for (uint8_t i = 0; i < data->enemyCount; i++) //determines which ennemy to spawn, (set the scale and offset manually for each ennemy)
     {
       data->enemyIds[i] = 0;
       if (!(data->aliveMask & (1u << i))) continue;
 
       uint32_t prefab = 0; // Spawns ennemies prefabs
-      if (data->enemyTypes[i] == ENEMY_SMALL_FIRE) prefab = "prefabs/smallFire"_prefab;
+      fm_vec3_t scale{
+        1,
+        1,
+        1
+      };
+      float offset = 0.0f;
+      if (data->enemyTypes[i] == ENEMY_SMALL_FIRE) {
+      prefab = "prefabs/smallFire"_prefab;
+      scale = {
+        1,
+        1,
+        1
+      };
+      offset = 1.0f;
+      }
+      if (data->enemyTypes[i] == ENEMY_CAT_NORMAL) {
+      prefab = "prefabs/E_cat"_prefab;
+      scale = {
+        0.4,
+        0.4,
+        0.4
+      };
+      offset = 0.0f;
+      }
+     if (data->enemyTypes[i] == ENEMY_DOG_NORMAL){
+      prefab = "prefabs/E_dog"_prefab;
+      scale = {
+        0.5,
+        0.5,
+        0.5
+      };
+      offset = 1.0f;
+     }
 
       if (prefab == 0) continue;
-
+      //vector for the position of the ennemy
       fm_vec3_t pos = {
         obj.pos.x + randRange(-halfSpread, halfSpread),
-        obj.pos.y + 1,
+        obj.pos.y + offset,
         obj.pos.z + randRange(-halfSpread, halfSpread)
       };
 
-      data->enemyIds[i] = scene.addObject(prefab, pos, {1, 1, 1}, {0, 0, 0, 1});
+      data->enemyIds[i] = scene.addObject(prefab, pos, scale, {0, 0, 0, 1}); //spawns the ennemy
     }
 
     data->spawned = true;
@@ -190,7 +225,7 @@ namespace P64::Script::CAE1FE30BF923578
 
     for (uint8_t k = 0; k < data->enemyCount; k++)
     {
-      data->enemyTypes[k] = ENEMY_SMALL_FIRE;
+      data->enemyTypes[k] = (uint8_t)(rand() % ENEMY_COUNT);
       data->enemyIds[k] = 0;
     }
 

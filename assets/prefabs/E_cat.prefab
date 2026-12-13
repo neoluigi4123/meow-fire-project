@@ -1,0 +1,140 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "centerOffset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "collTypes": 1,
+          "floorMaxAngle": 0.785398006439209,
+          "floorSnapDistance": 0.30000001192092896,
+          "followFloor": true,
+          "gravity": 30.0,
+          "height": 2.0,
+          "maxFallSpeed": 55.0,
+          "maxSlides": 4,
+          "radius": 0.5,
+          "readMask": 1,
+          "stepHeight": 0.25,
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "enabled": true,
+        "id": 12,
+        "name": "E_catController",
+        "uuid": 10455092614881160299
+      },
+      {
+        "data": {
+          "args": {
+            "damage": " 1.0f",
+            "hitRange": " 3.0f",
+            "player": "861310075",
+            "startLife": " 5.0f"
+          },
+          "script": 14849558336557290718
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 11487918768534991529
+      },
+      {
+        "data": {
+          "bounce": 0.0,
+          "friction": 0.800000011920929,
+          "halfExtend": [
+            0.73046875,
+            0.630859375,
+            0.5859375
+          ],
+          "isTrigger": false,
+          "maskRead": 2,
+          "maskWrite": 2,
+          "offset": [
+            0.0,
+            0.326171875,
+            0.189453125
+          ],
+          "type": 0
+        },
+        "enabled": true,
+        "id": 5,
+        "name": "Collider",
+        "uuid": 5195542155894831368
+      },
+      {
+        "data": {
+          "layerIdx": 758828833,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "model": 14604767184156060515,
+          "previewAnimName": "<Default Pose>"
+        },
+        "enabled": true,
+        "id": 10,
+        "name": "Model (Animated)",
+        "uuid": 15628386518857453053
+      }
+    ],
+    "enabled": true,
+    "name": "E_cat",
+    "pos": [
+      1.7597392797470093,
+      0.3868735432624817,
+      0.0
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      0.4000000059604645,
+      0.4000000059604645,
+      0.4000000059604645
+    ],
+    "selectable": true,
+    "uuid": 3368345016,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 2775553101,
+  "version": 2
+}
