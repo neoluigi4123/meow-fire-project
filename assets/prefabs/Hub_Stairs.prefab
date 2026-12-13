@@ -53,6 +53,21 @@
         "id": 4,
         "name": "Collision-Mesh",
         "uuid": 13996113143557698496
+      },
+      {
+        "data": {
+          "args": {
+            "maxEnemies": " 3",
+            "minEnemies": " 0",
+            "roomSize": " 10.0f",
+            "spawnMargin": " 2.0f"
+          },
+          "script": 14619245350747256184
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 2762162135379875448
       }
     ],
     "enabled": true,

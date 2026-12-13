@@ -27,10 +27,6 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (data->damage <= 0.0f) data->damage = 1.0f;
 
     data->life = data->startLife;
-
-    debugf("smallFire spawned at (%.2f, %.2f) player=%p\n",
-    obj.pos.x, obj.pos.z, data->player.get());
-
   }
 
   void destroy(Object& obj, Data *data)

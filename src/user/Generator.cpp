@@ -1,6 +1,7 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "scene/components/charBody.h"
+#include "levelHandlerData.h"
 #include <cstdlib>
 #include <cmath>
 
@@ -234,6 +235,7 @@ namespace P64::Script::C3B25526DBF00284
 
     // the player keeps its x/z, so the 3x3 stays centered on the same cell
     data->currentFloor = newFloor;
+    User::gCurrentFloor = newFloor;
     updateVisibleRooms(obj, data);
 
     // the new rooms only exist next frame, the player is moved then
@@ -242,6 +244,9 @@ namespace P64::Script::C3B25526DBF00284
 
   void init(Object &obj, Data *data)
   {
+    User::resetLevelEnemyMemory();
+    User::gCurrentFloor = 0;
+    
     if (data->roomsPerFloor < 5) data->roomsPerFloor = 5;
     if (data->roomsPerFloor > MAX_ROOMS_PER_FLOOR) data->roomsPerFloor = MAX_ROOMS_PER_FLOOR;
     if (data->floorCount < 1) data->floorCount = 1;
