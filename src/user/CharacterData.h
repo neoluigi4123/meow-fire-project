@@ -55,5 +55,8 @@ namespace P64::User
         int attack = 0;
         [[P64::Name("zoomies mode")]]
         bool zoomies = false;
+        [[P64::Name("perk")]]
+        [[P64::Range(1,3)]]
+        uint8_t perk = 1;
     };
 }
