@@ -82,6 +82,18 @@
         "id": 0,
         "name": "Code",
         "uuid": 9654811899972528493
+      },
+      {
+        "data": {
+          "maskRead": 1,
+          "maskWrite": 1,
+          "meshFilter": "",
+          "modelUUID": 9824160609229218967
+        },
+        "enabled": true,
+        "id": 4,
+        "name": "Collision-Mesh",
+        "uuid": 6116730269387451117
       }
     ],
     "enabled": true,

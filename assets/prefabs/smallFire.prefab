@@ -55,6 +55,18 @@
         "id": 10,
         "name": "Model (Animated)",
         "uuid": 3117080830537396124
+      },
+      {
+        "data": {
+          "maskRead": 1,
+          "maskWrite": 1,
+          "meshFilter": "",
+          "modelUUID": 12664519758054991839
+        },
+        "enabled": true,
+        "id": 4,
+        "name": "Collision-Mesh",
+        "uuid": 1362044098958564415
       }
     ],
     "enabled": true,

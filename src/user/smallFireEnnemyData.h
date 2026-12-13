@@ -41,5 +41,6 @@ namespace P64::User
     float damage = 1.0f;
 
     float life = 0.0f;
+    float hitCooldown = 0.0f;
   };
 }

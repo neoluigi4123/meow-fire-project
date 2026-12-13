@@ -27,6 +27,7 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (data->damage <= 0.0f) data->damage = 1.0f;
 
     data->life = data->startLife;
+    data->hitCooldown = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -39,6 +40,11 @@ namespace P64::Script::CE5A60454AE1A1B4
     // this is called once every frame, put your main logic here
     setAnim(obj, 0); // Anim '0' is Idle
 
+    if (data->hitCooldown > 0.0f)
+    {
+      data->hitCooldown -= deltaTime;
+    }
+
     Object* playerObj = data->player.get();
     if (!playerObj) playerObj = gPlayerObj;
     if (!playerObj) return;
@@ -46,31 +52,93 @@ namespace P64::Script::CE5A60454AE1A1B4
     auto* playerData = playerObj->getScriptData<User::CharacterData>();
     if (!playerData) return;
 
-    int attack = playerData->attack;
-    if (attack != 1) return;
-
     float toX = obj.pos.x - gPlayerX;
     float toZ = obj.pos.z - gPlayerZ;
     float dist = std::sqrt(toX * toX + toZ * toZ);
 
-    if (dist <= data->hitRange) {
-      bool facing = (dist < 0.001f);
-      if (!facing) {
-        float fwdX = std::sin(gPlayerYaw);
-        float fwdZ = std::cos(gPlayerYaw);
-        float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
-        if (dot >= 0.55f) {
-          facing = true;
-        }
-      }
-
-      if (facing) {
+    // 1 = Passive Bounce Mode
+    if (playerData->zoomies && data->hitCooldown <= 0.0f)
+    {
+      if (dist <= data->hitRange)
+      {
+        data->hitCooldown = 0.35f;
         data->life -= data->damage;
-        if (data->life <= 0.0f) {
+        if (data->life <= 0.0f)
+        {
           obj.remove();
           return;
         }
       }
+    }
+
+    int attack = playerData->attack;
+    bool facing = (dist < 0.001f);
+    switch (attack)
+    {
+      case 1: // normal tack tack
+      {
+        if (dist <= data->hitRange)
+        {
+          if (!facing) {
+            float fwdX = std::sin(gPlayerYaw);
+            float fwdZ = std::cos(gPlayerYaw);
+            float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
+            if (dot >= 0.55f)
+            {
+              facing = true;
+            }
+          }
+        }
+
+        if (facing)
+        {
+          data->life -= data->damage;
+          if (data->life <= 0.0f)
+          {
+            obj.remove();
+            return;
+          }
+        }
+        break;
+      }
+      
+      case 2: // spill watur (nooooo)
+      {
+        float waterRange = data->hitRange * 2.0f;
+        if (dist <= waterRange)
+        {
+          float fwdX = std::sin(gPlayerYaw);
+          float fwdZ = std::cos(gPlayerYaw);
+          float dot = (dist < 0.001f) ? 1.0f : (fwdX * (toX / dist) + fwdZ * (toZ / dist));
+          if (dot >= 0.70f) {
+            data->life -= data->damage;
+            if (data->life <= 0.0f)
+            {
+              obj.remove();
+              return;
+            }
+          }
+        }
+        break;
+      }
+
+      case 3: // BOUNCEEEEEEEEEEEEEEEEEEEEEEEEEEEEYYYYY
+      {
+        if (dist <= data->hitRange && data->hitCooldown <= 0.0f && playerData->speed >= 13.0f)
+        {
+          data->hitCooldown = 0.35f;
+          data->life -= data->damage;
+          if (data->life <= 0.0f)
+          {
+            obj.remove();
+            return;
+          }
+        }
+        break;
+      }
+
+      default:
+        break;
     }
   }
 
