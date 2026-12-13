@@ -1,0 +1,140 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "centerOffset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "collTypes": 1,
+          "floorMaxAngle": 0.785398006439209,
+          "floorSnapDistance": 0.30000001192092896,
+          "followFloor": true,
+          "gravity": 30.0,
+          "height": 2.0,
+          "maxFallSpeed": 55.0,
+          "maxSlides": 4,
+          "radius": 0.5,
+          "readMask": 1,
+          "stepHeight": 0.25,
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "enabled": true,
+        "id": 12,
+        "name": "E_dogController",
+        "uuid": 5774208836652971580
+      },
+      {
+        "data": {
+          "args": {
+            "damage": " 1.0f",
+            "hitRange": " 3.0f",
+            "player": "861310075",
+            "startLife": "10.0f"
+          },
+          "script": 14725778576685304860
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 9485871597136387923
+      },
+      {
+        "data": {
+          "bounce": 0.0,
+          "friction": 0.800000011920929,
+          "halfExtend": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "isTrigger": false,
+          "maskRead": 2,
+          "maskWrite": 2,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": 0
+        },
+        "enabled": true,
+        "id": 5,
+        "name": "Collider",
+        "uuid": 1639818438949900887
+      },
+      {
+        "data": {
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "model": 7315804482055999004,
+          "previewAnimName": "Idle"
+        },
+        "enabled": true,
+        "id": 10,
+        "name": "Model (Animated)",
+        "uuid": 444265488692399667
+      }
+    ],
+    "enabled": true,
+    "name": "E_dog",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "selectable": true,
+    "uuid": 3934052996,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 1704650720,
+  "version": 2
+}

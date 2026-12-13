@@ -5,6 +5,8 @@
 #include "scene/components/animModel.h"
 #include "CharacterData.h"
 
+static float attackAnimTimer = 0.0f;
+
 static float springStep(float current, float target, float &vel, float stiffness, float damping, float dt)
 // This calculate per step the change of value to respect bouncy/spring like physics for proper squash n streeeeetch
 {
@@ -25,6 +27,19 @@ static inline void setAnim(P64::Object &obj, int16_t idx)
 {
   if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
     if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+  }
+}
+
+static inline void playAnimFromStart(P64::Object &obj, int16_t idx)
+{
+  if (auto *anim = obj.getComponent<P64::Comp::AnimModel>())
+  {
+    anim->setMainAnim(idx);
+    if (T3DAnim *a = anim->getAnim(idx))
+    {
+      t3d_anim_set_time(a, 0.0f);
+      t3d_anim_set_playing(a, true);
+    }
   }
 }
 
@@ -67,6 +82,9 @@ namespace P64::Script::C4E8B9D13A5C0760
       if(data->bounceSteerLock < 0.0f) data->bounceSteerLock = 0.18f;
       data->bounceLockTimer = 0.0f;
       data->bounceCooldown = 0.0f;
+
+    if (data->perk == 0)
+      data->perk =1;
   }
 
   void destroy(Object& obj, Data *data)
@@ -97,9 +115,49 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (btns.a) {
         data->zoomies = !data->zoomies;
     }
-    //Thecoolsun : c'est ici que je passe de l'état pas attaque = 0 à attaque basique = 1 à spillwater_attaque = 2 ou à bouce_attaque = 3 (pour l'instant l'attaque basique "fonctionne" mais faudra la paufinner)
+
+    if (attackAnimTimer > 0.0f) {
+      attackAnimTimer -= deltaTime;
+    }
+
+    // attack selection based on chosen perk
+    // 0 = no attacks, 1 = basic punch, 2 = spill water, 3 = bounce
     if (btns.b) {
-      data->attack = 1;
+      attackAnimTimer = 0.35f;
+
+      switch (data->perk) {
+        case 1:
+          data->attack = 1;
+          playAnimFromStart(obj, ANIM_PUNCH);
+          break;
+        case 2:
+        {
+          data->attack = 2;
+          playAnimFromStart(obj, ANIM_PUNCH);
+
+          float forwardDist = 1.5f; // 
+          fm_vec3_t spawnPos = {
+            obj.pos.x + std::sin(data->curYaw) * forwardDist,
+            obj.pos.y,
+            obj.pos.z + std::cos(data->curYaw) * forwardDist
+          };
+
+          obj.getScene().addObject("prefabs/watertrust"_prefab, spawnPos);
+          break;
+        }
+
+        case 3:
+        data->attack = 3;
+        playAnimFromStart(obj, ANIM_JUMP);
+        data->velX = std::sin(data->curYaw) * data->maxZoomiesSpeed;
+        data->velZ = std::cos(data->curYaw) * data->maxZoomiesSpeed;
+        break;
+
+        default:
+          data->attack = 1;
+          playAnimFromStart(obj, ANIM_PUNCH);
+          break;
+      }
     }
 
     float targetVx = 0.0f;
@@ -114,8 +172,24 @@ namespace P64::Script::C4E8B9D13A5C0760
       }
       targetVx = sx * data->speed;
       targetVz = -sy * data->speed;
-      setAnim(obj, ANIM_RUNNING);
-    } else {setAnim(obj, ANIM_IDLE);}
+
+      if (attackAnimTimer <= 0.0f)
+      {
+        if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
+          if (anim->getMainAnim() == anim->getAnim(ANIM_PUNCH) || anim->getMainAnim() == anim->getAnim(ANIM_JUMP)) {
+            t3d_anim_set_time(anim->getMainAnim(), 0.0f);
+          }
+        }
+        setAnim(obj, (len > 0.08f) ? ANIM_RUNNING : ANIM_IDLE);
+      }
+    } 
+    else 
+    {
+      if (attackAnimTimer <= 0.0f)
+      {
+        setAnim(obj, ANIM_IDLE);
+      }
+    }
 
     if(data->bounceLockTimer <= 0.0f)
     {

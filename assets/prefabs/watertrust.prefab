@@ -1,0 +1,85 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 17660758381478844321
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 3674225787710690868
+      },
+      {
+        "data": {
+          "args": {
+            "lifeTimer": " 0.4f"
+          },
+          "script": 14916438773811665286
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 7957872036501838723
+      }
+    ],
+    "enabled": true,
+    "name": "water (trust)",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      0.10000000149011612,
+      0.10000000149011612,
+      0.10000000149011612
+    ],
+    "selectable": true,
+    "uuid": 1505953661,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 3965303820,
+  "version": 2
+}

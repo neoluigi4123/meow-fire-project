@@ -2,8 +2,16 @@
 #include "scene/sceneManager.h"
 #include "bossFireEnnemyData.h"
 #include "CharacterData.h"
+#include "scene/components/animModel.h"
 #include <cmath>
 #include <cstdlib>
+
+static inline void setAnim(P64::Object &obj, int16_t idx)
+{
+  if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
+    if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+  }
+}
 
 namespace P64::Script::CE4FBA0C7F78C62A
 {
@@ -35,6 +43,7 @@ namespace P64::Script::CE4FBA0C7F78C62A
   void update(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, put your main logic here
+    setAnim(obj, 0); // Anim '0' is Idle
     std::rand();
 
     Object* playerObj = data->player.get();

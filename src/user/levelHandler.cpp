@@ -12,7 +12,40 @@ namespace P64::Script::CAE1FE30BF923578
   enum EnemyType : uint8_t
   {
     ENEMY_SMALL_FIRE = 0,
+    ENEMY_CAT_NORMAL = 1,
+    ENEMY_DOG_NORMAL = 2,
+    ENEMY_COUNT //let this at the end of the EnemyType list, it's there to count all different ennemy types
   };
+
+  constexpr uint8_t MAX_PENDING_ENEMY_REMOVALS = 32;
+  static uint16_t gPendingEnemyRemovals[MAX_PENDING_ENEMY_REMOVALS];
+  static uint8_t gPendingEnemyRemovalCount = 0;
+
+  static void queuePendingEnemyRemoval(uint16_t id)
+  {
+    if (id == 0) return;
+
+    for (uint8_t i = 0; i < gPendingEnemyRemovalCount; i++)
+    {
+      if (gPendingEnemyRemovals[i] == id) return;
+    }
+
+    if (gPendingEnemyRemovalCount < MAX_PENDING_ENEMY_REMOVALS)
+      gPendingEnemyRemovals[gPendingEnemyRemovalCount++] = id;
+  }
+
+  static void flushPendingEnemyRemovals(Object &obj)
+  {
+    if (gPendingEnemyRemovalCount == 0) return;
+
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < gPendingEnemyRemovalCount; i++)
+    {
+      if (Object *enemy = scene.getObjectById(gPendingEnemyRemovals[i]))
+        scene.removeObject(*enemy);
+    }
+    gPendingEnemyRemovalCount = 0;
+  }
 
   static bool isPlayerInRoom(const Object &obj, const Data *data)
   {
@@ -56,29 +89,61 @@ namespace P64::Script::CAE1FE30BF923578
     float halfSpread = data->roomSize * 0.5f - data->spawnMargin;
     if (halfSpread < 0.0f) halfSpread = 0.0f;
 
-    for (uint8_t i = 0; i < data->enemyCount; i++)
+    for (uint8_t i = 0; i < data->enemyCount; i++) //determines which ennemy to spawn, (set the scale and offset manually for each ennemy)
     {
       data->enemyIds[i] = 0;
       if (!(data->aliveMask & (1u << i))) continue;
 
       uint32_t prefab = 0; // Spawns ennemies prefabs
-      if (data->enemyTypes[i] == ENEMY_SMALL_FIRE) prefab = "prefabs/smallFire"_prefab;
+      fm_vec3_t scale{
+        1,
+        1,
+        1
+      };
+      float offset = 0.0f;
+      if (data->enemyTypes[i] == ENEMY_SMALL_FIRE) {
+      prefab = "prefabs/smallFire"_prefab;
+      scale = {
+        1,
+        1,
+        1
+      };
+      offset = 1.0f;
+      }
+      if (data->enemyTypes[i] == ENEMY_CAT_NORMAL) {
+      prefab = "prefabs/E_cat"_prefab;
+      scale = {
+        0.4,
+        0.4,
+        0.4
+      };
+      offset = 0.0f;
+      }
+     if (data->enemyTypes[i] == ENEMY_DOG_NORMAL){
+      prefab = "prefabs/E_dog"_prefab;
+      scale = {
+        0.5,
+        0.5,
+        0.5
+      };
+      offset = 1.0f;
+     }
 
       if (prefab == 0) continue;
-
+      //vector for the position of the ennemy
       fm_vec3_t pos = {
         obj.pos.x + randRange(-halfSpread, halfSpread),
-        obj.pos.y + 1,
+        obj.pos.y + offset,
         obj.pos.z + randRange(-halfSpread, halfSpread)
       };
 
-      data->enemyIds[i] = scene.addObject(prefab, pos, {1, 1, 1}, {0, 0, 0, 1});
+      data->enemyIds[i] = scene.addObject(prefab, pos, scale, {0, 0, 0, 1}); //spawns the ennemy
     }
 
     data->spawned = true;
   }
 
-  static void despawnEnemies(Object &obj, Data *data)
+  static void despawnEnemies(Object &obj, Data *data, bool fromDestroy = false)
   {
     if (!data->spawned) return;
 
@@ -89,8 +154,14 @@ namespace P64::Script::CAE1FE30BF923578
     {
       if (data->enemyIds[i] != 0)
       {
-        if (Object *enemy = scene.getObjectById(data->enemyIds[i]))
+        if (fromDestroy)
+        {
+          queuePendingEnemyRemoval(data->enemyIds[i]);
+        }
+        else if (Object *enemy = scene.getObjectById(data->enemyIds[i]))
+        {
           scene.removeObject(*enemy);
+        }
         data->enemyIds[i] = 0;
       }
     }
@@ -100,6 +171,18 @@ namespace P64::Script::CAE1FE30BF923578
 
   void init(Object& obj, Data *data)
   {
+    // If enemy memory was just reset for a new level, drop any leftover pending IDs
+    bool anySaved = false;
+    for (int i = 0; i < User::MAX_SAVED_ROOMS; i++)
+    {
+      if (User::gSavedRooms[i].used)
+      {
+        anySaved = true;
+        break;
+      }
+    }
+    if (!anySaved) gPendingEnemyRemovalCount = 0;
+
     if (data->roomSize <= 0.0f) data->roomSize = 10.0f;
     if (data->maxEnemies > User::MAX_ROOM_ENEMIES) data->maxEnemies = User::MAX_ROOM_ENEMIES;
     if (data->minEnemies > data->maxEnemies) data->minEnemies = data->maxEnemies;
@@ -142,7 +225,7 @@ namespace P64::Script::CAE1FE30BF923578
 
     for (uint8_t k = 0; k < data->enemyCount; k++)
     {
-      data->enemyTypes[k] = ENEMY_SMALL_FIRE;
+      data->enemyTypes[k] = (uint8_t)(rand() % ENEMY_COUNT);
       data->enemyIds[k] = 0;
     }
 
@@ -163,14 +246,19 @@ namespace P64::Script::CAE1FE30BF923578
 
   void destroy(Object& obj, Data *data)
   {
-    despawnEnemies(obj, data);
+    despawnEnemies(obj, data, true);
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
+    flushPendingEnemyRemovals(obj);
+
     if (data->enemyCount == 0 || !gPlayerObj) return;
 
-    if (!isPlayerInRoom(obj, data))
+    bool onCurrentFloor = (data->saveIndex < 0 || data->saveIndex >= User::MAX_SAVED_ROOMS)
+      || (User::gSavedRooms[data->saveIndex].floor == User::gCurrentFloor);
+
+    if (!onCurrentFloor || !isPlayerInRoom(obj, data))
     {
       despawnEnemies(obj, data);
       return;
