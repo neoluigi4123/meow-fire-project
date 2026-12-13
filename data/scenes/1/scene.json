@@ -508,26 +508,7 @@
       },
       {
         "children": [],
-        "components": [
-          {
-            "data": {
-              "args": {
-                "angleCoverage": "18.75",
-                "animIndex": " -1",
-                "boneForward": "0,1,1",
-                "clampOutside": "1",
-                "targetBones": "12",
-                "targetObj": "861310075",
-                "turnSpeed": "2"
-              },
-              "script": 14364453487426151778
-            },
-            "enabled": true,
-            "id": 0,
-            "name": "Code",
-            "uuid": 40565197211196516
-          }
-        ],
+        "components": [],
         "enabled": true,
         "name": "bossFire",
         "pos": [
