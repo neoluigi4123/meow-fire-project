@@ -37,7 +37,7 @@ namespace P64::Script::CE5A60454AE1A1B4
   void update(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, put your main logic here
-    setAnim(obj, 0);
+    setAnim(obj, 0); // Anim '0' is Idle
 
     Object* playerObj = data->player.get();
     if (!playerObj) playerObj = gPlayerObj;
