@@ -38,7 +38,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
-
+    gPlayerObj = &obj;
     if (data->speed <= 0.0f) data->speed = 2.5f;
     if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
     if (data->squashImpulse <= 0.0f) data->squashImpulse = 2.0f;
@@ -72,10 +72,12 @@ namespace P64::Script::C4E8B9D13A5C0760
   void destroy(Object& obj, Data *data)
   {
     // clean-up, this is called when the object gets deleted
+    if (gPlayerObj == &obj) gPlayerObj = nullptr; // This is used to clean up some unused pointed ref
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
+    data->attack = 0;
     if (deltaTime <= 0.0001f) return;
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
@@ -94,6 +96,10 @@ namespace P64::Script::C4E8B9D13A5C0760
     auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
     if (btns.a) {
         data->zoomies = !data->zoomies;
+    }
+    //Thecoolsun : c'est ici que je passe de l'état pas attaque = 0 à attaque basique = 1 à spillwater_attaque = 2 ou à bouce_attaque = 3 (pour l'instant l'attaque basique "fonctionne" mais faudra la paufinner)
+    if (btns.b) {
+      data->attack = 1;
     }
 
     float targetVx = 0.0f;
@@ -261,6 +267,11 @@ namespace P64::Script::C4E8B9D13A5C0760
     obj.scale.x = data->baseScale.x * data->x_stretch;
     obj.scale.y = data->baseScale.y * data->y_stretch;
     obj.scale.z = data->baseScale.z * data->z_stretch;
+
+    gPlayerX = obj.pos.x;
+    gPlayerZ = obj.pos.z;
+    gPlayerYaw = data->curYaw;
+    gPlayerAttack = data->attack;
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)

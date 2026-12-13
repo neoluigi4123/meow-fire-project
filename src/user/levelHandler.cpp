@@ -1,58 +1,188 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "levelHandlerData.h"
+#include "CharacterData.h"
+#include <cmath>
+#include <cstdlib>
 
 namespace P64::Script::CAE1FE30BF923578
 {
   P64_DATA_TYPE(User::levelHandlerData);
 
-  // The following functions are called by the engine at different points in the object's lifecycle.
-  // If you don't need a specific function you can remove it.
+  enum EnemyType : uint8_t
+  {
+    ENEMY_SMALL_FIRE = 0,
+  };
+
+  static bool isPlayerInRoom(const Object &obj, const Data *data)
+  {
+    int dx = (int)std::floor((gPlayerX - obj.pos.x) / data->roomSize + 0.5f);
+    int dz = (int)std::floor((gPlayerZ - obj.pos.z) / data->roomSize + 0.5f);
+    return dx == 0 && dz == 0;
+  }
+
+  static float randRange(float minVal, float maxVal)
+  {
+    return minVal + ((float)rand() / (float)RAND_MAX) * (maxVal - minVal);
+  }
+
+  static void saveAliveMask(const Data *data)
+  {
+    if (data->saveIndex >= 0 && data->saveIndex < User::MAX_SAVED_ROOMS)
+      User::gSavedRooms[data->saveIndex].aliveMask = data->aliveMask;
+  }
+
+  static void syncDeadEnemies(Object &obj, Data *data)
+  {
+    auto &scene = obj.getScene();
+    bool changed = false;
+
+    for (uint8_t i = 0; i < data->enemyCount; i++)
+    {
+      if (data->enemyIds[i] != 0 && scene.getObjectById(data->enemyIds[i]) == nullptr)
+      {
+        data->aliveMask &= ~(1u << i);
+        data->enemyIds[i] = 0;
+        changed = true;
+      }
+    }
+
+    if (changed) saveAliveMask(data);
+  }
+
+  static void spawnEnemies(Object &obj, Data *data)
+  {
+    auto &scene = obj.getScene();
+    float halfSpread = data->roomSize * 0.5f - data->spawnMargin;
+    if (halfSpread < 0.0f) halfSpread = 0.0f;
+
+    for (uint8_t i = 0; i < data->enemyCount; i++)
+    {
+      data->enemyIds[i] = 0;
+      if (!(data->aliveMask & (1u << i))) continue;
+
+      uint32_t prefab = 0; // Spawns ennemies prefabs
+      if (data->enemyTypes[i] == ENEMY_SMALL_FIRE) prefab = "prefabs/smallFire"_prefab;
+
+      if (prefab == 0) continue;
+
+      fm_vec3_t pos = {
+        obj.pos.x + randRange(-halfSpread, halfSpread),
+        obj.pos.y + 1,
+        obj.pos.z + randRange(-halfSpread, halfSpread)
+      };
+
+      data->enemyIds[i] = scene.addObject(prefab, pos, {1, 1, 1}, {0, 0, 0, 1});
+    }
+
+    data->spawned = true;
+  }
+
+  static void despawnEnemies(Object &obj, Data *data)
+  {
+    if (!data->spawned) return;
+
+    syncDeadEnemies(obj, data);
+
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < data->enemyCount; i++)
+    {
+      if (data->enemyIds[i] != 0)
+      {
+        if (Object *enemy = scene.getObjectById(data->enemyIds[i]))
+          scene.removeObject(*enemy);
+        data->enemyIds[i] = 0;
+      }
+    }
+
+    data->spawned = false;
+  }
 
   void init(Object& obj, Data *data)
   {
-    // initialization, this is called once when the object spawns
+    if (data->roomSize <= 0.0f) data->roomSize = 10.0f;
+    if (data->maxEnemies > User::MAX_ROOM_ENEMIES) data->maxEnemies = User::MAX_ROOM_ENEMIES;
+    if (data->minEnemies > data->maxEnemies) data->minEnemies = data->maxEnemies;
+
+    int16_t cellX = (int16_t)std::floor(obj.pos.x / data->roomSize + 0.5f);
+    int16_t cellZ = (int16_t)std::floor(obj.pos.z / data->roomSize + 0.5f);
+    uint8_t floor = User::gCurrentFloor;
+
+    data->spawned = false;
+    data->saveIndex = -1;
+
+    // 1. Check if this (floor, cellX, cellZ) was already visited/initialized before
+    int freeSlot = -1;
+    for (int i = 0; i < User::MAX_SAVED_ROOMS; i++)
+    {
+      const auto &slot = User::gSavedRooms[i];
+      if (!slot.used)
+      {
+        if (freeSlot < 0) freeSlot = i;
+        continue;
+      }
+      if (slot.floor == floor && slot.cellX == cellX && slot.cellZ == cellZ)
+      {
+        data->saveIndex = (int16_t)i;
+        data->enemyCount = slot.enemyCount;
+        data->aliveMask = slot.aliveMask;
+        for (uint8_t k = 0; k < data->enemyCount; k++)
+        {
+          data->enemyTypes[k] = slot.enemyTypes[k];
+          data->enemyIds[k] = 0;
+        }
+        return;
+      }
+    }
+
+    // 2. First time seeing this room: generate its enemy list and store it
+    uint8_t range = data->maxEnemies - data->minEnemies;
+    data->enemyCount = data->minEnemies + (range > 0 ? (uint8_t)(rand() % (range + 1)) : 0);
+    data->aliveMask = (data->enemyCount > 0) ? (uint8_t)((1u << data->enemyCount) - 1u) : 0;
+
+    for (uint8_t k = 0; k < data->enemyCount; k++)
+    {
+      data->enemyTypes[k] = ENEMY_SMALL_FIRE;
+      data->enemyIds[k] = 0;
+    }
+
+    if (freeSlot >= 0)
+    {
+      auto &slot = User::gSavedRooms[freeSlot];
+      slot.used = true;
+      slot.floor = floor;
+      slot.cellX = cellX;
+      slot.cellZ = cellZ;
+      slot.enemyCount = data->enemyCount;
+      slot.aliveMask = data->aliveMask;
+      for (uint8_t k = 0; k < data->enemyCount; k++)
+        slot.enemyTypes[k] = data->enemyTypes[k];
+      data->saveIndex = (int16_t)freeSlot;
+    }
   }
 
   void destroy(Object& obj, Data *data)
   {
-    // clean-up, this is called when the object gets deleted
+    despawnEnemies(obj, data);
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
-    // this is called once every frame, put your main logic here
-  }
+    if (data->enemyCount == 0 || !gPlayerObj) return;
 
-  void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
-  {
-    // this is called on the fixed physics timestep before collision/physics are stepped
-  }
-
-  void draw(Object& obj, Data *data, float deltaTime)
-  {
-    // this is called once every frame, and for every active camera.
-    // Put your drawing code here
-  }
-
-  void onEvent(Object& obj, Data *data, const ObjectEvent &event)
-  {
-    // generic events an object can receive
-    switch(event.type)
+    if (!isPlayerInRoom(obj, data))
     {
-      case EVENT_TYPE_READY: // object is fully initialized, no update call has happened yet
-      break;
-      case EVENT_TYPE_ENABLE: // object got enabled
-      break;
-      case EVENT_TYPE_DISABLE: // object got disabled
-      break;
-
-      // you can check for your own custom types here too
+      despawnEnemies(obj, data);
+      return;
     }
-  }
 
-  void onCollision(Object& obj, Data *data, const Coll::CollEvent& event)
-  {
-    // collision callbacks, only used if any collider is attached
+    if (!data->spawned)
+    {
+      spawnEnemies(obj, data);
+    }
+    else
+    {
+      syncDeadEnemies(obj, data);
+    }
   }
 }
