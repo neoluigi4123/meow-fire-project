@@ -58,15 +58,27 @@
       },
       {
         "data": {
-          "maskRead": 1,
-          "maskWrite": 1,
-          "meshFilter": "",
-          "modelUUID": 12664519758054991839
+          "bounce": 0.0,
+          "friction": 0.800000011920929,
+          "halfExtend": [
+            0.83984375,
+            1.396484375,
+            0.6865234375
+          ],
+          "isTrigger": false,
+          "maskRead": 0,
+          "maskWrite": 0,
+          "offset": [
+            0.0,
+            0.634765625,
+            0.0126953125
+          ],
+          "type": 0
         },
         "enabled": true,
-        "id": 4,
-        "name": "Collision-Mesh",
-        "uuid": 1362044098958564415
+        "id": 5,
+        "name": "Collider",
+        "uuid": 12174301910602920698
       }
     ],
     "enabled": true,
