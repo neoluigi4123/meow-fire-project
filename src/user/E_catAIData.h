@@ -32,14 +32,14 @@ namespace P64::User
     float roomZ = 0.0f;
     float wanderingTimer = 0.0f;
     float attackCooldown = 0.0f; // time before the cat can hit again
-    int burstLeft = 0;           // hits left in the current burst
-    float fleeTimer = 0.0f;      // runs away while above 0
-    float stunTimer = 0.0f;      // can't move or attack while above 0
+    int burstLeft = 0; // hits left in the current burst
+    float fleeTimer = 0.0f; // runs away while above 0
+    float stunTimer = 0.0f; // can't move or attack while above 0
     float corneredTimer = 0.0f;  // how long it has been stuck while fleeing
-    float yaw = 0.0f;            // angle the cat is facing
+    float yaw = 0.0f; // angle the cat is facing
 
-    float circleDir = 1.0f;      // 1 or -1, which way it circles around the player
-    float circleTimer = 0.0f;    // time before circling the other way
+    float circleDir = 1.0f; // 1 or -1, which way it circles around the player
+    float circleTimer = 0.0f; // time before circling the other way
 
     // Set from the energy in init()
     float attackWait = 0.0f;

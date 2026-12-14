@@ -44,8 +44,8 @@ namespace P64::Script::CC5C799850628C1C
   void init(Object& obj, Data *data)
   {
     if (data->startLife <= 0.0f) data->startLife = 10.0f;
-    if (data->hitRange <= 0.0f)  data->hitRange = 3.0f;
-    if (data->damage <= 0.0f)    data->damage = 1.0f;
+    if (data->hitRange <= 0.0f) data->hitRange = 3.0f;
+    if (data->damage <= 0.0f) data->damage = 1.0f;
 
     data->life = data->startLife;
   }
