@@ -1,10 +1,18 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "scene/components/charBody.h"
+#include "scene/components/animModel.h"
 #include "E_AI.h"
 #include "E_catAIData.h"
 #include <cmath>
 #include <cstdlib>
+
+static inline void setAnim(P64::Object &obj, int16_t idx)
+{
+  if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
+    if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+  }
+}
 
 namespace P64::Script::CE143AA179F014DE
 {
@@ -84,6 +92,7 @@ namespace P64::Script::CE143AA179F014DE
   // Moves at normal speed and turns to face that direction
   static void moveToward(Object &obj, Data *data, Coll::CharacterBody &body, float dirX, float dirZ, float deltaTime)
   {
+    setAnim(obj, 0); // 0 is running
     steer(body, dirX, dirZ, data->moveSpeed, data->accel, deltaTime);
     turnToward(obj, data, dirX, dirZ, deltaTime);
   }
@@ -234,6 +243,7 @@ namespace P64::Script::CE143AA179F014DE
     if (stunned)
     // Just got hit -> only slide back from the knockback
     {
+      setAnim(obj, 4); // 4 is jumping
       slowDown(body, BRAKE, deltaTime);
     }
     else if (fleeing)
@@ -253,6 +263,7 @@ namespace P64::Script::CE143AA179F014DE
         gPlayerDamage += ATTACK_DAMAGE;
         data->burstLeft--;
         data->attackCooldown = BURST_HIT_DELAY;
+        setAnim(obj, 3); // 3 is punching
 
         if (data->burstLeft <= 0)
         {

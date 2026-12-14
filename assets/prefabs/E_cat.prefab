@@ -41,6 +41,8 @@
             "hitRange": " 3.0f",
             "knockbackSpeed": " 8.0f",
             "loseRange": " 0.0f",
+            "maxEnergy": " 1.0f",
+            "minEnergy": " 0.0f",
             "modelYawOffset": " 0.0f",
             "moveSpeed": " 0.0f",
             "patrolRadius": " 0.0f",
@@ -63,15 +65,15 @@
           "friction": 0.800000011920929,
           "halfExtend": [
             0.73046875,
-            0.630859375,
-            0.5859375
+            1.0,
+            1.5
           ],
           "isTrigger": false,
           "maskRead": 3,
           "maskWrite": 3,
           "offset": [
             0.0,
-            0.326171875,
+            1.0,
             0.189453125
           ],
           "type": 0
