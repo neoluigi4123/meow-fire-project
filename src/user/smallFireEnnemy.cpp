@@ -1,6 +1,7 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "smallFireEnnemyData.h"
+#include "scene/components/charBody.h"
 #include "scene/components/animModel.h"
 #include "CharacterData.h"
 #include <cmath>
@@ -28,6 +29,10 @@ namespace P64::Script::CE5A60454AE1A1B4
 
     data->life = data->startLife;
     data->hitCooldown = 0.0f;
+    if (data->baseTimer <= 0.0f) data->baseTimer = 2.0f;
+    float randSigned = (static_cast<float>(std::rand()) / RAND_MAX) * 2.0f - 1.0f;
+    data->baseTimer *= 1.0f + 0.5f * randSigned;
+    data->timer = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -39,6 +44,39 @@ namespace P64::Script::CE5A60454AE1A1B4
   {
     // this is called once every frame, put your main logic here
     setAnim(obj, 0); // Anim '0' is Idle
+
+    auto* cb = obj.getComponent<P64::Comp::CharBody>();
+    if (!cb) return;
+    auto& body = cb->getBody();
+
+    // Movement routine to move randomly in room
+    if (data->timer >= 0.0f)
+    {
+        data->timer -= deltaTime;
+    }
+    else {
+        // Timer elapsed, we move and reset timer
+        float randX = ((static_cast<float>(std::rand()) / RAND_MAX) * 2.0f - 1.0f) * 3.0f;
+        float randZ = ((static_cast<float>(std::rand()) / RAND_MAX) * 2.0f - 1.0f) * 3.0f;
+
+        data->moveVel = {
+            randX,
+            0.0f,
+            randZ,
+        };
+
+        data->timer = data->baseTimer;
+    }
+
+    // Update physics
+    data->moveVel = { // We add friction to the slides
+        data->moveVel.x * data->friction,
+        data->moveVel.y * data->friction,
+        data->moveVel.z * data->friction,
+    };
+
+    body.inputVelocity = data->moveVel;
+    body.moveAndSlide(deltaTime);
 
     if (data->hitCooldown > 0.0f)
     {

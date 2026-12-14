@@ -6,7 +6,7 @@
         "data": {
           "centerOffset": [
             0.0,
-            0.0,
+            1.0,
             0.0
           ],
           "collTypes": 1,
@@ -17,7 +17,7 @@
           "height": 2.0,
           "maxFallSpeed": 55.0,
           "maxSlides": 4,
-          "radius": 0.5,
+          "radius": 0.800000011920929,
           "readMask": 1,
           "stepHeight": 0.25,
           "up": [
@@ -51,16 +51,16 @@
           "bounce": 0.0,
           "friction": 0.800000011920929,
           "halfExtend": [
-            2.0,
-            2.0,
-            2.0
+            0.5,
+            1.0,
+            1.2999999523162842
           ],
           "isTrigger": false,
           "maskRead": 2,
           "maskWrite": 2,
           "offset": [
             0.0,
-            0.0,
+            1.0,
             0.0
           ],
           "type": 0

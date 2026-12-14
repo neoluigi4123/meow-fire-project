@@ -5,7 +5,9 @@
       {
         "data": {
           "args": {
+            "baseTimer": " 5.0f",
             "damage": " 1.0f",
+            "friction": " 0.9f",
             "hitRange": " 1.5f",
             "player": "861310075",
             "startLife": " 2.0f"
@@ -66,8 +68,8 @@
             0.6865234375
           ],
           "isTrigger": false,
-          "maskRead": 0,
-          "maskWrite": 0,
+          "maskRead": 3,
+          "maskWrite": 3,
           "offset": [
             0.0,
             0.634765625,
@@ -79,6 +81,35 @@
         "id": 5,
         "name": "Collider",
         "uuid": 12174301910602920698
+      },
+      {
+        "data": {
+          "centerOffset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "collTypes": 1,
+          "floorMaxAngle": 0.785398006439209,
+          "floorSnapDistance": 0.30000001192092896,
+          "followFloor": true,
+          "gravity": 30.0,
+          "height": 2.0,
+          "maxFallSpeed": 55.0,
+          "maxSlides": 4,
+          "radius": 0.800000011920929,
+          "readMask": 1,
+          "stepHeight": 0.25,
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "enabled": true,
+        "id": 12,
+        "name": "Character-Body",
+        "uuid": 4939592235698971677
       }
     ],
     "enabled": true,

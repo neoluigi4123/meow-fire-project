@@ -39,8 +39,14 @@ namespace P64::User
     float hitRange = 1.5f;
     [[P64::Name("Damage Per Hit")]]
     float damage = 1.0f;
+    [[P64::Name("Move Timer (s)")]]
+    float baseTimer = 5.0f;
+    [[P64::Name("Friction")]]
+    float friction = 0.9f;
 
     float life = 0.0f;
     float hitCooldown = 0.0f;
+    fm_vec3_t moveVel = { 0.0f, 0.0f, 0.0f };
+    float timer = 5.0f;
   };
 }
