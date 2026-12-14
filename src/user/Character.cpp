@@ -43,6 +43,42 @@ static inline void playAnimFromStart(P64::Object &obj, int16_t idx)
   }
 }
 
+// Collision layer 1 is the enemy layer. Masks are bits, so layer 1 = 1 << 1
+static constexpr uint8_t ENEMY_LAYER_MASK = 1 << 1;
+static constexpr float KNOCKBACK_TIME = 0.18f; // no steering during this time
+
+// Checks if the player touches a collider on the enemy layer.
+// If so, returns true and sets dirX/dirZ to the direction pointing away from it.
+static bool touchesEnemy(P64::Object &obj, const P64::Coll::CharacterBody &body, float yaw, float &dirX, float &dirZ)
+{
+  const auto &s = body.getSettings();
+  float innerHalfHeight = s.height * 0.5f - s.radius;
+  if (innerHalfHeight < 0.0f) innerHalfHeight = 0.0f;
+
+  // Slightly wider than the body: solid enemies stop the body before it overlaps them
+  P64::Coll::CapsuleSweepHit hit;
+  bool touching = obj.getScene().getCollision().capsuleSweep(
+    obj.pos + s.centerOffset, {0.0f, 1.0f, 0.0f}, s.radius + 0.1f, innerHalfHeight,
+    {0.0f, 0.0f, 0.0f},
+    P64::Coll::RaycastColliderTypeFlags::COLLIDER_BODIES, ENEMY_LAYER_MASK,
+    hit, &obj
+  );
+  if (!touching) return false;
+
+  dirX = hit.normal.x;
+  dirZ = hit.normal.z;
+  float len = std::sqrt(dirX * dirX + dirZ * dirZ);
+  if (len > 0.1f) {
+    dirX /= len;
+    dirZ /= len;
+  } else {
+    // Contact is straight above/below: push the player backwards
+    dirX = -std::sin(yaw);
+    dirZ = -std::cos(yaw);
+  }
+  return true;
+}
+
 namespace P64::Script::C4E8B9D13A5C0760
 {
   P64_DATA_TYPE(User::CharacterData);
@@ -83,6 +119,14 @@ namespace P64::Script::C4E8B9D13A5C0760
       data->bounceLockTimer = 0.0f;
       data->bounceCooldown = 0.0f;
 
+    if (data->enemyKnockback <= 0.0f) data->enemyKnockback = 8.0f;
+    data->knockbackTimer = 0.0f;
+    if (data->zoomiesInvincibilityThreshold <= 0.0f) data->zoomiesInvincibilityThreshold = 0.8f;
+
+    if (data->startLife <= 0) data->startLife = 10;
+    data->life = data->startLife;
+    gPlayerDamage = 0;
+
     if (data->perk == 0)
       data->perk =1;
   }
@@ -96,6 +140,23 @@ namespace P64::Script::C4E8B9D13A5C0760
   void update(Object& obj, Data *data, float deltaTime)
   {
     data->attack = 0;
+
+    // Star power: zoomies near top speed ignores all damage
+    float moveSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
+    bool starPower = data->zoomies && moveSpeed >= data->maxZoomiesSpeed * data->zoomiesInvincibilityThreshold;
+
+    // Apply the damage enemies dealt since the last frame
+    if (gPlayerDamage > 0 && !starPower)
+    {
+      data->life -= gPlayerDamage;
+      if (data->life <= 0)
+      {
+        data->life = 0;
+        // TODO: player is dead (game over, respawn...)
+      }
+    }
+    gPlayerDamage = 0;
+
     if (deltaTime <= 0.0001f) return;
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
@@ -104,6 +165,7 @@ namespace P64::Script::C4E8B9D13A5C0760
 
     if(data->bounceLockTimer > 0.0f) data->bounceLockTimer -= deltaTime;
     if(data->bounceCooldown > 0.0f) data->bounceCooldown -= deltaTime;
+    if(data->knockbackTimer > 0.0f) data->knockbackTimer -= deltaTime;
 
     auto inp = joypad_get_inputs(JOYPAD_PORT_1);
     float sx = inp.stick_x / data->stickMax;
@@ -191,7 +253,48 @@ namespace P64::Script::C4E8B9D13A5C0760
       }
     }
 
-    if(data->bounceLockTimer <= 0.0f)
+    // Touching anything on the enemy layer knocks the player away from it,
+    // or bounces and boosts the player like walls do when in zoomies
+    float knockX, knockZ;
+    if (data->knockbackTimer <= 0.0f && touchesEnemy(obj, body, data->curYaw, knockX, knockZ))
+    {
+      if (data->zoomies)
+      {
+        float speed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
+        float dot = data->velX * knockX + data->velZ * knockZ; // below 0 = moving into the enemy
+
+        // Already leaving fast enough (e.g. just bounced): keep going
+        if (dot < 0.0f || speed < data->enemyKnockback)
+        {
+          float dirX = knockX;
+          float dirZ = knockZ;
+          if (dot < 0.0f && speed > 0.5f)
+          {
+            // Reflection keeps the same speed, so dividing by it gives a direction
+            dirX = (data->velX - 2.0f * dot * knockX) / speed;
+            dirZ = (data->velZ - 2.0f * dot * knockZ) / speed;
+          }
+
+          float newSpeed = speed * data->zoomiesBoost;
+          if (newSpeed < data->enemyKnockback) newSpeed = data->enemyKnockback;
+          if (newSpeed > data->maxZoomiesSpeed) newSpeed = data->maxZoomiesSpeed;
+
+          data->velX = dirX * newSpeed;
+          data->velZ = dirZ * newSpeed;
+          data->bounceLockTimer = data->bounceSteerLock;
+          data->knockbackTimer = data->bounceSteerLock;
+        }
+      }
+      else
+      {
+        data->velX = knockX * data->enemyKnockback;
+        data->velZ = knockZ * data->enemyKnockback;
+        data->knockbackTimer = KNOCKBACK_TIME;
+        data->bounceLockTimer = 0.0f;
+      }
+    }
+
+    if(data->bounceLockTimer <= 0.0f && data->knockbackTimer <= 0.0f)
     {
       float curSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
 

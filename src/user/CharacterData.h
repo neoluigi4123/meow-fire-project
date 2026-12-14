@@ -9,6 +9,10 @@
     inline P64::Object* gPlayerObj = nullptr;
     inline int gPlayerAttack = 0;
 
+    // Damage waiting to be applied to the player. Enemies add to it: gPlayerDamage += 1;
+    // The player removes it from its life and sets it back to 0 every frame.
+    inline int gPlayerDamage = 0;
+
 namespace P64::User
 {
     struct CharacterData
@@ -35,9 +39,19 @@ namespace P64::User
         float zoomiesBoost = 1.25f;
         [[P64::Name("max zoomies speed")]]
         float maxZoomiesSpeed = 7.5f;
+        // In zoomies, no damage above this fraction of the max zoomies speed (0.8 = 80%)
+        [[P64::Name("zoomies invincibility threshold"), P64::Range(0, 1)]]
+        float zoomiesInvincibilityThreshold = 0.8f;
         [[P64::Name("bounce steer lock")]]
         float bounceSteerLock = 0.18f;
+        [[P64::Name("Enemy Knockback Speed")]]
+        float enemyKnockback = 8.0f;
+        [[P64::Name("Starting Life")]]
+        int32_t startLife = 10;
 
+        int32_t life = 0;
+
+        float knockbackTimer = 0.0f;
         float bounceLockTimer = 0.0f;
         float bounceCooldown = 0.0f;
         fm_vec3_t baseScale;

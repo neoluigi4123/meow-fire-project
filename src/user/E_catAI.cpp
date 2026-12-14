@@ -1,305 +1,373 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
-#include "scene/components/animModel.h"
 #include "scene/components/charBody.h"
-#include "CharacterData.h"
+#include "E_AI.h"
 #include "E_catAIData.h"
 #include <cmath>
-#include <cstdint>
-
-namespace{
-  constexpr float PI = 3.14159265f;
-  constexpr float TWO_PI = 6.2831853f;
-
-  static inline void setAnim(P64::Object &obj, int16_t idx)
-  {
-    if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
-      if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
-    }
-  }
-
-  inline float wrapAngle(float a)
-  {
-    while (a > PI) a -= TWO_PI;
-    while (a < -PI) a += TWO_PI;
-    return a;
-  }
-
-  inline float nextRand01(uint32_t &state)
-  {
-    state = state * 1664225u + 1013904223u;
-    return static_cast<float>((state >> 8) & 0x00FFFFFFu) / 16777215.0f;
-  }
-
-  inline void applyYaw(P64::Object &obj, float yaw, float offset)
-  {
-    float half = (yaw + offset) * 0.5f;
-    obj.rot = { 0.0f, std::sin(half), 0.0f, std::cos(half) };
-  }
-
-  inline void turnToward(float &yaw, float turnSpeed, float dx, float dz, float dt)
-  {
-    if (dx * dx + dz * dz < 0.0001f) return;
-    float targetYaw = std::atan2(dx, dz);
-    float diff = wrapAngle(targetYaw - yaw);
-    float maxStep = turnSpeed * dt;
-    if (std::fabs(diff) <= maxStep) yaw = targetYaw;
-    else yaw += (diff > 0.0f ? maxStep : -maxStep);
-  }
-
-  inline void moveXZ(P64::Object &obj, float vx, float vz, float dt)
-  {
-    if (auto *charComp = obj.getComponent<P64::Comp::CharBody>()) {
-      auto &body = charComp->getBody();
-      body.inputVelocity = { vx, 0.0f, vz };
-      body.moveAndSlide(dt);
-    }else{
-      obj.pos.x += vx * dt;
-      obj.pos.z += vz * dt;
-    }
-  }
-}
-
+#include <cstdlib>
 
 namespace P64::Script::CE143AA179F014DE
 {
   P64_DATA_TYPE(User::E_catAIData);
 
-  // The following functions are called by the engine at different points in the object's lifecycle.
-  // If you don't need a specific function you can remove it.
+  constexpr float ROOM_SIZE = 10.0f; // same as in Generator.cpp
+  constexpr float ROOM_LIMIT = ROOM_SIZE * 0.5f - 0.5f; // how far from the room center the cat can go
+
+  // Attack
+  constexpr int ATTACK_DAMAGE = 1; // life the player loses per hit
+  constexpr float ATTACK_RANGE = 2.5f; // the cat can hit the player from this distance
+  constexpr int BURST_HITS = 3; // hits in one burst
+  constexpr float BURST_HIT_DELAY = 0.3f; // seconds between two hits of a burst
+  constexpr float BURST_PAUSE = 0.6f; // seconds between two bursts
+  constexpr float DASH_SPEED = 12.0f; // speed when running to the player to attack
+  constexpr float DASH_ACCEL = 12.0f;
+  constexpr float DASH_BRAKE = 20.0f; // how hard it stops once next to the player
+  constexpr float HIT_ANGER = 0.5f; // each hit taken skips this much of the wait before attacking (0.5 = half)
+
+  // each cat gets a random energy between 0 (chill) and 1 (energetic).
+  // Every value below goes from CHILL to ENERGETIC depending on it
+  constexpr float ATTACK_WAIT_CHILL = 2.0f; // seconds of wandering before attacking
+  constexpr float ATTACK_WAIT_ENERGETIC = 0.6f;
+  constexpr float WANDER_DIST_CHILL = 4.5f; // distance kept from the player while wandering
+  constexpr float WANDER_DIST_ENERGETIC = 3.0f;
+  constexpr float BURST_CHANCE_CHILL = 10.0f; // % chance to start another burst after one ends
+  constexpr float BURST_CHANCE_ENERGETIC = 70.0f;
+
+  constexpr float TURN_SPEED = 12.0f;
+  constexpr float BRAKE = 6.0f; // how hard it normally stops
+  constexpr float CIRCLE_SPEED = 0.6f; // part of the move speed used when circling around the player
+
+  // Flee tuning
+  constexpr float FLEE_LIFE = 0.4f; // flees when hit with less than 40% of its life left
+  constexpr float FLEE_TIME = 2.5f; // seconds
+  constexpr float FLEE_DIST = 2.5f; // backs off when the player is closer than this
+  constexpr float CORNERED_TIME = 0.4f; // seconds stuck near the player before fighting back
+
+  constexpr float HIT_COOLDOWN = 0.7f; // seconds without taking damage after a hit
+  constexpr float STUN_TIME = 0.2f; // seconds without moving or attacking after a hit
+
+  static float lerp(float a, float b, float t)
+  {
+    return a + (b - a) * t;
+  }
+
+  static float random01()
+  {
+    return static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+  }
+
+  // Smoothly rotates the cat to face a direction
+  static void turnToward(Object &obj, Data *data, float dirX, float dirZ, float deltaTime)
+  {
+    // Shortest way around, so it never turns more than half a circle
+    float diff = std::atan2(dirX, dirZ) - data->yaw;
+    while (diff > 3.14159265f) diff -= 6.2831853f;
+    while (diff < -3.14159265f) diff += 6.2831853f;
+
+    float blend = TURN_SPEED * deltaTime;
+    if (blend > 1.0f) blend = 1.0f;
+    data->yaw = lerp(data->yaw, data->yaw + diff, blend);
+
+    fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->yaw, 0.0f);
+  }
+
+  // Speeds up toward a direction (dirX/dirZ must be normalized), without turning
+  static void steer(Coll::CharacterBody &body, float dirX, float dirZ, float speed, float accel, float deltaTime)
+  {
+    float blend = accel * deltaTime;
+    if (blend > 1.0f) blend = 1.0f;
+
+    body.inputVelocity.x += (dirX * speed - body.inputVelocity.x) * blend;
+    body.inputVelocity.z += (dirZ * speed - body.inputVelocity.z) * blend;
+  }
+
+  // Moves at normal speed and turns to face that direction
+  static void moveToward(Object &obj, Data *data, Coll::CharacterBody &body, float dirX, float dirZ, float deltaTime)
+  {
+    steer(body, dirX, dirZ, data->moveSpeed, data->accel, deltaTime);
+    turnToward(obj, data, dirX, dirZ, deltaTime);
+  }
+
+  // inputVelocity is kept between frames, so slow it down or the cat never stops
+  static void slowDown(Coll::CharacterBody &body, float brake, float deltaTime)
+  {
+    float slow = 1.0f - brake * deltaTime;
+    if (slow < 0.0f) slow = 0.0f;
+    body.inputVelocity.x *= slow;
+    body.inputVelocity.z *= slow;
+  }
+
+  // Damages the cat if it is in range and in front of the player
+  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player)
+  {
+    if (data->hitCooldown > 0.0f) return;
+
+    float toX = obj.pos.x - player.pos.x;
+    float toZ = obj.pos.z - player.pos.z;
+    float dist = std::sqrt(toX * toX + toZ * toZ);
+    if (dist > data->hitRange) return;
+
+    if (dist >= 0.001f) {
+      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
+      if (dot < 0.55f) return;
+    }
+
+    data->life -= data->damage;
+    data->hitCooldown = HIT_COOLDOWN;
+    data->stunTimer = STUN_TIME;
+    if (data->life <= 0.0f) {
+      obj.remove();
+      return;
+    }
+
+    // Hurt too much: stop attacking and run away
+    if (data->life <= data->startLife * FLEE_LIFE) {
+      data->attacking = 0;
+      data->fleeTimer = FLEE_TIME;
+      data->wanderingTimer = 0.0f;
+    }
+    // Otherwise it gets angry and attacks sooner
+    else if (!data->attacking) {
+      data->wanderingTimer += data->attackWait * HIT_ANGER;
+    }
+
+    // Get player angle for knockback
+    float knockbackAngle = player.yaw;
+
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    if (!cb) return;
+    auto &body = cb->getBody();
+
+    body.inputVelocity = {std::sin(knockbackAngle) * data->knockbackSpeed, 0.0f, std::cos(knockbackAngle) * data->knockbackSpeed};
+  }
+
+  // Player is not attacking
+  static void attack0(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+  }
+
+  // Punch
+  static void attack1(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    takeHit(obj, data, player);
+  }
+
+  // Spill water
+  static void attack2(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    takeHit(obj, data, player);
+    // Cat starts to flee since it doesn't like water
+    data->fleeTimer = FLEE_TIME;
+  }
+
+  // Bounce
+  static void attack3(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    takeHit(obj, data, player);
+  }
 
   void init(Object& obj, Data *data)
   {
-    // initialization, this is called once when the object spawns
     if (data->startLife <= 0.0f) data->startLife = 5.0f;
-    if (data->hitRange <= 0.0f) data->hitRange = 3.0f;
-    if (data->damage <= 0.0f) data->damage = 1.0f;
-
+    if (data->hitRange <= 0.0f)  data->hitRange = 3.0f;
+    if (data->damage <= 0.0f)    data->damage = 1.0f;
+    if (data->knockbackSpeed <= 0.0f) data->knockbackSpeed = 8.0f;
     if (data->moveSpeed <= 0.0f) data->moveSpeed = 6.5f;
-    if (data->patrolSpeed <= 0.0f) data->patrolSpeed = 3.5f;
-    if (data->dashSpeed <= 0.0f) data->dashSpeed = 12.5f;
-    if (data->turnSpeed <= 0.0f) data->turnSpeed = 11.0f;
-    if (data->aggroRange <= 0.0f) data->aggroRange = 12.0f;
-    if (data->loseRange <= 0.0f) data->loseRange = 18.0f;
-    if (data->stopDist <= 0.0f) data->stopDist = 1.1f;
-    if (data->patrolRadius <= 0.0f) data->patrolRadius = 5.5f;
+    if (data->accel <= 0.0f)     data->accel = 4.0f;
 
     data->life = data->startLife;
-    data->homeX = obj.pos.x;
-    data->homeZ = obj.pos.z;
-    data->targetX = obj.pos.x;
-    data->targetZ = obj.pos.z;
-    data->stateTimer = 0.4f;
     data->hitCooldown = 0.4f;
-    data->aiPhase = 0;
+    data->attacking = 0;
+    data->attackCooldown = 0.0f;
+    data->burstLeft = 0;
+    data->fleeTimer = 0.0f;
+    data->wanderingTimer = 0.0f;
+    data->yaw = 0.0f;
+    data->stunTimer = 0.0f;
+    data->corneredTimer = 0.0f;
 
-    data->rngState = static_cast<uint32_t>(std::fabs(obj.pos.x * 73856093.0f + obj.pos.z * 19349663.0f)) | 1u;
-  }
+    // Pick this cat's personality inside the range set in the editor
+    if (data->maxEnergy <= 0.0f) data->maxEnergy = 1.0f;
+    if (data->minEnergy > data->maxEnergy) data->minEnergy = data->maxEnergy;
+    float energy = lerp(data->minEnergy, data->maxEnergy, random01());
 
-  void destroy(Object& obj, Data *data)
-  {
-    // clean-up, this is called when the object gets deleted
+    data->circleDir = (std::rand() % 2) ? 1.0f : -1.0f;
+    data->circleTimer = 1.0f + random01() * 1.5f;
+
+    data->attackWait = lerp(ATTACK_WAIT_CHILL, ATTACK_WAIT_ENERGETIC, energy);
+    data->wanderDist = lerp(WANDER_DIST_CHILL, WANDER_DIST_ENERGETIC, energy);
+    data->burstChance = lerp(BURST_CHANCE_CHILL, BURST_CHANCE_ENERGETIC, energy);
+
+    // Rooms are on a grid, so the center of our room is the closest grid point to the spawn position
+    data->roomX = std::floor(obj.pos.x / ROOM_SIZE + 0.5f) * ROOM_SIZE;
+    data->roomZ = std::floor(obj.pos.z / ROOM_SIZE + 0.5f) * ROOM_SIZE;
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
-    // this is called once every frame, put your main logic here
-
-    Object* playerObj = data->player.get();
-    if (!playerObj) playerObj = gPlayerObj;
-    if (!playerObj) return;
-
-    auto* playerData = playerObj->getScriptData<User::CharacterData>();
-    if (!playerData) return;
-
-    //int attack = playerData->attack;
-
     if (data->hitCooldown > 0.0f) data->hitCooldown -= deltaTime;
+    if (data->attackCooldown > 0.0f) data->attackCooldown -= deltaTime;
+    if (data->fleeTimer > 0.0f) data->fleeTimer -= deltaTime;
+    if (data->stunTimer > 0.0f) data->stunTimer -= deltaTime;
 
-    float toPlayerX = playerObj->pos.x - obj.pos.x;
-    float toPlayerZ = playerObj->pos.z - obj.pos.z;
-    float playerDist = std::sqrt(toPlayerX * toPlayerX + toPlayerZ * toPlayerZ);
+    User::runEnemyAI(obj, data, deltaTime, attack0, attack1, attack2, attack3);
+    if (data->life <= 0.0f) return; // just got killed
 
-    float vx = 0.0f;
-    float vz = 0.0f;
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    if(!cb) return;
+    auto &body = cb->getBody();
 
-    switch(data->behavior)
+    float dx = gPlayerX - obj.pos.x;
+    float dz = gPlayerZ - obj.pos.z;
+    float dist = std::sqrt(dx * dx + dz * dz);
+    if (dist < 0.001f) dist = 0.001f;
+
+    // Direction to the player
+    float dirX = dx / dist;
+    float dirZ = dz / dist;
+
+    bool stunned = data->stunTimer > 0.0f;
+    bool fleeing = !stunned && (data->fleeTimer > 0.0f || (dist < FLEE_DIST && !data->attacking));
+
+    bool circling = false;
+
+    if (stunned)
+    // Just got hit -> only slide back from the knockback
     {
-      case 0:
+      slowDown(body, BRAKE, deltaTime);
+    }
+    else if (fleeing)
+    // Hurt too much, or player's too close and we're not attacking -> get far from player
+    {
+      moveToward(obj, data, body, -dirX, -dirZ, deltaTime);
+    }
+    else if (data->attacking)
+    // Dash next to the player, then hit in bursts
+    {
+      if (dist > 2.0f) steer(body, dirX, dirZ, DASH_SPEED, DASH_ACCEL, deltaTime);
+      else slowDown(body, DASH_BRAKE, deltaTime);
+      turnToward(obj, data, dirX, dirZ, deltaTime);
+
+      if (dist < ATTACK_RANGE && data->attackCooldown <= 0.0f)
       {
-        float dist = (playerDist > 0.001f) ? playerDist : 0.001f;
-        float nx = toPlayerX / dist;
-        float nz = toPlayerZ / dist;
+        gPlayerDamage += ATTACK_DAMAGE;
+        data->burstLeft--;
+        data->attackCooldown = BURST_HIT_DELAY;
 
-        turnToward(data->yaw, data->turnSpeed, toPlayerX, toPlayerZ, deltaTime);
-
-        float pFwdX = std::sin(gPlayerYaw);
-        float pFwdZ = std::cos(gPlayerYaw);
-        float fromPX = -nx;
-        float fromPZ = -nz;
-        float aimDot = pFwdX * fromPX + pFwdZ * fromPZ;
-        bool threat = (playerData->attack > 0) || (aimDot >= 0.65f);
-
-        data->stateTimer -= deltaTime;
-
-        if (threat) {
-          float cross = pFwdX * fromPZ - pFwdZ * fromPX;
-          data->aiPhase = (cross >= 0.0f) ? -1 : 1;
-          data->stateTimer = 0.45f;
-        } else if (data->stateTimer <= 0.0f) {
-          data->aiPhase = (data->aiPhase >= 0) ? -1 : 1;
-          data->stateTimer = 1.2f + nextRand01(data->rngState) * 1.4f;
+        if (data->burstLeft <= 0)
+        {
+          // Burst is over: randomly go for another one, or go back to wandering
+          if (std::rand() % 100 < data->burstChance) {
+            data->burstLeft = BURST_HITS;
+            data->attackCooldown = BURST_PAUSE;
+          } else {
+            data->attacking = 0;
+          }
         }
-
-        float strafeDir = (data->aiPhase >= 0) ? 1.0f : -1.0f;
-        float sideX = -nz * strafeDir;
-        float sideZ =  nx * strafeDir;
-
-        float desiredDist = data->hitRange + 0.6f;
-        float radialPush = 0.0f;
-        if (playerDist > desiredDist + 0.5f)      radialPush =  0.65f;
-        else if (playerDist < desiredDist - 0.5f) radialPush = -0.75f;
-
-        float moveX = sideX + nx * radialPush;
-        float moveZ = sideZ + nz * radialPush;
+      }
+    }
+    else
+    {
+      // Cat is far from player -> try to get closer, but not too close
+      float tooFar = dist - data->wanderDist;
+      if (tooFar > 1.0f) {
+        moveToward(obj, data, body, dirX, dirZ, deltaTime);
+      } else {
+        // Circle around the player while facing it, correcting the distance on the way
+        circling = true;
+        if (tooFar < -1.0f) tooFar = -1.0f;
+        float moveX = -dirZ * data->circleDir + dirX * tooFar;
+        float moveZ = dirX * data->circleDir + dirZ * tooFar;
         float moveLen = std::sqrt(moveX * moveX + moveZ * moveZ);
-        if (moveLen > 0.001f) {
-          moveX /= moveLen;
-          moveZ /= moveLen;
-        }
 
-        float speed = threat ? (data->moveSpeed * 1.25f) : data->patrolSpeed;
-        vx = moveX * speed;
-        vz = moveZ * speed;
-        break;
-      }
-
-      case 1:
-      {
-        if (data->aiPhase == 0) {
-          if (playerDist <= data->aggroRange) {
-            data->aiPhase = 1;
-          } else {
-            float hx = data->homeX - obj.pos.x;
-            float hz = data->homeZ - obj.pos.z;
-            float hd = std::sqrt(hx * hx + hz * hz);
-            if (hd > 0.5f) {
-              turnToward(data->yaw, data->turnSpeed, hx, hz, deltaTime);
-              vx = (hx / hd) * data->patrolSpeed;
-              vz = (hz / hd) * data->patrolSpeed;
-            }
-          }
-        } else {
-          if (playerDist > data->loseRange) {
-            data->aiPhase = 0;
-          } else if (playerDist > data->stopDist) {
-            turnToward(data->yaw, data->turnSpeed, toPlayerX, toPlayerZ, deltaTime);
-            vx = (toPlayerX / playerDist) * data->moveSpeed;
-            vz = (toPlayerZ / playerDist) * data->moveSpeed;
-          } else {
-            turnToward(data->yaw, data->turnSpeed, toPlayerX, toPlayerZ, deltaTime);
-          }
-        }
-        break;
-      }
-
-      case 2:
-      {
-        if (data->aiPhase == 0) {
-          if (playerDist > 4.5f) {
-          turnToward(data->yaw, data->turnSpeed, toPlayerX, toPlayerZ, deltaTime);
-          vx = (toPlayerX / playerDist) * data->moveSpeed;
-          vz = (toPlayerZ / playerDist) * data->moveSpeed;
-        } else {
-          data->aiPhase = 1;
-          data->stateTimer = 0.35f;
-        } 
-      } else if (data->aiPhase == 1) {
-        turnToward(data->yaw, data->turnSpeed * 1.5f, toPlayerX, toPlayerZ, deltaTime);
-        data->stateTimer -= deltaTime;
-        if (data->stateTimer <= 0.0f) {
-          float len = (playerDist > 0.001f) ? playerDist : 1.0f;
-          data->dirX = toPlayerX / len;
-          data->dirZ = toPlayerZ / len;
-          data->yaw = std::atan2(data->dirX, data->dirZ);
-          data->stateTimer = 0.40f;
-          data->aiPhase = 2;
-        }
-        else if (data->aiPhase == 2) {
-          vx = data->dirX * data->dashSpeed;
-          vz = data->dirZ * data->dashSpeed;
-          data->stateTimer -= deltaTime;
-          if (data->stateTimer <= 0.0f) {
-            data->stateTimer = 0.65f;
-            data->aiPhase = 3;
-          }
-        }else{
-          data->stateTimer -= deltaTime;
-          if (data->stateTimer <= 0.0f) {
-            data->aiPhase = 0;
-          }
-        }
-        break;
+        steer(body, moveX / moveLen, moveZ / moveLen, data->moveSpeed * CIRCLE_SPEED, data->accel, deltaTime);
+        turnToward(obj, data, dirX, dirZ, deltaTime);
       }
     }
 
-    moveXZ(obj, vx, vz, deltaTime);
-    applyYaw(obj, data->yaw, data->modelYawOffset);
-
-    float toX = obj.pos.x - gPlayerX;
-    float toZ = obj.pos.z - gPlayerZ;
-    float dist = std::sqrt(toX * toX + toZ * toZ);
-
-    if (playerData->attack > 0 && data->hitCooldown <= 0.0f && dist <= data->hitRange) {
-      bool facing = (dist < 0.001f);
-      if (!facing) {
-        float fwdX = std::sin(gPlayerYaw);
-        float fwdZ = std::cos(gPlayerYaw);
-        float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
-        if (dot >= 0.55f) {
-          facing = true;
-        }
-      }
-
-      if (facing) {
-        data->life -= data->damage;
-        if (data->life <= 0.0f) {
-          obj.remove();
-          return;
-        }
-      }
-    }
-  }
-}
-  void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
-  {
-    // this is called on the fixed physics timestep before collision/physics are stepped
-  }
-
-  void draw(Object& obj, Data *data, float deltaTime)
-  {
-    // this is called once every frame, and for every active camera.
-    // Put your drawing code here
-  }
-
-  void onEvent(Object& obj, Data *data, const ObjectEvent &event)
-  {
-    // generic events an object can receive
-    switch(event.type)
+    // Cat wants to hit after some time, even if the player stays close. Not when badly hurt
+    if (!stunned && !data->attacking && data->fleeTimer <= 0.0f)
     {
-      case EVENT_TYPE_READY: // object is fully initialized, no update call has happened yet
-      break;
-      case EVENT_TYPE_ENABLE: // object got enabled
-      break;
-      case EVENT_TYPE_DISABLE: // object got disabled
-      break;
+      data->wanderingTimer += deltaTime;
+      if (data->wanderingTimer > data->attackWait)
+      {
+        data->wanderingTimer = 0.0f;
+        data->attacking = 1;
+        data->burstLeft = BURST_HITS;
+      }
+    }
 
-      // you can check for your own custom types here too
+    // Case where the ennemy is going out of bounds (outside the room):
+    float nextX = obj.pos.x + body.inputVelocity.x * deltaTime - data->roomX;
+    float nextZ = obj.pos.z + body.inputVelocity.z * deltaTime - data->roomZ;
+
+    if (std::fabs(nextX) > ROOM_LIMIT && nextX * body.inputVelocity.x > 0.0f) body.inputVelocity.x = 0.0f;
+    if (std::fabs(nextZ) > ROOM_LIMIT && nextZ * body.inputVelocity.z > 0.0f) body.inputVelocity.z = 0.0f;
+
+    // Update physics
+    fm_vec3_t prevPos = obj.pos;
+    body.moveAndSlide(deltaTime);
+
+    // trying to flee from a close player but barely moving -> fight back
+    if (!stunned)
+    {
+      float movedX = obj.pos.x - prevPos.x;
+      float movedZ = obj.pos.z - prevPos.z;
+      float moved = std::sqrt(movedX * movedX + movedZ * movedZ);
+      bool stuck = moved < data->moveSpeed * 0.3f * deltaTime;
+
+      if (fleeing && stuck && dist < FLEE_DIST) data->corneredTimer += deltaTime;
+      else data->corneredTimer = 0.0f;
+
+      // Change circling direction from time to time, or quickly when something is in the way
+      if (circling)
+      {
+        data->circleTimer -= stuck ? deltaTime * 4.0f : deltaTime;
+        if (data->circleTimer <= 0.0f)
+        {
+          data->circleDir = -data->circleDir;
+          data->circleTimer = 1.0f + random01() * 1.5f;
+        }
+      }
+
+      if (data->corneredTimer > CORNERED_TIME)
+      {
+        data->corneredTimer = 0.0f;
+        data->fleeTimer = 0.0f;
+        data->attacking = 1;
+        data->burstLeft = BURST_HITS;
+      }
     }
   }
 
+  // Pushes cats apart when they overlap each other (or any other enemy)
   void onCollision(Object& obj, Data *data, const Coll::CollEvent& event)
   {
-    // collision callbacks, only used if any collider is attached
+    // Walls are handled by moveAndSlide, the player gets knocked back in Character.cpp
+    if (!event.hitCollider || event.otherObject == gPlayerObj) return;
+
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    if (!cb) return;
+    auto &body = cb->getBody();
+
+    float dx = obj.pos.x - event.otherObject->pos.x;
+    float dz = obj.pos.z - event.otherObject->pos.z;
+    float dist = std::sqrt(dx * dx + dz * dz);
+    if (dist < 0.001f) {
+      // Exactly on top of each other: the ids differ, so each one picks an opposite side
+      dx = (obj.id < event.otherObject->id) ? 1.0f : -1.0f;
+      dz = 0.0f;
+      dist = 1.0f;
+    }
+    dx /= dist;
+    dz /= dist;
+
+    // Make sure we move away at this speed at least
+    constexpr float PUSH_SPEED = 3.0f;
+    float away = body.inputVelocity.x * dx + body.inputVelocity.z * dz;
+    if (away < PUSH_SPEED) {
+      body.inputVelocity.x += dx * (PUSH_SPEED - away);
+      body.inputVelocity.z += dz * (PUSH_SPEED - away);
+    }
   }
 }

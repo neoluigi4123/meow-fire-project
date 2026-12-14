@@ -6,7 +6,7 @@
         "data": {
           "centerOffset": [
             0.0,
-            0.0,
+            1.0,
             0.0
           ],
           "collTypes": 1,
@@ -34,10 +34,21 @@
       {
         "data": {
           "args": {
+            "accel": " 4.0f",
+            "aggroRange": " 0.0f",
             "damage": " 1.0f",
+            "dashSpeed": " 0.0f",
             "hitRange": " 3.0f",
+            "knockbackSpeed": " 8.0f",
+            "loseRange": " 0.0f",
+            "modelYawOffset": " 0.0f",
+            "moveSpeed": " 0.0f",
+            "patrolRadius": " 0.0f",
+            "patrolSpeed": " 0.0f",
             "player": "861310075",
-            "startLife": " 5.0f"
+            "startLife": " 5.0f",
+            "stopDist": " 0.0f",
+            "turnSpeed": " 0.0f"
           },
           "script": 14849558336557290718
         },
@@ -56,8 +67,8 @@
             0.5859375
           ],
           "isTrigger": false,
-          "maskRead": 2,
-          "maskWrite": 2,
+          "maskRead": 3,
+          "maskWrite": 3,
           "offset": [
             0.0,
             0.326171875,
@@ -102,7 +113,7 @@
             "setPrim": false
           },
           "model": 14604767184156060515,
-          "previewAnimName": "<Default Pose>"
+          "previewAnimName": "Idle"
         },
         "enabled": true,
         "id": 10,
