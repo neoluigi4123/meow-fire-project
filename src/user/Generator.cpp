@@ -189,7 +189,7 @@ namespace P64::Script::C3B25526DBF00284
     };
     fm_vec3_t bossPos = {
       obj.pos.x + r.x * ROOM_SIZE,
-      obj.pos.y,
+      obj.pos.y + 0.5f,
       obj.pos.z + r.z * ROOM_SIZE
     };
 

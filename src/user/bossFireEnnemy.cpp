@@ -96,9 +96,9 @@ namespace P64::Script::CE4FBA0C7F78C62A
           float rz = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
           fm_vec3_t spawnPos = {
-            data->roomMinX + rx * (data->roomMaxX - data->roomMinX),
-            obj.pos.y,
-            data->roomMinZ + rz * (data->roomMaxZ - data->roomMinZ)
+            obj.pos.x + rx * (data->roomMaxX - data->roomMinX),
+            obj.pos.y + 1.0f,
+            obj.pos.z + rz * (data->roomMaxZ - data->roomMinZ)
           };
 
           obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);

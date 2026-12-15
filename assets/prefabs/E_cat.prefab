@@ -36,7 +36,7 @@
           "args": {
             "accel": " 4.0f",
             "aggroRange": " 0.0f",
-            "damage": " 1.0f",
+            "damage": "50.0f",
             "dashSpeed": " 0.0f",
             "hitRange": " 3.0f",
             "knockbackSpeed": " 8.0f",
@@ -121,6 +121,16 @@
         "id": 10,
         "name": "Model (Animated)",
         "uuid": 15628386518857453053
+      },
+      {
+        "data": {
+          "args": {},
+          "script": 14356518725568542241
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 14617976806929640080
       }
     ],
     "enabled": true,

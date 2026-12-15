@@ -34,7 +34,7 @@
       {
         "data": {
           "args": {
-            "damage": " 1.0f",
+            "damage": "50.0f",
             "hitRange": " 3.0f",
             "player": "861310075",
             "startLife": "10.0f"
@@ -108,6 +108,16 @@
         "id": 10,
         "name": "Model (Animated)",
         "uuid": 444265488692399667
+      },
+      {
+        "data": {
+          "args": {},
+          "script": 14356518725568542241
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 13511533047199774288
       }
     ],
     "enabled": true,
