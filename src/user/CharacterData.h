@@ -13,6 +13,10 @@
     // The player removes it from its life and sets it back to 0 every frame.
     inline int gPlayerDamage = 0;
 
+    // Set to false to freeze the player (no input, no movement), e.g. during a floor change fade.
+    // Whoever sets it to false is responsible for setting it back to true.
+    inline bool gPlayerMovable = true;
+
 namespace P64::User
 {
     struct CharacterData

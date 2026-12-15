@@ -144,6 +144,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (data->startLife <= 0) data->startLife = 10;
     data->life = data->startLife;
     gPlayerDamage = 0;
+    gPlayerMovable = true;
 
     if (data->perk == 0)
       data->perk =1;
@@ -180,6 +181,15 @@ namespace P64::Script::C4E8B9D13A5C0760
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
     if(!cb) return;
     auto &body = cb->getBody();
+
+    // Frozen: stop in place, ignore input until gPlayerMovable is back to true
+    if (!gPlayerMovable)
+    {
+      data->velX = 0.0f;
+      data->velZ = 0.0f;
+      setAnim(obj, ANIM_IDLE);
+      return;
+    }
 
     if(data->bounceLockTimer > 0.0f) data->bounceLockTimer -= deltaTime;
     if(data->bounceCooldown > 0.0f) data->bounceCooldown -= deltaTime;
