@@ -1,8 +1,8 @@
 {
-  "collLayer0": "Layer 0",
-  "collLayer1": "Layer 1",
-  "collLayer2": "Layer 2",
-  "collLayer3": "Layer 3",
+  "collLayer0": "World",
+  "collLayer1": "Characters",
+  "collLayer2": "Props",
+  "collLayer3": "Player",
   "collLayer4": "Layer 4",
   "collLayer5": "Layer 5",
   "collLayer6": "Layer 6",
@@ -35,7 +35,7 @@
     ]
   },
   "name": "Meow-fire",
-  "pathEmu": "E:\\ares-windows-x64\\ares-v148\\ares.exe",
+  "pathEmu": "D:\\ares-windows-x64\\ares-v148\\ares.exe",
   "pathN64Inst": "",
   "romHeader": {
     "category": 0,

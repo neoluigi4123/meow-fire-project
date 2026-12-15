@@ -69,7 +69,7 @@
           ],
           "isTrigger": false,
           "maskRead": 3,
-          "maskWrite": 3,
+          "maskWrite": 2,
           "offset": [
             0.0,
             0.634765625,

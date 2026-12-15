@@ -4,6 +4,7 @@
 #include <cmath>
 #include "scene/components/animModel.h"
 #include "CharacterData.h"
+#include "PropData.h"
 
 static float attackAnimTimer = 0.0f;
 
@@ -77,6 +78,23 @@ static bool touchesEnemy(P64::Object &obj, const P64::Coll::CharacterBody &body,
     dirZ = -std::cos(yaw);
   }
   return true;
+}
+
+// Checks if moving by 'displacement' this frame runs into a pushable prop (layer 2).
+// Props are solid for the body, so without this zoomies would bounce off them like walls.
+static bool runsIntoProp(P64::Object &obj, const P64::Coll::CharacterBody &body, const fm_vec3_t &displacement)
+{
+  const auto &s = body.getSettings();
+  float innerHalfHeight = s.height * 0.5f - s.radius;
+  if (innerHalfHeight < 0.0f) innerHalfHeight = 0.0f;
+
+  P64::Coll::CapsuleSweepHit hit;
+  return obj.getScene().getCollision().capsuleSweep(
+    obj.pos + s.centerOffset, {0.0f, 1.0f, 0.0f}, s.radius + 0.05f, innerHalfHeight,
+    displacement,
+    P64::Coll::RaycastColliderTypeFlags::COLLIDER_BODIES, PROP_LAYER_MASK,
+    hit, &obj
+  );
 }
 
 namespace P64::Script::C4E8B9D13A5C0760
@@ -333,6 +351,15 @@ namespace P64::Script::C4E8B9D13A5C0760
     float preVelZ = data->velZ;
     float preSpeed = std::sqrt(preVelX * preVelX + preVelZ * preVelZ);
 
+    data->moveVelX = preVelX;
+    data->moveVelZ = preVelZ;
+    data->wishVelX = targetVx;
+    data->wishVelZ = targetVz;
+
+    // In zoomies, ramming a prop launches it (see Prop.cpp) instead of bouncing the cat back
+    bool ramsProp = data->zoomies && preSpeed > 0.5f &&
+      runsIntoProp(obj, body, {preVelX * deltaTime, 0.0f, preVelZ * deltaTime});
+
     body.inputVelocity = {data->velX, 0.0f, data->velZ};
 
     fm_vec3_t prevPos = obj.pos;
@@ -343,7 +370,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     float dz = (obj.pos.z - prevPos.z) / deltaTime;
 
     bool bounced = false;
-    if(data->zoomies && data->bounceCooldown <= 0.0f && preSpeed > 0.5f)
+    if(data->zoomies && !ramsProp && data->bounceCooldown <= 0.0f && preSpeed > 0.5f)
     {
       float blockedX = dx - preVelX;
       float blockedZ = dz - preVelZ;
@@ -377,7 +404,13 @@ namespace P64::Script::C4E8B9D13A5C0760
       }
     }
 
-    if(!bounced)
+    if(ramsProp)
+    {
+      // Keep the zoomies speed: the prop gets launched out of the way next physics step
+      data->velX = preVelX;
+      data->velZ = preVelZ;
+    }
+    else if(!bounced)
     {
       data->velX = dx;
       data->velZ = dz;

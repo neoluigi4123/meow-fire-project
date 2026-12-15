@@ -124,7 +124,7 @@
           ],
           "isTrigger": false,
           "maskRead": 1,
-          "maskWrite": 1,
+          "maskWrite": 2,
           "offset": [
             0.0068359375,
             1.4736328125,

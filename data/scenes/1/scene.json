@@ -214,7 +214,7 @@
               "maxFallSpeed": 55.0,
               "maxSlides": 4,
               "radius": 0.30000001192092896,
-              "readMask": 1,
+              "readMask": 7,
               "stepHeight": 0.30000001192092896,
               "up": [
                 0.0,
@@ -316,7 +316,7 @@
               ],
               "isTrigger": false,
               "maskRead": 0,
-              "maskWrite": 2,
+              "maskWrite": 8,
               "offset": [
                 0.0,
                 1.0,
@@ -731,6 +731,219 @@
         "selectable": true,
         "uuid": 3934052996,
         "uuidPrefab": 1704650720,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 12756379897413971895
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 18362711945251347905
+          },
+          {
+            "data": {
+              "angularDamping": 0.029999999329447746,
+              "constrainPosX": false,
+              "constrainPosY": false,
+              "constrainPosZ": false,
+              "constrainRotX": false,
+              "constrainRotY": false,
+              "constrainRotZ": false,
+              "gravityScalar": 1.0,
+              "hasGravity": true,
+              "isKinematic": false,
+              "mass": 0.4000000059604645,
+              "timeScalar": 1.0
+            },
+            "enabled": true,
+            "id": 11,
+            "name": "Rigid-Body",
+            "uuid": 2577365182933918216
+          },
+          {
+            "data": {
+              "bounce": 0.0,
+              "friction": 0.800000011920929,
+              "halfExtend": [
+                1.0,
+                0.5,
+                1.0
+              ],
+              "isTrigger": false,
+              "maskRead": 5,
+              "maskWrite": 4,
+              "offset": [
+                0.0,
+                0.5,
+                0.0
+              ],
+              "type": 0
+            },
+            "enabled": true,
+            "id": 5,
+            "name": "Collider",
+            "uuid": 5416868055744669077
+          },
+          {
+            "data": {
+              "args": {
+                "bumpDamage": "2",
+                "bumpLaunch": " 1.3f",
+                "bumpLift": " 2.0f",
+                "bumpSpeed": " 5.0f",
+                "debris1": "740450095",
+                "debris2": "560883058",
+                "debris3": "",
+                "debris4": "",
+                "debrisCount": "2",
+                "debrisSpread": " 0.0f",
+                "despawnTime": " 0.0f",
+                "hitDamage": " 1",
+                "hitRange": " 1.2f",
+                "impactDamage": " 0",
+                "impactSpeed": " 6.0f",
+                "life": "3",
+                "maxPushSpeed": " 6.0f",
+                "pushDamage": " 0",
+                "pushFactor": " 0.8f",
+                "pushable": "1",
+                "removeOnBreak": "1",
+                "replacementPrefab": "",
+                "spawnKick": " 0.0f",
+                "spawnReplacement": "0",
+                "touchMargin": " 0.12f"
+              },
+              "script": 14385576831911673960
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 14643761753541803099
+          }
+        ],
+        "enabled": false,
+        "name": "SM_Table",
+        "pos": [
+          1.7123982906341553,
+          0.8291741609573364,
+          1.3400620222091675
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 3837440453,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "SM_Table_Part1",
+        "pos": [
+          0.0,
+          1.905300259590149,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,1.905300,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 3599607911,
+        "uuidPrefab": 740450095,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "SM_Table_Part2",
+        "pos": [
+          0.0,
+          1.905300259590149,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,1.905300,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 1911978213,
+        "uuidPrefab": 560883058,
         "visMask": 1
       }
     ],

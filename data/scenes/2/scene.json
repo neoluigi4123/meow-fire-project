@@ -254,7 +254,7 @@
               "maxFallSpeed": 55.0,
               "maxSlides": 4,
               "radius": 0.5,
-              "readMask": 1,
+              "readMask": 7,
               "stepHeight": 0.25,
               "up": [
                 0.0,

@@ -65,6 +65,12 @@ namespace P64::User
         float prevVertSpeed = 0.0f;
         float velX = 0.0f;
         float velZ = 0.0f;
+        // Read by props (Prop.cpp): the speed we tried to move at this frame,
+        // and the speed the stick asks for (stays up even when a prop blocks us)
+        float moveVelX = 0.0f;
+        float moveVelZ = 0.0f;
+        float wishVelX = 0.0f;
+        float wishVelZ = 0.0f;
         float curYaw = 0.0f;
         int attack = 0;
         [[P64::Name("zoomies mode")]]
