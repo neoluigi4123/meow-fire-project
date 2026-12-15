@@ -47,6 +47,7 @@ namespace P64::Script::CE4FBA0C7F78C62A
     std::rand();
 
     Object* playerObj = data->player.get();
+    if (!playerObj) playerObj = gPlayerObj; // ObjectRef can't target the scene's player from a prefab
     if (!playerObj) return;
 
     auto* playerData = playerObj->getScriptData<User::CharacterData>();
