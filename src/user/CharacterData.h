@@ -73,10 +73,10 @@ namespace P64::User
         float wishVelZ = 0.0f;
         float curYaw = 0.0f;
         int attack = 0;
-        [[P64::Name("zoomies mode")]]
-        bool zoomies = false;
         [[P64::Name("perk")]]
         [[P64::Range(1,3)]]
         uint8_t perk = 1;
+        [[P64::Name("zoomies mode")]]
+        bool zoomies = false;
     };
 }

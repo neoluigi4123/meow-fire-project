@@ -187,6 +187,11 @@ namespace P64::Script::C3B25526DBF00284
       obj.pos.y,
       obj.pos.z + r.z * ROOM_SIZE
     };
+    fm_vec3_t bossPos = {
+      obj.pos.x + r.x * ROOM_SIZE,
+      obj.pos.y,
+      obj.pos.z + r.z * ROOM_SIZE
+    };
 
     uint32_t prefab;
     if (r.type == HUB_ROOM) prefab = "prefabs/Hub"_prefab;
@@ -198,7 +203,10 @@ namespace P64::Script::C3B25526DBF00284
 
     // the next floor's Hub_Stairs uses this same rotation so both ramps overlap
     if (r.hasStairsUp)
+    {
       data->stairsId = obj.getScene().addObject("prefabs/Stairs"_prefab, pos, {1, 1, 1}, ROT[opposite(r.rot)]);
+      obj.getScene().addObject("prefabs/bossFire"_prefab, bossPos, {1, 1, 1}, ROT[r.rot]);
+    }
   }
 
   void removeById(Object &obj, uint16_t &id)
