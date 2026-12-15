@@ -88,15 +88,14 @@ namespace P64::Script::CE5A60454AE1A1B4
               facing = true;
             }
           }
-        }
-
-        if (facing)
-        {
-          data->life -= data->damage;
-          if (data->life <= 0.0f)
+          if (facing)
           {
-            obj.remove();
-            return;
+            data->life -= data->damage;
+            if (data->life <= 0.0f)
+            {
+              obj.remove();
+              return;
+            }
           }
         }
         break;

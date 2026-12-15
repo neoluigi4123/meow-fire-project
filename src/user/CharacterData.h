@@ -37,7 +37,7 @@ namespace P64::User
         float maxZoomiesSpeed = 7.5f;
         [[P64::Name("bounce steer lock")]]
         float bounceSteerLock = 0.18f;
-
+        
         float bounceLockTimer = 0.0f;
         float bounceCooldown = 0.0f;
         fm_vec3_t baseScale;
@@ -53,10 +53,19 @@ namespace P64::User
         float velZ = 0.0f;
         float curYaw = 0.0f;
         int attack = 0;
+        
         [[P64::Name("zoomies mode")]]
         bool zoomies = false;
-        [[P64::Name("perk")]]
-        [[P64::Range(1,3)]]
+        [[P64::Name("perk"), P64::Range(1, 3)]]
         uint8_t perk = 1;
+
+        // attack cooldown & AoE water target
+        float attackCooldown = 0.0f;
+        float spillPosX = 0.0f;
+        float spillPosZ = 0.0f;
+
+        // bounce combo counter
+        int bounceCombo = 0;
+        float bounceComboTimer = 0.0f;
     };
 }

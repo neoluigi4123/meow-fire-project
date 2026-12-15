@@ -272,8 +272,20 @@
               "args": {
                 "MOVE_SPEED": "10",
                 "STICK_MAX": "80",
+                "accel": " 4.0f",
+                "bounceSteerLock": " 0.18f",
+                "friction": " 2.0f",
+                "maxZoomiesSpeed": " 7.5f",
+                "motionStretch": " 0.03f",
+                "perk": " 1",
                 "speed": "4",
-                "stickMax": "100"
+                "squashImpulse": " 2.0f",
+                "stickMax": "100",
+                "stretchDamping": " 12.0f",
+                "stretchStiffness": " 220.0f",
+                "turnSpeed": " 8.0f",
+                "zoomies": "0",
+                "zoomiesBoost": " 1.25f"
               },
               "script": 14188794934309160800
             },

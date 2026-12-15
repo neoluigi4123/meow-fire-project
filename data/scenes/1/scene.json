@@ -245,6 +245,7 @@
                 "maxZoomiesSpeed": "16.5f",
                 "motionStretch": "0.03f",
                 "moveStretch": " 1.5f",
+                "perk": "1",
                 "speed": "10.0f",
                 "squashImpulse": "2.0f",
                 "stickMax": "80.0f",
@@ -253,7 +254,7 @@
                 "stretch_speed": " 12.0f",
                 "turnSpeed": " 9.5f",
                 "wallSquash": " 0.6f",
-                "zoomies": "1",
+                "zoomies": "0",
                 "zoomiesBoost": " 2.0f"
               },
               "script": 14188794934309160800

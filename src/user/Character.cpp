@@ -84,7 +84,13 @@ namespace P64::Script::C4E8B9D13A5C0760
       data->bounceCooldown = 0.0f;
 
     if (data->perk == 0)
-      data->perk =1;
+      data->perk = 1;
+
+    data->attackCooldown = 0.0f;
+    data->spillPosX = 0.0f;
+    data->spillPosZ = 0.0f;
+    data->bounceCombo = 0;
+    data->bounceComboTimer = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -103,63 +109,77 @@ namespace P64::Script::C4E8B9D13A5C0760
     auto &body = cb->getBody();
 
     if(data->bounceLockTimer > 0.0f) data->bounceLockTimer -= deltaTime;
-    if(data->bounceCooldown > 0.0f) data->bounceCooldown -= deltaTime;
+    if(data->boucneCooldown > 0.0f) data->bounceCooldown -= deltaTime;
+    if(data->attackCooldown > 0.0f) data->attackCooldown -= deltaTime;
+
+    if (data->bounceCombo > 0)
+    {
+      data->bounceComboTimer -= deltaTime;
+      if (data->bounceComboTimer <= 0.0f)
+      {
+        data->bounceCombo = 0;
+      }
+    }
 
     auto inp = joypad_get_inputs(JOYPAD_PORT_1);
     float sx = inp.stick_x / data->stickMax;
     float sy = inp.stick_y / data->stickMax;
     float len = std::sqrt(sx * sx + sy * sy);
 
-    // A toggles zoomies one & off
     auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
     if (btns.a) {
-        data->zoomies = !data->zoomies;
+      data->zoomies = !data->zoomies;
+      if (!data->zoomies) {
+        data->bounceLockTimer, data->bounceCooldown, data->bounceComboTimerz = 0.0f;
+        data->bounceCombo = 0;
+      }
     }
 
     if (attackAnimTimer > 0.0f) {
       attackAnimTimer -= deltaTime;
     }
 
-    // attack selection based on chosen perk
-    // 0 = no attacks, 1 = basic punch, 2 = spill water, 3 = bounce
-    if (btns.b) {
+    if (btns.b && data->attackCooldown <= 0.0f) {
       attackAnimTimer = 0.35f;
 
       switch (data->perk) {
         case 1:
           data->attack = 1;
+          data->attackCooldown = 0.45f;
           playAnimFromStart(obj, ANIM_PUNCH);
           break;
+        
         case 2:
         {
           data->attack = 2;
+          data->attackCooldown = 1.40f;
           playAnimFromStart(obj, ANIM_PUNCH);
 
-          float forwardDist = 1.5f; // 
-          fm_vec3_t spawnPos = {
-            obj.pos.x + std::sin(data->curYaw) * forwardDist,
-            obj.pos.y,
-            obj.pos.z + std::cos(data->curYaw) * forwardDist
-          };
+          float forwardDist = 2.2f;
+          data->spillPosX = obj.pos.x + std::sin(data->curYaw) * forwardDist;
+          data->spillPosZ = obj.pos.z + std::cos(data->curYaw) * forwardDist;
 
+          fm_vec3_t spawnPos = {data->spillPosX, obj.pos.y, data->spillPosZ};
           obj.getScene().addObject("prefabs/watertrust"_prefab, spawnPos);
           break;
         }
-
         case 3:
-        data->attack = 3;
-        playAnimFromStart(obj, ANIM_JUMP);
-        data->velX = std::sin(data->curYaw) * data->maxZoomiesSpeed;
-        data->velZ = std::cos(data->curYaw) * data->maxZoomiesSpeed;
-        break;
-
+          data->attack = 3;
+          data->attackCooldown = 0.80f;
+          data->zoomies = true; 
+          data->bounceComboTimer = 2.5f;
+          playAnimFromStart(obj, ANIM_JUMP);
+          data->velX = std::sin(data->curYaw) * data->maxZoomiesSpeed;
+          data->velZ = std::cos(data->curYaw) * data->maxZoomiesSpeed;
+          break;
+        
         default:
           data->attack = 1;
+          data->attackCooldownn = 0.45f;
           playAnimFromStart(obj, ANIM_PUNCH);
           break;
       }
     }
-
     float targetVx = 0.0f;
     float targetVz = 0.0f;
     //if the stick value is greater than the deadzone, the animation is set to running and the player moves.
@@ -269,6 +289,9 @@ namespace P64::Script::C4E8B9D13A5C0760
             data->bounceLockTimer = data->bounceSteerLock;
             data->bounceCooldown = 0.08f;
             bounced = true;
+            data->bounceCombo++;
+            data->bounceComboTimer = 2.5f;
+            debugf("Bounce combo: %d\n", data->bounceCombo);
           }
         }
       }
