@@ -1,10 +1,11 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
-#include "smallFireEnnemyData.h"
 #include "scene/components/charBody.h"
 #include "scene/components/animModel.h"
-#include "CharacterData.h"
+#include "E_AI.h"
+#include "smallFireEnnemyData.h"
 #include <cmath>
+#include <cstdlib>
 
 static inline void setAnim(P64::Object &obj, int16_t idx)
 {
@@ -17,198 +18,130 @@ namespace P64::Script::CE5A60454AE1A1B4
 {
   P64_DATA_TYPE(User::smallFireEnnemyData);
 
-  // The following functions are called by the engine at different points in the object's lifecycle.
-  // If you don't need a specific function you can remove it.
+  constexpr float ZOOMIES_HIT_COOLDOWN = 0.35f; // seconds between two zoomies contact hits
+  constexpr float PUNCH_ANGLE = 0.55f; // how much in front of the player we must be (1 = straight ahead)
+  constexpr float WATER_ANGLE = 0.70f;
+  constexpr float WATER_RANGE = 2.0f;  // water reaches this many times the hit range
+
+  static float random01()
+  {
+    return static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+  }
+
+  // True if the fire is within 'range' of the player and in front of them
+  static bool inFrontOfPlayer(Object &obj, const User::PlayerInfo &player, float range, float minDot)
+  {
+    float toX = obj.pos.x - player.pos.x;
+    float toZ = obj.pos.z - player.pos.z;
+    float dist = std::sqrt(toX * toX + toZ * toZ);
+    if (dist > range) return false;
+    if (dist < 0.001f) return true; // on top of the player
+
+    float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
+    return dot >= minDot;
+  }
+
+  // Removes life (with the player's damage perk). When put out, fills the zoomies gauge
+  static void takeHit(Object &obj, Data *data)
+  {
+    data->life -= data->damage * gPlayerDamageFactor;
+    if (data->life <= 0.0f) {
+      gZoomiesGaugeGain += data->zoomiesReward;
+      obj.remove();
+    }
+  }
+
+  // In zoomies, just touching the fire hurts it (no matter the facing direction)
+  static void zoomiesContact(Object &obj, Data *data, const User::PlayerInfo &player)
+  {
+    if (!player.zoomies || data->hitCooldown > 0.0f) return;
+
+    float toX = obj.pos.x - player.pos.x;
+    float toZ = obj.pos.z - player.pos.z;
+    if (toX * toX + toZ * toZ > data->hitRange * data->hitRange) return;
+
+    data->hitCooldown = ZOOMIES_HIT_COOLDOWN;
+    takeHit(obj, data);
+  }
+
+  // Player is not attacking
+  static void attack0(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    zoomiesContact(obj, data, player);
+  }
+
+  // Punch
+  static void attack1(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    zoomiesContact(obj, data, player);
+    if (data->life <= 0.0f) return; // already put out
+
+    if (inFrontOfPlayer(obj, player, data->hitRange, PUNCH_ANGLE)) takeHit(obj, data);
+  }
+
+  // Spill water: longer reach, narrower cone
+  static void attack2(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    zoomiesContact(obj, data, player);
+    if (data->life <= 0.0f) return;
+
+    if (inFrontOfPlayer(obj, player, data->hitRange * WATER_RANGE, WATER_ANGLE)) takeHit(obj, data);
+  }
+
+  // Unused for now
+  static void attack3(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    zoomiesContact(obj, data, player);
+  }
 
   void init(Object& obj, Data *data)
   {
-    // initialization, this is called once when the object spawns
     if (data->startLife <= 0.0f) data->startLife = 2.0f;
     if (data->hitRange <= 0.0f) data->hitRange = 1.5f;
     if (data->damage <= 0.0f) data->damage = 1.0f;
 
     data->life = data->startLife;
     data->hitCooldown = 0.0f;
-    if (data->baseTimer <= 0.0f) data->baseTimer = 2.0f;
-    float randSigned = (static_cast<float>(std::rand()) / RAND_MAX) * 2.0f - 1.0f;
-    data->baseTimer *= 1.0f + 0.5f * randSigned;
-    data->timer = 0.0f;
-  }
 
-  void destroy(Object& obj, Data *data)
-  {
-    // clean-up, this is called when the object gets deleted
+    // Each fire waits a slightly different time between moves (+/- 50%)
+    if (data->baseTimer <= 0.0f) data->baseTimer = 2.0f;
+    data->baseTimer *= 1.0f + 0.5f * (random01() * 2.0f - 1.0f);
+    data->timer = 0.0f;
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
-    // this is called once every frame, put your main logic here
-    setAnim(obj, 0); // Anim '0' is Idle
+    if (data->hitCooldown > 0.0f) data->hitCooldown -= deltaTime;
 
-    auto* cb = obj.getComponent<P64::Comp::CharBody>();
+    User::runEnemyAI(obj, data, deltaTime, attack0, attack1, attack2, attack3);
+    if (data->life <= 0.0f) return; // just got put out
+
+    setAnim(obj, 0); // 0 is idle
+
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
     if (!cb) return;
-    auto& body = cb->getBody();
+    auto &body = cb->getBody();
 
-    // Movement routine to move randomly in room
-    if (data->timer >= 0.0f)
-    {
-        data->timer -= deltaTime;
-    }
-    else {
-        // Timer elapsed, we move and reset timer
-        float randX = ((static_cast<float>(std::rand()) / RAND_MAX) * 2.0f - 1.0f) * 3.0f;
-        float randZ = ((static_cast<float>(std::rand()) / RAND_MAX) * 2.0f - 1.0f) * 3.0f;
-
-        data->moveVel = {
-            randX,
-            0.0f,
-            randZ,
-        };
-
-        data->timer = data->baseTimer;
+    // Every few seconds, slide in a random direction
+    if (data->timer >= 0.0f) {
+      data->timer -= deltaTime;
+    } else {
+      data->moveVel = {
+        (random01() * 2.0f - 1.0f) * 3.0f,
+        0.0f,
+        (random01() * 2.0f - 1.0f) * 3.0f,
+      };
+      data->timer = data->baseTimer;
     }
 
-    // Update physics
-    data->moveVel = { // We add friction to the slides
-        data->moveVel.x * data->friction,
-        data->moveVel.y * data->friction,
-        data->moveVel.z * data->friction,
+    // Friction slows the slide down
+    data->moveVel = {
+      data->moveVel.x * data->friction,
+      data->moveVel.y * data->friction,
+      data->moveVel.z * data->friction,
     };
 
     body.inputVelocity = data->moveVel;
     body.moveAndSlide(deltaTime);
-
-    if (data->hitCooldown > 0.0f)
-    {
-      data->hitCooldown -= deltaTime;
-    }
-
-    Object* playerObj = data->player.get();
-    if (!playerObj) playerObj = gPlayerObj;
-    if (!playerObj) return;
-
-    auto* playerData = playerObj->getScriptData<User::CharacterData>();
-    if (!playerData) return;
-
-    float toX = obj.pos.x - gPlayerX;
-    float toZ = obj.pos.z - gPlayerZ;
-    float dist = std::sqrt(toX * toX + toZ * toZ);
-
-    // 1 = Passive Bounce Mode
-    if (playerData->zoomies && data->hitCooldown <= 0.0f)
-    {
-      if (dist <= data->hitRange)
-      {
-        data->hitCooldown = 0.35f;
-        data->life -= data->damage;
-        if (data->life <= 0.0f)
-        {
-          obj.remove();
-          return;
-        }
-      }
-    }
-
-    int attack = playerData->attack;
-    bool facing = (dist < 0.001f);
-    switch (attack)
-    {
-      case 1: // normal tack tack
-      {
-        if (dist <= data->hitRange)
-        {
-          if (!facing) {
-            float fwdX = std::sin(gPlayerYaw);
-            float fwdZ = std::cos(gPlayerYaw);
-            float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
-            if (dot >= 0.55f)
-            {
-              facing = true;
-            }
-          }
-        }
-
-        if (facing)
-        {
-          data->life -= data->damage;
-          if (data->life <= 0.0f)
-          {
-            obj.remove();
-            return;
-          }
-        }
-        break;
-      }
-      
-      case 2: // spill watur (nooooo)
-      {
-        float waterRange = data->hitRange * 2.0f;
-        if (dist <= waterRange)
-        {
-          float fwdX = std::sin(gPlayerYaw);
-          float fwdZ = std::cos(gPlayerYaw);
-          float dot = (dist < 0.001f) ? 1.0f : (fwdX * (toX / dist) + fwdZ * (toZ / dist));
-          if (dot >= 0.70f) {
-            data->life -= data->damage;
-            if (data->life <= 0.0f)
-            {
-              obj.remove();
-              return;
-            }
-          }
-        }
-        break;
-      }
-
-      case 3: // BOUNCEEEEEEEEEEEEEEEEEEEEEEEEEEEEYYYYY
-      {
-        if (dist <= data->hitRange && data->hitCooldown <= 0.0f && playerData->speed >= 13.0f)
-        {
-          data->hitCooldown = 0.35f;
-          data->life -= data->damage;
-          if (data->life <= 0.0f)
-          {
-            obj.remove();
-            return;
-          }
-        }
-        break;
-      }
-
-      default:
-        break;
-    }
-  }
-
-  void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
-  {
-    // this is called on the fixed physics timestep before collision/physics are stepped
-  }
-
-  void draw(Object& obj, Data *data, float deltaTime)
-  {
-    // this is called once every frame, and for every active camera.
-    // Put your drawing code here
-  }
-
-  void onEvent(Object& obj, Data *data, const ObjectEvent &event)
-  {
-    // generic events an object can receive
-    switch(event.type)
-    {
-      case EVENT_TYPE_READY: // object is fully initialized, no update call has happened yet
-      break;
-      case EVENT_TYPE_ENABLE: // object got enabled
-      break;
-      case EVENT_TYPE_DISABLE: // object got disabled
-      break;
-
-      // you can check for your own custom types here too
-    }
-  }
-
-  void onCollision(Object& obj, Data *data, const Coll::CollEvent& event)
-  {
-    // collision callbacks, only used if any collider is attached
   }
 }

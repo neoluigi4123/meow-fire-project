@@ -20,8 +20,11 @@ namespace P64::Script::CC5C799850628C1C
       if (dot < 0.55f) return;
     }
 
-    data->life -= data->damage;
-    if (data->life <= 0.0f) obj.remove();
+    data->life -= data->damage * gPlayerDamageFactor;
+    if (data->life <= 0.0f) {
+      gEnemyKills++; // gives the player some zoomies gauge
+      obj.remove();
+    }
   }
 
   static void attack0(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
