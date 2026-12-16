@@ -5,8 +5,19 @@
 #include "scene/components/animModel.h"
 #include "CharacterData.h"
 #include "PropData.h"
+#include "renderer/drawLayer.h" // Used to render the zoomies gauge
 
 static float attackAnimTimer = 0.0f;
+
+// Perk value: baseline * multiplier^level, clamped between min and max
+static float perkValue(int32_t level, float base, float mult, float minV, float maxV)
+{
+  float v = base;
+  for (int32_t i = 0; i < level; ++i) v *= mult;
+  if (v < minV) v = minV;
+  if (v > maxV) v = maxV;
+  return v;
+}
 
 static float springStep(float current, float target, float &vel, float stiffness, float damping, float dt)
 // This calculate per step the change of value to respect bouncy/spring like physics for proper squash n streeeeetch
@@ -146,8 +157,19 @@ namespace P64::Script::C4E8B9D13A5C0760
     gPlayerDamage = 0;
     gPlayerMovable = true;
 
-    if (data->perk == 0)
-      data->perk =1;
+    if (data->currentAttack == 0)
+      data->currentAttack = 1;
+
+    data->zoomiesGauge = 0.0f;
+    gZoomiesGaugeGain = 0.0f;
+    gEnemyKills = 0;
+    if (data->zoomiesGaugePerKill < 0.0f) data->zoomiesGaugePerKill = 0.0f;
+
+    data->attackCooldown = 0.0f;
+    data->spillPosX = 0.0f;
+    data->spillPosZ = 0.0f;
+    data->bounceCombo = 0;
+    data->bounceComboTimer = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -159,6 +181,20 @@ namespace P64::Script::C4E8B9D13A5C0760
   void update(Object& obj, Data *data, float deltaTime)
   {
     data->attack = 0;
+
+    // Perks: recomputed every frame so a level change applies right away
+    data->gaugeFillRate = perkValue(data->perkGaugeFillLevel, data->gaugeFillBase, data->gaugeFillMult, data->gaugeFillMin, data->gaugeFillMax);
+    data->moveSpeedFactor = perkValue(data->perkSpeedLevel, data->speedPerkBase, data->speedPerkMult, data->speedPerkMin, data->speedPerkMax);
+    data->attackDelayFactor = perkValue(data->perkAttackDelayLevel, data->attackDelayBase, data->attackDelayMult, data->attackDelayMin, data->attackDelayMax);
+    data->damageFactor = perkValue(data->perkDamageLevel, data->damagePerkBase, data->damagePerkMult, data->damagePerkMin, data->damagePerkMax);
+    gPlayerDamageFactor = data->damageFactor;
+
+    // Zoomies gauge: collect what the fires and killed enemies gave us since the last frame
+    float gaugeGain = gZoomiesGaugeGain + gEnemyKills * data->zoomiesGaugePerKill;
+    data->zoomiesGauge += gaugeGain * data->gaugeFillRate;
+    gZoomiesGaugeGain = 0.0f;
+    gEnemyKills = 0;
+    if (data->zoomiesGauge > 1.0f) data->zoomiesGauge = 1.0f;
 
     // Star power: zoomies near top speed ignores all damage
     float moveSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
@@ -194,57 +230,78 @@ namespace P64::Script::C4E8B9D13A5C0760
     if(data->bounceLockTimer > 0.0f) data->bounceLockTimer -= deltaTime;
     if(data->bounceCooldown > 0.0f) data->bounceCooldown -= deltaTime;
     if(data->knockbackTimer > 0.0f) data->knockbackTimer -= deltaTime;
+    if(data->attackCooldown > 0.0f) data->attackCooldown -= deltaTime;
+
+    // bounce combo expires if no new bounce happens in time
+    if (data->bounceCombo > 0)
+    {
+      data->bounceComboTimer -= deltaTime;
+      if (data->bounceComboTimer <= 0.0f)
+      {
+        data->bounceCombo = 0;
+      }
+    }
 
     auto inp = joypad_get_inputs(JOYPAD_PORT_1);
     float sx = inp.stick_x / data->stickMax;
     float sy = inp.stick_y / data->stickMax;
     float len = std::sqrt(sx * sx + sy * sy);
 
-    // A toggles zoomies one & off
+    // A starts zoomies when the gauge is full. In zoomies the gauge drains and A does nothing;
+    // zoomies only stops once the gauge is empty (putting out fires refills it and makes it last longer).
     auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
-    if (btns.a) {
-        data->zoomies = !data->zoomies;
+    bool stopZoomies = false;
+    if (!data->zoomies) {
+      if (btns.a && data->zoomiesGauge >= 1.0f) data->zoomies = true;
+    } else {
+      data->zoomiesGauge -= data->zoomiesGaugeDecaySpeed * deltaTime;
+      if (data->zoomiesGauge <= 0.0f) stopZoomies = true;
+    }
+    if (stopZoomies) {
+      data->zoomies = false;
+      data->zoomiesGauge = 0.0f;
+      // leaving zoomies clears any leftover bounce state
+      data->bounceLockTimer = 0.0f;
+      data->bounceCooldown = 0.0f;
+      data->bounceComboTimer = 0.0f;
+      data->bounceCombo = 0;
     }
 
     if (attackAnimTimer > 0.0f) {
       attackAnimTimer -= deltaTime;
     }
 
-    // attack selection based on chosen perk
-    // 0 = no attacks, 1 = basic punch, 2 = spill water, 3 = bounce
-    if (btns.b) {
+    // attack selection based on the current attack
+    // 1 = basic punch, 2 = spill water
+    if (btns.b && data->attackCooldown <= 0.0f) {
       attackAnimTimer = 0.35f;
 
-      switch (data->perk) {
+      switch (data->currentAttack) {
         case 1:
           data->attack = 1;
+          data->attackCooldown = 0.45f * data->attackDelayFactor;
           playAnimFromStart(obj, ANIM_PUNCH);
           break;
+
         case 2:
         {
           data->attack = 2;
+          data->attackCooldown = 1.40f * data->attackDelayFactor;
           playAnimFromStart(obj, ANIM_PUNCH);
 
-          float forwardDist = 1.5f; // 
-          fm_vec3_t spawnPos = {
-            obj.pos.x + std::sin(data->curYaw) * forwardDist,
-            obj.pos.y,
-            obj.pos.z + std::cos(data->curYaw) * forwardDist
-          };
+          // remember where the water lands so enemies can check the AoE
+          float forwardDist = 2.2f;
+          data->spillPosX = obj.pos.x + std::sin(data->curYaw) * forwardDist;
+          data->spillPosZ = obj.pos.z + std::cos(data->curYaw) * forwardDist;
 
+          fm_vec3_t spawnPos = {data->spillPosX, obj.pos.y, data->spillPosZ};
           obj.getScene().addObject("prefabs/watertrust"_prefab, spawnPos);
           break;
         }
 
-        case 3:
-        data->attack = 3;
-        playAnimFromStart(obj, ANIM_JUMP);
-        data->velX = std::sin(data->curYaw) * data->maxZoomiesSpeed;
-        data->velZ = std::cos(data->curYaw) * data->maxZoomiesSpeed;
-        break;
-
         default:
           data->attack = 1;
+          data->attackCooldown = 0.45f * data->attackDelayFactor;
           playAnimFromStart(obj, ANIM_PUNCH);
           break;
       }
@@ -260,8 +317,8 @@ namespace P64::Script::C4E8B9D13A5C0760
         sx /= len;
         sy /= len;
       }
-      targetVx = sx * data->speed;
-      targetVz = -sy * data->speed;
+      targetVx = sx * data->speed * data->moveSpeedFactor;
+      targetVz = -sy * data->speed * data->moveSpeedFactor;
 
       if (attackAnimTimer <= 0.0f)
       {
@@ -409,6 +466,9 @@ namespace P64::Script::C4E8B9D13A5C0760
             data->bounceLockTimer = data->bounceSteerLock;
             data->bounceCooldown = 0.08f;
             bounced = true;
+            data->bounceCombo++;
+            data->bounceComboTimer = 2.5f;
+            debugf("Bounce combo: %d\n", data->bounceCombo);
           }
         }
       }
@@ -502,7 +562,31 @@ namespace P64::Script::C4E8B9D13A5C0760
   void draw(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, and for every active camera.
-    // Put your drawing code here
+    // Zoomies gauge bar, drawn on the "2D" layer (on top of the 3D scene)
+    constexpr float BAR_X = 20.0f, BAR_Y = 210.0f;   // screen pixels (320x240)
+    constexpr float BAR_W = 100.0f, BAR_H = 8.0f;
+
+    DrawLayer::use2D();
+    rdpq_sync_pipe();
+
+    // Border/background
+    rdpq_set_mode_fill({12, 15, 20, 200}); // Dark blue
+    rdpq_fill_rectangle(BAR_X - 1, BAR_Y - 1, BAR_X + BAR_W + 1, BAR_Y + BAR_H + 1);
+
+    static float blink = 0.0f;
+    blink += deltaTime;
+    color_t fill = {255, 160, 50, 255}; // orange
+    if (data->zoomies) fill = {255, 120, 20, 255}; // bright orange
+    else if (data->zoomiesGauge >= 1.0f)
+      fill = (std::fmod(blink, 0.4f) < 0.2f) ? color_t{255, 255, 255, 255} : color_t{255, 230, 40, 255}; // white/yellow blink when full
+
+    float fillW = BAR_W * data->zoomiesGauge;
+    if (fillW >= 1.0f) {
+      rdpq_set_fill_color(fill);
+      rdpq_fill_rectangle(BAR_X, BAR_Y, BAR_X + fillW, BAR_Y + BAR_H);
+    }
+
+    DrawLayer::useDefault();
   }
 
   void onEvent(Object& obj, Data *data, const ObjectEvent &event)

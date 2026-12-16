@@ -121,10 +121,11 @@ namespace P64::Script::CE143AA179F014DE
       if (dot < 0.55f) return;
     }
 
-    data->life -= data->damage;
+    data->life -= data->damage * gPlayerDamageFactor;
     data->hitCooldown = HIT_COOLDOWN;
     data->stunTimer = STUN_TIME;
     if (data->life <= 0.0f) {
+      gEnemyKills++; // gives the player some zoomies gauge
       obj.remove();
       return;
     }

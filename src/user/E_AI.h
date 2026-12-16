@@ -18,7 +18,8 @@ namespace P64::User
     fm_vec3_t pos; // world position
     float yaw;     // facing angle in radians, forward is (sin(yaw), cos(yaw)) on X/Z
     float speed;   // current horizontal speed in units/s
-    int attack;    // 0 = none, 1 = punch, 2 = spill water, 3 = bounce
+    int attack;    // 0 = none, 1 = punch, 2 = spill water (3 = unused for now)
+    bool zoomies;  // player is in zoomies mode (touching it can hurt enemies)
   };
 
   // Fills 'out' with the player's current values. Returns false if there is no player.
@@ -35,6 +36,7 @@ namespace P64::User
     out.yaw = playerData->curYaw;
     out.speed = std::sqrt(playerData->velX * playerData->velX + playerData->velZ * playerData->velZ);
     out.attack = playerData->attack;
+    out.zoomies = playerData->zoomies;
     return true;
   }
 
