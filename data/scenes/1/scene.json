@@ -278,8 +278,9 @@
                 "wallSquash": " 0.6f",
                 "zoomies": "0",
                 "zoomiesBoost": " 1.8f",
-                "zoomiesGauge": " 0.0f",
+                "zoomiesGauge": "0.204999998",
                 "zoomiesGaugeDecaySpeed": " 0.1f",
+                "zoomiesGaugePerKill": " 0.1f",
                 "zoomiesInvincibilityThreshold": "0.800000012"
               },
               "script": 14188794934309160800
