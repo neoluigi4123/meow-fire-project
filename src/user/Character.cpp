@@ -29,6 +29,13 @@ static float springStep(float current, float target, float &vel, float stiffness
   return current + vel * dt;
 }
 
+static inline int sign(float v, float deadzone = 0.0f)
+{
+  if (v > deadzone) return 1;
+  if (v < -deadzone) return -1;
+  return 0;
+}
+
 static constexpr int16_t ANIM_RUNNING = 0;
 static constexpr int16_t ANIM_JUMP = 1;
 static constexpr int16_t ANIM_PUNCH = 2;
@@ -426,6 +433,29 @@ namespace P64::Script::C4E8B9D13A5C0760
     // In zoomies, ramming a prop launches it (see Prop.cpp) instead of bouncing the cat back
     bool ramsProp = data->zoomies && preSpeed > 0.5f &&
       runsIntoProp(obj, body, {preVelX * deltaTime, 0.0f, preVelZ * deltaTime});
+
+    // Routine to disallow the cat from switching screen if stick isn't directed toward the door.
+    int roomX = (int)floorf(obj.pos.x * 0.1f + 0.5f);
+    int roomZ = (int)floorf(obj.pos.z * 0.1f + 0.5f);
+
+    float localX = obj.pos.x - roomX * 10.0f; // [-5, +5)
+    float localZ = obj.pos.z - roomZ * 10.0f; // [-5, +5)
+
+    constexpr float EDGE_THRESHOLD = 4.5f; // 4.5 = within 0.5m of the room boundary (2.5 bounces halfway into the room)
+    int zoneX = (localX < -EDGE_THRESHOLD) ? -1 : (localX > EDGE_THRESHOLD) ? 1 : 0;
+    int zoneZ = (localZ < -EDGE_THRESHOLD) ? -1 : (localZ > EDGE_THRESHOLD) ? 1 : 0;
+
+    int stickDirX = sign(sx, 0.08f);
+    int stickDirZ = sign(-sy, 0.08f);
+
+    if (zoneX != 0 && stickDirX != zoneX && data->velX * zoneX > 0.0f)
+    {
+      data->velX = -data->velX * 0.5f;
+    }
+    if (zoneZ != 0 && stickDirZ != zoneZ && data->velZ * zoneZ > 0.0f)
+    {
+      data->velZ = -data->velZ * 0.5f;
+    }
 
     body.inputVelocity = {data->velX, 0.0f, data->velZ};
 
