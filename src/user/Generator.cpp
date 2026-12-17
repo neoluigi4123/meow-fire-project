@@ -68,8 +68,9 @@ namespace P64::Script::C3B25526DBF00284
     int8_t centerZ;
 
     Room rooms[MAX_FLOOR][MAX_ROOMS_PER_FLOOR];
-    uint8_t roomCount[MAX_FLOOR];
     uint16_t roomIds[MAX_ROOMS_PER_FLOOR];
+    uint16_t bossId;
+    uint8_t roomCount[MAX_FLOOR];
   );
 
   bool isCellTaken(const Data *data, int floor, int x, int z, const OpenDoor *doors, int doorCount)
@@ -208,7 +209,10 @@ namespace P64::Script::C3B25526DBF00284
     if (r.hasStairsUp)
     {
       data->stairsId = obj.getScene().addObject("prefabs/Stairs"_prefab, pos, {1, 1, 1}, ROT[opposite(r.rot)]);
-      obj.getScene().addObject("prefabs/bossFire"_prefab, bossPos, {1, 1, 1}, ROT[r.rot]);
+      if (!User::isFloorBossDefeated(data->currentFloor) && data->bossId == 0)
+      {
+        data->bossId = obj.getScene().addObject("prefabs/bossFire"_prefab, bossPos, {1, 1, 1}, ROT[r.rot]);
+      }
     }
   }
 
@@ -223,10 +227,17 @@ namespace P64::Script::C3B25526DBF00284
   void despawnRoom(Object &obj, Data *data, int i)
   {
     removeById(obj, data->roomIds[i]);
-    if (data->rooms[data->currentFloor][i].hasStairsUp) removeById(obj, data->stairsId);
+    if (data->rooms[data->currentFloor][i].hasStairsUp)
+    {
+      removeById(obj, data->stairsId);
+      if (!User::isFloorBossDefeated(data->currentFloor))
+        removeById(obj, data->bossId);
+      else
+        data->bossId = 0;
+    }
   }
 
-  // only the 3x3 rooms around centerX/centerZ exist, the others are removed for optimization reason ☝️🤓
+  // only the 3x3 rooms around centerX/centerZ exist, the others are removed for obvious optimization reason ☝️🤓
   void updateVisibleRooms(Object &obj, Data *data)
   {
     int f = data->currentFloor;
@@ -264,6 +275,9 @@ namespace P64::Script::C3B25526DBF00284
     if (data->floorCount > MAX_FLOOR) data->floorCount = MAX_FLOOR;
 
     srand((uint32_t)get_ticks());
+
+    data->stairsId = 0;
+    data->bossId = 0;
 
     // each upper floor starts on the cell of the stairs room below it
     int startX = 0;

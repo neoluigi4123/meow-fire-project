@@ -5,6 +5,7 @@ namespace P64::User
 {
   inline constexpr uint8_t MAX_ROOM_ENEMIES = 8;
   inline constexpr int MAX_SAVED_ROOMS = 128;
+  inline constexpr int MAX_FLOORS = 5;
 
   struct SavedRoomState
   {
@@ -19,11 +20,25 @@ namespace P64::User
 
   inline SavedRoomState gSavedRooms[MAX_SAVED_ROOMS] = {};
   inline uint8_t gCurrentFloor = 0;
+  inline bool gFloorBossDefeated[MAX_FLOORS] = {};
+
+  inline void setFloorBossDefeated(uint8_t floor, bool defeated = true)
+  {
+    if (floor < MAX_FLOORS)
+      gFloorBossDefeated[floor] = defeated;
+  }
+
+  inline bool isFloorBossDefeated(uint8_t floor)
+  {
+    return floor < MAX_FLOORS && gFloorBossDefeated[floor];
+  }
 
   inline void resetLevelEnemyMemory()
   {
     for (int i = 0; i < MAX_SAVED_ROOMS; i++)
       gSavedRooms[i].used = false;
+    for (int i = 0; i < MAX_FLOORS; i++)
+      gFloorBossDefeated[i] = false;
   }
 
   struct levelHandlerData

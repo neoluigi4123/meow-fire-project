@@ -2,6 +2,7 @@
 #include "scene/sceneManager.h"
 #include "bossFireEnnemyData.h"
 #include "CharacterData.h"
+#include "levelHandlerData.h"
 #include "scene/components/animModel.h"
 #include <cmath>
 #include <cstdlib>
@@ -73,6 +74,7 @@ namespace P64::Script::CE4FBA0C7F78C62A
         if (facing) {
           data->life -= data->damage * gPlayerDamageFactor;
           if (data->life <= 0.0f) {
+            User::setFloorBossDefeated(User::gCurrentFloor);
             gZoomiesGaugeGain += data->zoomiesReward;
             obj.remove();
             return;
@@ -97,9 +99,9 @@ namespace P64::Script::CE4FBA0C7F78C62A
           float rz = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
           fm_vec3_t spawnPos = {
-            obj.pos.x + rx * (data->roomMaxX - data->roomMinX),
+            obj.pos.x + data->roomMinX + rx * (data->roomMaxX - data->roomMinX),
             obj.pos.y + 1.0f,
-            obj.pos.z + rz * (data->roomMaxZ - data->roomMinZ)
+            obj.pos.z + data->roomMinZ + rz * (data->roomMaxZ - data->roomMinZ)
           };
 
           obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);
