@@ -2,7 +2,9 @@
 #include "scene/sceneManager.h"
 #include "scene/components/charBody.h"
 #include "levelHandlerData.h"
+#include "CharacterData.h"
 #include <cstdlib>
+#include "Fade.h"
 #include <cmath>
 
 namespace P64::Script::C3B25526DBF00284
@@ -60,6 +62,7 @@ namespace P64::Script::C3B25526DBF00284
     [[P64::Name("Floor count"), P64::Range(1, 5)]]
     uint8_t floorCount = 3;
     uint8_t currentFloor;
+    // 2/-2: stairs taken, waiting for the fade out. 1/-1: move the player next frame. 3: waiting for the fade in
     int8_t pendingMove;
     int8_t centerX;
     int8_t centerZ;
@@ -298,9 +301,31 @@ namespace P64::Script::C3B25526DBF00284
     Object *player = data->player.get();
     if (!player) return;
 
+    // pendingMove = 3: on the new floor, the player stays frozen until the screen is uncovered
+    if (data->pendingMove == 3)
+    {
+      if (User::Fade::isIdle())
+      {
+        data->pendingMove = 0;
+        gPlayerMovable = true;
+      }
+      return;
+    }
+
+    // pendingMove = 2 / -2: stairs were taken, wait for the screen to be covered before swapping floors
+    if (data->pendingMove == 2 || data->pendingMove == -2)
+    {
+      if (User::Fade::isBlack())
+      {
+        int8_t move = data->pendingMove / 2;
+        changeFloor(obj, data, data->currentFloor + move, move);
+      }
+      return;
+    }
+
     if (data->pendingMove != 0)
     {
-      // same x/z, only the height changes: the player lands on the other ramp and keeps its velocity
+      // same x/z, only the height changes: the player lands on the other ramp
       fm_vec3_t pos = player->pos;
       pos.y += data->pendingMove > 0 ? -STAIRS_HEIGHT : STAIRS_HEIGHT;
 
@@ -308,7 +333,8 @@ namespace P64::Script::C3B25526DBF00284
       if (cb) cb->getBody().teleport(pos, false);
       else player->pos = pos;
 
-      data->pendingMove = 0;
+      data->pendingMove = 3;
+      User::Fade::in(0.25f);
       return;
     }
 
@@ -328,12 +354,16 @@ namespace P64::Script::C3B25526DBF00284
     if (f + 1 < data->floorCount && y >= UP_TRIGGER_Y
       && cellX == data->rooms[f + 1][0].x && cellZ == data->rooms[f + 1][0].z)
     {
-      changeFloor(obj, data, f + 1, 1);
+      data->pendingMove = 2;
+      gPlayerMovable = false;
+      User::Fade::out(0.25f);
     }
     else if (f > 0 && y <= DOWN_TRIGGER_Y
       && cellX == data->rooms[f][0].x && cellZ == data->rooms[f][0].z)
     {
-      changeFloor(obj, data, f - 1, -1);
+      data->pendingMove = -2;
+      gPlayerMovable = false;
+      User::Fade::out(0.25f);
     }
   }
 

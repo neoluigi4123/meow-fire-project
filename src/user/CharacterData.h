@@ -13,6 +13,22 @@
     // The player removes it from its life and sets it back to 0 every frame.
     inline int gPlayerDamage = 0;
 
+    // Set to false to freeze the player (no input, no movement), e.g. during a floor change fade.
+    // Whoever sets it to false is responsible for setting it back to true.
+    inline bool gPlayerMovable = true;
+
+    // Zoomies gauge points waiting to be given to the player. Fires add to it when put out: gZoomiesGaugeGain += 0.25f;
+    // The player adds it to its gauge (times its gauge fill rate) and sets it back to 0 every frame.
+    inline float gZoomiesGaugeGain = 0.0f;
+
+    // Non-fire enemies killed since the last frame. Enemies add to it when they die: gEnemyKills++;
+    // The player turns each kill into gauge with its "zoomies gauge per enemy kill" value, then resets it.
+    inline int gEnemyKills = 0;
+
+    // Multiplier on all damage the player deals (punch, water spill, zoomies bounce), from the attack damage perk.
+    // Enemies use it like this: data->life -= data->damage * gPlayerDamageFactor;
+    inline float gPlayerDamageFactor = 1.0f;
+
 namespace P64::User
 {
     struct CharacterData
@@ -48,6 +64,13 @@ namespace P64::User
         float enemyKnockback = 8.0f;
         [[P64::Name("Starting Life")]]
         int32_t startLife = 10;
+        [[P64::Name("zoomies gauge"), P64::Range(0, 1)]]
+        float zoomiesGauge = 0.0f; // 0 to 1 (empty to full gauge)
+        [[P64::Name("zoomies gauge decay speed")]]
+        float zoomiesGaugeDecaySpeed = 0.1f; // how fast the gauge decays in zoomies mode
+        // Gauge given per non-fire enemy killed (cat, dog...). Keep it below the fires' reward
+        [[P64::Name("zoomies gauge per enemy kill"), P64::Range(0, 1)]]
+        float zoomiesGaugePerKill = 0.1f;
 
         int32_t life = 0;
 
@@ -73,10 +96,75 @@ namespace P64::User
         float wishVelZ = 0.0f;
         float curYaw = 0.0f;
         int attack = 0;
-        [[P64::Name("perk")]]
-        [[P64::Range(1,3)]]
-        uint8_t perk = 1;
+
+        // attack cooldown & AoE water target
+        float attackCooldown = 0.0f;
+        float spillPosX = 0.0f;
+        float spillPosZ = 0.0f;
+
+        // bounce combo counter
+        int bounceCombo = 0;
+        float bounceComboTimer = 0.0f;
+
+        // Perks: multipliers on a stat. Each level of a perk applies its multiplier once:
+        //   value = baseline * multiplier^level, then clamped between min and max.
+        // Give a perk with e.g. data->perkSpeedLevel++;
+        [[P64::Group("Perk: gauge fill rate"), P64::Name("level"), P64::Min(0)]]
+        int32_t perkGaugeFillLevel = 0;
+        [[P64::Name("baseline")]]
+        float gaugeFillBase = 1.0f;
+        [[P64::Name("multiplier per level")]]
+        float gaugeFillMult = 1.5f;
+        [[P64::Name("min")]]
+        float gaugeFillMin = 0.5f;
+        [[P64::Name("max")]]
+        float gaugeFillMax = 3.0f;
+
+        [[P64::Group("Perk: movement speed"), P64::Name("level"), P64::Min(0)]]
+        int32_t perkSpeedLevel = 0;
+        [[P64::Name("baseline")]]
+        float speedPerkBase = 1.0f;
+        [[P64::Name("multiplier per level")]]
+        float speedPerkMult = 1.1f;
+        [[P64::Name("min")]]
+        float speedPerkMin = 0.5f;
+        [[P64::Name("max")]]
+        float speedPerkMax = 1.5f;
+
+        [[P64::Group("Perk: attack delay"), P64::Name("level"), P64::Min(0)]]
+        int32_t perkAttackDelayLevel = 0;
+        [[P64::Name("baseline")]]
+        float attackDelayBase = 1.0f;
+        [[P64::Name("multiplier per level")]]
+        float attackDelayMult = 0.5f;
+        [[P64::Name("min")]]
+        float attackDelayMin = 0.25f;
+        [[P64::Name("max")]]
+        float attackDelayMax = 1.0f;
+
+        [[P64::Group("Perk: attack damage"), P64::Name("level"), P64::Min(0)]]
+        int32_t perkDamageLevel = 0;
+        [[P64::Name("baseline")]]
+        float damagePerkBase = 1.0f;
+        [[P64::Name("multiplier per level")]]
+        float damagePerkMult = 1.25f;
+        [[P64::Name("min")]]
+        float damagePerkMin = 0.5f;
+        [[P64::Name("max")]]
+        float damagePerkMax = 3.0f;
+        [[P64::Group("")]]
+
+        // Final perk values, computed every frame from the fields above
+        float gaugeFillRate = 1.0f;
+        float moveSpeedFactor = 1.0f;
+        float attackDelayFactor = 1.0f;
+        float damageFactor = 1.0f;
+
+        [[P64::Group("")]]
         [[P64::Name("zoomies mode")]]
         bool zoomies = false;
+        // 1 = basic punch, 2 = spill water
+        [[P64::Name("current attack"), P64::Range(1,2)]]
+        uint8_t currentAttack = 1;
     };
 }

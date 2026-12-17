@@ -8,9 +8,10 @@
             "baseTimer": " 5.0f",
             "damage": " 1.0f",
             "friction": " 0.9f",
-            "hitRange": " 1.5f",
+            "hitRange": " 2.2f",
             "player": "861310075",
-            "startLife": " 2.0f"
+            "startLife": " 2.0f",
+            "zoomiesReward": " 0.25f"
           },
           "script": 14869302970442424756
         },

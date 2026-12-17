@@ -145,33 +145,11 @@ namespace P64::Script::CC5C799850628C1C
       if (dot < 0.55f) return;
     }
 
-    data->life -= data->damage;
-    data->hitCooldown = HIT_COOLDOWN;
-
+    data->life -= data->damage * gPlayerDamageFactor;
     if (data->life <= 0.0f) {
+      gEnemyKills++; // gives the player some zoomies gauge
       obj.remove();
-      return;
     }
-
-    // Workflow [J] : Si le joueur l'attaque pendant son combo/attaque, casser le combo -> Stun
-    if (data->attacking) {
-      enterRoam(obj, data, true);
-      data->stunTimer = STUN_TIME;
-    } else {
-      // S'il ne faisait que roamer, léger sursaut sans interrompre longtemps
-      data->stunTimer = STUN_TIME * 0.4f;
-    }
-
-    auto *cb = obj.getComponent<P64::Comp::CharBody>();
-    if (!cb) return;
-    auto &body = cb->getBody();
-
-    // Recul réduit (tank)
-    body.inputVelocity = {
-      std::sin(player.yaw) * data->knockbackSpeed,
-      0.0f,
-      std::cos(player.yaw) * data->knockbackSpeed
-    };
   }
 
   // Fonctions publiques requises par User::runEnemyAI

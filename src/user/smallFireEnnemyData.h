@@ -37,6 +37,8 @@ namespace P64::User
     float startLife = 2.0f;
     [[P64::Name("Hit Range")]]
     float hitRange = 1.5f;
+    [[P64::Name("Zoomies Gauge Reward"), P64::Range(0, 1)]]
+    float zoomiesReward = 0.25f;
     [[P64::Name("Damage Per Hit")]]
     float damage = 1.0f;
     [[P64::Name("Move Timer (s)")]]

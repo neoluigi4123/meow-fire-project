@@ -71,8 +71,9 @@ namespace P64::Script::CE4FBA0C7F78C62A
         }
 
         if (facing) {
-          data->life -= data->damage;
+          data->life -= data->damage * gPlayerDamageFactor;
           if (data->life <= 0.0f) {
+            gZoomiesGaugeGain += data->zoomiesReward;
             obj.remove();
             return;
           }
