@@ -34,8 +34,13 @@
       {
         "data": {
           "args": {
+            "accel": " 2.0f",
             "damage": "50.0f",
             "hitRange": " 3.0f",
+            "knockbackSpeed": " 8.0f",
+            "maxEnergy": " 1.0f",
+            "minEnergy": " 0.0f",
+            "moveSpeed": " 2.0f",
             "player": "861310075",
             "startLife": "10.0f"
           },
