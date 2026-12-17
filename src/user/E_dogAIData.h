@@ -42,19 +42,19 @@ namespace P64::User
     float roomZ = 0.0f;
 
     // Roam
-    float roaming = 0.0f;          // Timer de roaming (comparé à roamThreshold)
+    float roaming = 0.0f; // Timer de roaming (comparé à roamThreshold)
     float roamTargetX = 0.0f;
     float roamTargetZ = 0.0f;
-    float roamStepTimer = 0.0f;    // Évite de rester bloqué sur un point de roam
-    float approachTimer = 0.0f;    // Limite le temps de poursuite avant de repasser en roam
+    float roamStepTimer = 0.0f; // Évite de rester bloqué sur un point de roam
+    float approachTimer = 0.0f; // Limite le temps de poursuite avant de repasser en roam
 
     // Attaque / Stun
-    float attackCooldown = 0.0f;   // Temps de charge/préparation pendant l'attaque (> attackThreshold)
-    float engageCooldown = 0.0f;   // Cooldown de récupération (doit être vide pour engager)
+    float attackCooldown = 0.0f; // Temps de charge/préparation pendant l'attaque (> attackThreshold)
+    float engageCooldown = 0.0f; // Cooldown de récupération (doit être vide pour engager)
     float stunTimer = 0.0f;
     int comboCount = 0;
 
     float yaw = 0.0f;
-    float chainChance = 0.0f;      // Calculé depuis l'énergie dans init()
+    float chainChance = 0.0f; // Calculé depuis l'énergie dans init()
   };
 }

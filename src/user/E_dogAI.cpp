@@ -22,15 +22,15 @@ namespace P64::Script::CC5C799850628C1C
   constexpr float ROOM_SIZE = 10.0f;
   constexpr float ROOM_LIMIT = ROOM_SIZE * 0.5f - 0.5f;
 
-  // Attaque (Tank : coup lourd, avance lente)
+  // Attaque
   constexpr int ATTACK_DAMAGE = 2;
-  constexpr float ATTACK_RANGE = 2.6f;       // Portée du coup
-  constexpr float ENGAGE_RANGE = 2.4f;       // Distance pour déclencher l'attaque après l'approche
+  constexpr float ATTACK_RANGE = 2.6f; // Portée du coup
+  constexpr float ENGAGE_RANGE = 2.4f; // Distance pour déclencher l'attaque après l'approche
   constexpr float ATTACK_ADVANCE_MULT = 0.65f; // Avance lentement vers le joueur en attaquant
-  constexpr float ENGAGE_RECOVERY = 1.0f;    // Cooldown avant de pouvoir ré-engager après un retour en roam
-  constexpr int MAX_COMBO_CHAIN = 3;         // Limite de sécurité pour les chiens très énergiques
+  constexpr float ENGAGE_RECOVERY = 1.0f; // Cooldown avant de pouvoir ré-engager après un retour en roam
+  constexpr int MAX_COMBO_CHAIN = 3; // Limite de sécurité pour les chiens très énergiques
 
-  // Énergie : chance de relancer une attaque après avoir frappé
+  // Énergie
   constexpr float CHAIN_CHANCE_CHILL = 10.0f;
   constexpr float CHAIN_CHANCE_ENERGETIC = 65.0f;
 
@@ -39,13 +39,13 @@ namespace P64::Script::CC5C799850628C1C
   constexpr float ROAM_MAX_DIST = 3.5f;
   constexpr float ROAM_SPEED_MULT = 0.75f;
   constexpr float ROAM_STEP_TIMEOUT = 2.0f;
-  constexpr float APPROACH_MAX_TIME = 3.0f;  // Si le joueur fuit trop longtemps, repasse en roam
+  constexpr float APPROACH_MAX_TIME = 3.7f; //Si le joueur fuit trop longtemps, repasse en roam
 
   // Mouvement & Réactions aux coups
-  constexpr float TURN_SPEED = 7.0f;         // Rotation plus lourde que le chat
+  constexpr float TURN_SPEED = 7.0f;
   constexpr float BRAKE = 8.0f;
   constexpr float HIT_COOLDOWN = 0.55f;
-  constexpr float STUN_TIME = 0.5f;          // Stun franc quand le joueur casse le combo
+  constexpr float STUN_TIME = 0.5f;
 
   static float lerp(float a, float b, float t)
   {
@@ -175,13 +175,13 @@ namespace P64::Script::CC5C799850628C1C
 
   void init(Object& obj, Data *data)
   {
-    if (data->startLife <= 0.0f)       data->startLife = 12.0f;
-    if (data->hitRange <= 0.0f)        data->hitRange = 3.0f;
-    if (data->damage <= 0.0f)          data->damage = 1.0f;
-    if (data->knockbackSpeed <= 0.0f)  data->knockbackSpeed = 2.5f;
-    if (data->moveSpeed <= 0.0f)       data->moveSpeed = 3.2f;
-    if (data->accel <= 0.0f)           data->accel = 3.0f;
-    if (data->roamThreshold <= 0.0f)   data->roamThreshold = 2.5f;
+    if (data->startLife <= 0.0f) data->startLife = 12.0f;
+    if (data->hitRange <= 0.0f) data->hitRange = 3.0f;
+    if (data->damage <= 0.0f) data->damage = 1.0f;
+    if (data->knockbackSpeed <= 0.0f) data->knockbackSpeed = 2.5f;
+    if (data->moveSpeed <= 0.0f) data->moveSpeed = 3.2f;
+    if (data->accel <= 0.0f) data->accel = 3.0f;
+    if (data->roamThreshold <= 0.0f) data->roamThreshold = 2.5f;
     if (data->attackThreshold <= 0.0f) data->attackThreshold = 0.85f;
 
     data->life = data->startLife;
@@ -235,10 +235,9 @@ namespace P64::Script::CC5C799850628C1C
       setAnim(obj, 4); // 4 = hit / stun
       slowDown(body, BRAKE, deltaTime);
     }
-    // [A -> Yes] En train d'attaquer ?
     else if (data->attacking)
     {
-      // [B] Se dirige lentement vers le joueur pendant la préparation de l'attaque
+      // Se dirige lentement vers le joueur pendant la préparation de l'attaque
       if (dist > 1.3f) {
         moveToward(obj, data, body, dirX, dirZ, data->moveSpeed * ATTACK_ADVANCE_MULT, deltaTime);
       } else {
@@ -248,33 +247,31 @@ namespace P64::Script::CC5C799850628C1C
 
       data->attackCooldown += deltaTime;
 
-      // [H] data->attackCooldown > data->attackThreshold
       if (data->attackCooldown > data->attackThreshold)
       {
-        // [I] Attaque le joueur
+        // Attaque le joueur
         setAnim(obj, 2); // 2 = attaque
         if (dist <= ATTACK_RANGE) {
           gPlayerDamage += ATTACK_DAMAGE;
         }
 
-        // [K] Si chien énergique, relancer une attaque (sinon [R] passe en roam)
+        // Si chien énergique, relancer une attaque (sinon passe en roam)
         bool canChain = (data->comboCount + 1) < MAX_COMBO_CHAIN;
         if (canChain && (std::rand() % 100) < data->chainChance) {
           data->comboCount++;
           data->attackCooldown = 0.0f; // Retour à [B]
         } else {
-          // [R] Passe en roam (attaque finie)
+          // Passe en roam (attaque finie)
           enterRoam(obj, data, true);
         }
       }
     }
-    // [A -> No] Roam & Approche
+    // Roam & Approche
     else
     {
-      // [E] Roaming > Data->RoamThreshold ?
       if (data->roaming <= data->roamThreshold)
       {
-        // [C / D] Choisit une position random autour de lui, y va et augmente le timer de roaming
+        // Choisit une position random autour de lui, y va et augmente le timer de roaming
         data->roaming += deltaTime;
         data->roamStepTimer -= deltaTime;
 
@@ -290,21 +287,20 @@ namespace P64::Script::CC5C799850628C1C
       }
       else
       {
-        // [G] Essaie de se rapprocher du joueur
+        // Essaie de se rapprocher du joueur
         data->approachTimer += deltaTime;
         moveToward(obj, data, body, dirX, dirZ, data->moveSpeed, deltaTime);
 
-        // [Z] Si assez proche du joueur et cooldown d'attaque vide, attaquer
+        // Si assez proche du joueur et cooldown d'attaque vide, attaquer
         if (dist <= ENGAGE_RANGE && data->engageCooldown <= 0.0f)
         {
-          // Passage à [B]
           data->attacking = true;
           data->attackCooldown = 0.0f;
           data->comboCount = 0;
           data->roaming = 0.0f;
           data->approachTimer = 0.0f;
         }
-        // Si au contact mais cooldown non vide, ou si la poursuite dure trop longtemps -> retour en roam [C]
+        // Si au contact mais cooldown non vide, ou si la poursuite dure trop longtemps -> retour en roam
         else if ((dist <= ENGAGE_RANGE && data->engageCooldown > 0.0f) || data->approachTimer > APPROACH_MAX_TIME)
         {
           enterRoam(obj, data, false);

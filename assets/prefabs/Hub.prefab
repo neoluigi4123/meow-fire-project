@@ -57,8 +57,8 @@
       {
         "data": {
           "args": {
-            "maxEnemies": "6",
-            "minEnemies": "2",
+            "maxEnemies": "3",
+            "minEnemies": "1",
             "roomSize": " 10.0f",
             "spawnMargin": " 2.0f"
           },
