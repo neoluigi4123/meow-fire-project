@@ -169,6 +169,43 @@ namespace P64::Script::CAE1FE30BF923578
     data->spawned = false;
   }
 
+  static uint8_t pickWeightedEnemyType(const Data *data)
+  {
+    const float weights[ENEMY_COUNT] = {
+      data->weightSmallFire > 0.0f ? data->weightSmallFire : 0.0f,
+      data->weightCatNormal > 0.0f ? data->weightCatNormal : 0.0f,
+      data->weightDogNormal > 0.0f ? data->weightDogNormal : 0.0f
+    };
+
+    float totalWeight = 0.0f;
+    for (uint8_t i = 0; i < ENEMY_COUNT; i++)
+      totalWeight += weights[i];
+
+    // Fallback to uniform random if all weights are 0
+    if (totalWeight <= 0.0f)
+      return (uint8_t)(rand() % ENEMY_COUNT);
+
+    float roll = randRange(0.0f, totalWeight);
+    float cumulative = 0.0f;
+
+    for (uint8_t i = 0; i < ENEMY_COUNT; i++)
+    {
+      if (weights[i] <= 0.0f) continue;
+      cumulative += weights[i];
+      if (roll <= cumulative)
+        return i;
+    }
+
+    // Floating-point rounding fallback: return the last enabled enemy type
+    for (uint8_t i = ENEMY_COUNT; i > 0; i--)
+    {
+      if (weights[i - 1] > 0.0f)
+        return i - 1;
+    }
+
+    return 0;
+  }
+
   void init(Object& obj, Data *data)
   {
     // If enemy memory was just reset for a new level, drop any leftover pending IDs
@@ -225,7 +262,7 @@ namespace P64::Script::CAE1FE30BF923578
 
     for (uint8_t k = 0; k < data->enemyCount; k++)
     {
-      data->enemyTypes[k] = (uint8_t)(rand() % ENEMY_COUNT);
+      data->enemyTypes[k] = pickWeightedEnemyType(data);
       data->enemyIds[k] = 0;
     }
 

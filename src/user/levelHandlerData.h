@@ -32,10 +32,17 @@ namespace P64::User
     float roomSize = 10.0f;
     [[P64::Name("Spawn Margin")]]
     float spawnMargin = 2.0f;
+    [[P64::Group("Enemy Spawn Settings"), P64::Name("Small Fire Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightSmallFire = 1.0f;
+    [[P64::Name("Cat Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightCatNormal = 1.0f;
+    [[P64::Name("Dog Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightDogNormal = 1.0f;
     [[P64::Name("Min Enemies"), P64::Range(0, 8)]]
     uint8_t minEnemies = 0;
     [[P64::Name("Max Enemies"), P64::Range(0, 8)]]
     uint8_t maxEnemies = 3;
+
 
     bool spawned = false;
     int16_t saveIndex = -1;
