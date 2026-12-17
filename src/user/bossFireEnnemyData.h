@@ -53,13 +53,13 @@ namespace P64::User
     [[P64::Name("Spawn Interval")]]
     float spawnInterval = 2.5f;
     [[P64::Name("Room Min X")]]
-    float roomMinX = -4.0f;
+    float roomMinX = -2.0f;
     [[P64::Name("Room Max X")]]
-    float roomMaxX = 4.0f;
+    float roomMaxX = 2.0f;
     [[P64::Name("Room Min Z")]]
-    float roomMinZ = -4.0f;
+    float roomMinZ = -2.0f;
     [[P64::Name("Room Max Z")]]
-    float roomMaxZ = 4.0f;
+    float roomMaxZ = 2.0f;
     [[P64::Group("")]]
 
     float life = 0.0f;

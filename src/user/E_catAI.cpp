@@ -244,7 +244,7 @@ namespace P64::Script::CE143AA179F014DE
     if (stunned)
     // Just got hit -> only slide back from the knockback
     {
-      setAnim(obj, 4); // 4 is jumping
+      setAnim(obj, 1); // 1 is jumping
       slowDown(body, BRAKE, deltaTime);
     }
     else if (fleeing)
@@ -264,7 +264,7 @@ namespace P64::Script::CE143AA179F014DE
         gPlayerDamage += ATTACK_DAMAGE;
         data->burstLeft--;
         data->attackCooldown = BURST_HIT_DELAY;
-        setAnim(obj, 3); // 3 is punching
+        setAnim(obj, 2); // 2 is punching
 
         if (data->burstLeft <= 0)
         {

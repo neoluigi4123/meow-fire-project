@@ -12,10 +12,10 @@
             "minBurstCount": " 2",
             "minBurstDelay": " 2.0f",
             "player": "861310075",
-            "roomMaxX": " 4.0f",
-            "roomMaxZ": " 4.0f",
-            "roomMinX": " -4.0f",
-            "roomMinZ": " -4.0f",
+            "roomMaxX": " 2.0f",
+            "roomMaxZ": " 2.0f",
+            "roomMinX": " -2.0f",
+            "roomMinZ": " -2.0f",
             "spawnInterval": " 2.5f",
             "spawnY": " 0.0f",
             "startLife": " 10.0f"
@@ -136,6 +136,16 @@
         "id": 5,
         "name": "Collider",
         "uuid": 5140101820818089754
+      },
+      {
+        "data": {
+          "args": {},
+          "script": 14356518725568542241
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 12370675620041774355
       }
     ],
     "enabled": true,
