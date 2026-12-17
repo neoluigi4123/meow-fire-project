@@ -36,7 +36,7 @@
           "args": {
             "accel": " 4.0f",
             "aggroRange": " 0.0f",
-            "damage": "50.0f",
+            "damage": "1.0f",
             "dashSpeed": " 0.0f",
             "hitRange": " 3.0f",
             "knockbackSpeed": " 8.0f",

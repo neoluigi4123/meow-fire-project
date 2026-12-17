@@ -5,45 +5,56 @@ namespace P64::User
 {
   struct E_dogAIData
   {
+
     [[P64::Name("Player")]]
     ObjectRef player;
     [[P64::Name("Starting Life")]]
-    float startLife = 10.0f;
+    float startLife = 12.0f;
     [[P64::Name("Hit Range")]]
     float hitRange = 3.0f;
     [[P64::Name("Damage Per Hit")]]
     float damage = 1.0f;
     [[P64::Name("Knockback Speed")]]
-    float knockbackSpeed = 8.0f;
+    float knockbackSpeed = 2.5f;
     [[P64::Name("Move Speed")]]
-    float moveSpeed = 3.5f;
+    float moveSpeed = 3.2f;
     [[P64::Name("Acceleration")]]
-    float accel = 4.0f;
-    // Each dog picks a random energy in this range: 0 = chill, 1 = energetic
+    float accel = 3.0f;
+
+    // Seuils du flowchart exposés dans l'éditeur
+    [[P64::Name("Roam Threshold")]]
+    float roamThreshold = 2.5f;
+    [[P64::Name("Attack Threshold")]]
+    float attackThreshold = 0.85f;
+
+    // Énergie du chien : 0 = calme (enchaîne peu), 1 = énergique (relance souvent)
     [[P64::Name("Min Energy"), P64::Range(0, 1)]]
     float minEnergy = 0.0f;
     [[P64::Name("Max Energy"), P64::Range(0, 1)]]
     float maxEnergy = 1.0f;
 
+    // État interne
     float hitCooldown = 0.0f;
     float life = 0.0f;
-    bool attacking = 0;
+    bool attacking = false;
+
     float roomX = 0.0f;
     float roomZ = 0.0f;
-    float wanderingTimer = 0.0f;
-    float attackCooldown = 0.0f; // time before the dog can hit again
-    int burstLeft = 0; // hits left in the current burst
-    float fleeTimer = 0.0f; // runs away while above 0
-    float stunTimer = 0.0f; // can't move or attack while above 0
-    float corneredTimer = 0.0f;  // how long it has been stuck while fleeing
-    float yaw = 0.0f; // angle the dog is facing
 
-    float circleDir = 1.0f; // 1 or -1, which way it circles around the player
-    float circleTimer = 0.0f; // time before circling the other way
+    // Roam
+    float roaming = 0.0f;          // Timer de roaming (comparé à roamThreshold)
+    float roamTargetX = 0.0f;
+    float roamTargetZ = 0.0f;
+    float roamStepTimer = 0.0f;    // Évite de rester bloqué sur un point de roam
+    float approachTimer = 0.0f;    // Limite le temps de poursuite avant de repasser en roam
 
-    // Set from the energy in init()
-    float attackWait = 0.0f;
-    float wanderDist = 0.0f;
-    float burstChance = 0.0f;
+    // Attaque / Stun
+    float attackCooldown = 0.0f;   // Temps de charge/préparation pendant l'attaque (> attackThreshold)
+    float engageCooldown = 0.0f;   // Cooldown de récupération (doit être vide pour engager)
+    float stunTimer = 0.0f;
+    int comboCount = 0;
+
+    float yaw = 0.0f;
+    float chainChance = 0.0f;      // Calculé depuis l'énergie dans init()
   };
 }

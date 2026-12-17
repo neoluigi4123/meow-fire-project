@@ -35,13 +35,15 @@
         "data": {
           "args": {
             "accel": " 2.0f",
-            "damage": "50.0f",
+            "attackThreshold": " 0.85f",
+            "damage": "1.0f",
             "hitRange": " 3.0f",
             "knockbackSpeed": " 8.0f",
             "maxEnergy": " 1.0f",
             "minEnergy": " 0.0f",
             "moveSpeed": " 2.0f",
             "player": "861310075",
+            "roamThreshold": " 2.5f",
             "startLife": "10.0f"
           },
           "script": 14725778576685304860
@@ -107,7 +109,7 @@
             "setPrim": false
           },
           "model": 7315804482055999004,
-          "previewAnimName": "Idle"
+          "previewAnimName": "Running"
         },
         "enabled": true,
         "id": 10,
