@@ -468,7 +468,7 @@ namespace P64::Script::C4E8B9D13A5C0760
             bounced = true;
             data->bounceCombo++;
             data->bounceComboTimer = 2.5f;
-            debugf("Bounce combo: %d\n", data->bounceCombo);
+            debugf("Bounce combo: %d\n", data->bounceCombo); // Need to be replaced with a routine to render the number on screen with vfx
           }
         }
       }

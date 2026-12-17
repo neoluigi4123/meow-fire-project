@@ -849,8 +849,8 @@
               "args": {
                 "bumpDamage": "2",
                 "bumpLaunch": " 1.3f",
-                "bumpLift": " 2.0f",
-                "bumpSpeed": " 5.0f",
+                "bumpLift": " 1.1f",
+                "bumpSpeed": " 3.0f",
                 "debris1": "740450095",
                 "debris2": "560883058",
                 "debris3": "",
@@ -884,9 +884,9 @@
         "enabled": false,
         "name": "SM_Table",
         "pos": [
-          1.7123982906341553,
-          0.8291741609573364,
-          1.3400620222091675
+          1.7000000476837158,
+          0.800000011920929,
+          1.3000000715255737
         ],
         "propOverrides": {},
         "proportionalScale": false,
