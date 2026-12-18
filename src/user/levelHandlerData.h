@@ -93,6 +93,8 @@ namespace P64::User
     float weightDogNormal = 1.0f;
     [[P64::Name("Cat Hard Weight"), P64::Range(0.0f, 100.0f)]]
     float weightCatHard = 1.0f;
+    [[P64::Name("Dog Hard Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightDogHard = 1.0f;
     [[P64::Name("Min Enemies"), P64::Range(0, 8)]]
     uint8_t minEnemies = 0;
     [[P64::Name("Max Enemies"), P64::Range(0, 8)]]

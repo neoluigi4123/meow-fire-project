@@ -15,6 +15,7 @@ namespace P64::Script::CAE1FE30BF923578
     ENEMY_CAT_NORMAL = 1,
     ENEMY_DOG_NORMAL = 2,
     ENEMY_CAT_HARD = 3,
+    ENEMY_DOG_HARD = 4,
     ENEMY_COUNT //let this at the end of the EnemyType list, it's there to count all different ennemy types
   };
 
@@ -223,6 +224,15 @@ namespace P64::Script::CAE1FE30BF923578
       };
       offset = 0.0f;
      }
+     if (data->enemyTypes[i] == ENEMY_DOG_HARD){
+       prefab = "prefabs/E_cat_2"_prefab;
+       scale = {
+        0.7,
+        0.7,
+        0.7
+      };
+      offset = 0.0f;
+     }
 
       if (prefab == 0) continue;
       //vector for the position of the ennemy
@@ -270,7 +280,8 @@ namespace P64::Script::CAE1FE30BF923578
       data->weightSmallFire > 0.0f ? data->weightSmallFire : 0.0f,
       data->weightCatNormal > 0.0f ? data->weightCatNormal : 0.0f,
       data->weightDogNormal > 0.0f ? data->weightDogNormal : 0.0f,
-      data->weightCatHard > 0.0f ? data->weightCatHard : 0.0f
+      data->weightCatHard > 0.0f ? data->weightCatHard : 0.0f,
+      data->weightDogHard > 0.0f ? data->weightDogHard : 0.0f
     };
 
     // Dynamic difficulty scaling based on gPlayerDifficultyFactor (rooms/sec)
