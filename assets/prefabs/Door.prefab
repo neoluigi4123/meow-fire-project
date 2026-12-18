@@ -41,6 +41,30 @@
         "id": 1,
         "name": "Model (Static)",
         "uuid": 14040384770518104982
+      },
+      {
+        "data": {
+          "bounce": 0.0,
+          "friction": 0.800000011920929,
+          "halfExtend": [
+            0.30078125,
+            1.0,
+            1.0
+          ],
+          "isTrigger": false,
+          "maskRead": 1,
+          "maskWrite": 1,
+          "offset": [
+            -0.5,
+            1.0,
+            0.0
+          ],
+          "type": 0
+        },
+        "enabled": true,
+        "id": 5,
+        "name": "Collider",
+        "uuid": 6564669128794649420
       }
     ],
     "enabled": true,

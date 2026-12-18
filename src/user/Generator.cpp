@@ -50,6 +50,7 @@ namespace P64::Script::C3B25526DBF00284
     uint8_t type;
     uint8_t rot;
     uint8_t depth;
+    uint8_t doorMask;
     bool hasStairsUp;
   };
 
@@ -91,10 +92,10 @@ namespace P64::Script::C3B25526DBF00284
     return false;
   }
 
-  uint8_t addRoom(Data *data, int floor, int x, int z, uint8_t type, uint8_t rot, uint8_t depth)
+  uint8_t addRoom(Data *data, int floor, int x, int z, uint8_t type, uint8_t rot, uint8_t depth, uint8_t doorMask = 0)
   {
     uint8_t idx = data->roomCount[floor]++;
-    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, false };
+    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, doorMask, false };
     return idx;
   }
 
@@ -143,19 +144,21 @@ namespace P64::Script::C3B25526DBF00284
 
       if (type == HUB_ROOM)
       {
-        uint8_t idx = addRoom(data, floor, x, z, HUB_ROOM, 0, depth);
+        uint8_t mask = (uint8_t)((1u << d) | (1u << left) | (1u << right));
+        uint8_t idx = addRoom(data, floor, x, z, HUB_ROOM, 0, depth, mask);
         doors[doorCount++] = { idx, (uint8_t)d };
         doors[doorCount++] = { idx, (uint8_t)left };
         doors[doorCount++] = { idx, (uint8_t)right };
       }
       else if (type == CORRIDOR_ROOM)
       {
-        uint8_t idx = addRoom(data, floor, x, z, CORRIDOR_ROOM, d, depth);
+        uint8_t mask = (uint8_t)(1u << d);
+        uint8_t idx = addRoom(data, floor, x, z, CORRIDOR_ROOM, d, depth, mask);
         doors[doorCount++] = { idx, (uint8_t)d };
       }
       else
       {
-        addRoom(data, floor, x, z, DEADEND_ROOM, opposite(d), depth);
+        addRoom(data, floor, x, z, DEADEND_ROOM, opposite(d), depth, 0);
       }
     }
   }
@@ -202,6 +205,10 @@ namespace P64::Script::C3B25526DBF00284
     else if (r.type == CORRIDOR_ROOM) prefab = "prefabs/Corridor"_prefab;
     else if (r.type == DEADEND_ROOM) prefab = "prefabs/Room"_prefab;
     else prefab = "prefabs/Hub_Stairs"_prefab;
+
+    int16_t worldCellX = (int16_t)floorf(pos.x / ROOM_SIZE + 0.5f);
+    int16_t worldCellZ = (int16_t)floorf(pos.z / ROOM_SIZE + 0.5f);
+    User::setRoomDoorMask(data->currentFloor, worldCellX, worldCellZ, r.doorMask);
 
     data->roomIds[i] = obj.getScene().addObject(prefab, pos, {1, 1, 1}, ROT[r.rot]);
 
