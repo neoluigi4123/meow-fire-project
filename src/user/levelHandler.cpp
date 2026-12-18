@@ -14,6 +14,7 @@ namespace P64::Script::CAE1FE30BF923578
     ENEMY_SMALL_FIRE = 0,
     ENEMY_CAT_NORMAL = 1,
     ENEMY_DOG_NORMAL = 2,
+    ENEMY_CAT_HARD = 3,
     ENEMY_COUNT //let this at the end of the EnemyType list, it's there to count all different ennemy types
   };
 
@@ -128,6 +129,15 @@ namespace P64::Script::CAE1FE30BF923578
       };
       offset = 1.0f;
      }
+     if (data->enemyTypes[i] == ENEMY_CAT_HARD){
+      prefab = "prefabs/E_cat_2"_prefab;
+      scale = {
+        0.5,
+        0.5,
+        0.5
+      };
+      offset = 0.0f;
+     }
 
       if (prefab == 0) continue;
       //vector for the position of the ennemy
@@ -171,11 +181,35 @@ namespace P64::Script::CAE1FE30BF923578
 
   static uint8_t pickWeightedEnemyType(const Data *data)
   {
-    const float weights[ENEMY_COUNT] = {
+    float weights[ENEMY_COUNT] = {
       data->weightSmallFire > 0.0f ? data->weightSmallFire : 0.0f,
       data->weightCatNormal > 0.0f ? data->weightCatNormal : 0.0f,
-      data->weightDogNormal > 0.0f ? data->weightDogNormal : 0.0f
+      data->weightDogNormal > 0.0f ? data->weightDogNormal : 0.0f,
+      data->weightCatHard > 0.0f ? data->weightCatHard : 0.0f
     };
+
+    // Dynamic difficulty scaling based on gPlayerDifficultyFactor (rooms/sec)
+    // 0.03 = normal spawning (0% lift), 0.04 = +20% lift on hardest enemy
+    constexpr float DIFF_BASELINE = 0.03f;
+    constexpr float DIFF_STEP = 0.01f;
+    constexpr float HARD_LIFT_PER_STEP = 0.20f; // +20% per 0.01 above baseline
+    constexpr float MAX_HARD_LIFT = 2.00f; // safety cap (+200% = 3x weight max)
+
+    float t = (gPlayerDifficultyFactor - DIFF_BASELINE) / DIFF_STEP;
+    if (t < 0.0f) t = 0.0f;
+
+    float hardLift = t * HARD_LIFT_PER_STEP;
+    if (hardLift > MAX_HARD_LIFT) hardLift = MAX_HARD_LIFT;
+
+    if (hardLift > 0.0f && ENEMY_COUNT > 1)
+    {
+      for (uint8_t i = 0; i < ENEMY_COUNT; i++)
+      {
+        if (weights[i] <= 0.0f) continue; // keep disabled enemy types at 0
+        float tier = (float)i / (float)(ENEMY_COUNT - 1);
+        weights[i] *= (1.0f + hardLift * tier);
+      }
+    }
 
     float totalWeight = 0.0f;
     for (uint8_t i = 0; i < ENEMY_COUNT; i++)

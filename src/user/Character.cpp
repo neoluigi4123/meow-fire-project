@@ -177,6 +177,10 @@ namespace P64::Script::C4E8B9D13A5C0760
     data->spillPosZ = 0.0f;
     data->bounceCombo = 0;
     data->bounceComboTimer = 0.0f;
+
+    data->roomInitialized = false;
+    data->roomRate = 0.0f;
+    gPlayerDifficultyFactor = 0.0f;
   }
 
   void destroy(Object& obj, Data *data)
@@ -435,8 +439,32 @@ namespace P64::Script::C4E8B9D13A5C0760
       runsIntoProp(obj, body, {preVelX * deltaTime, 0.0f, preVelZ * deltaTime});
 
     // Routine to disallow the cat from switching screen if stick isn't directed toward the door.
-    int roomX = (int)floorf(obj.pos.x * 0.1f + 0.5f);
-    int roomZ = (int)floorf(obj.pos.z * 0.1f + 0.5f);
+    int32_t roomX = (int32_t)floorf(obj.pos.x * 0.1f + 0.5f);
+    int32_t roomZ = (int32_t)floorf(obj.pos.z * 0.1f + 0.5f);
+
+    if (!data->roomInitialized)
+    {
+      data->prevRoomX = roomX;
+      data->prevRoomZ = roomZ;
+      data->roomInitialized = true;
+    }
+
+    constexpr float TAU = 10.0f; // averaging window in seconds
+    float decay = deltaTime / TAU;
+    if (decay > 1.0f) decay = 1.0f;
+    data->roomRate -= data->roomRate * decay;
+
+    if (roomX != data->prevRoomX || roomZ != data->prevRoomZ)
+    {
+      data->roomRate += 1.0f / TAU;
+    }
+
+    gPlayerDifficultyFactor = data->roomRate;
+
+    debugf("Difficulty: %.3f\n", gPlayerDifficultyFactor);
+
+    data->prevRoomX = roomX;
+    data->prevRoomZ = roomZ;
 
     float localX = obj.pos.x - roomX * 10.0f; // [-5, +5)
     float localZ = obj.pos.z - roomZ * 10.0f; // [-5, +5)

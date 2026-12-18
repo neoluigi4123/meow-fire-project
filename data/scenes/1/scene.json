@@ -729,6 +729,38 @@
         "children": [],
         "components": [],
         "enabled": false,
+        "name": "E_cat_2",
+        "pos": [
+          1.7597392797470093,
+          0.3868735432624817,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:0.400000,0.400000,0.400000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,-0.796365,0.000000,0.604816"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.4000000059604645,
+          0.4000000059604645,
+          0.4000000059604645
+        ],
+        "selectable": true,
+        "uuid": 4190710390,
+        "uuidPrefab": 4079252170,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
         "name": "E_dog",
         "pos": [
           0.0,
@@ -968,6 +1000,75 @@
         "selectable": true,
         "uuid": 1911978213,
         "uuidPrefab": 560883058,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 11744863984371834874
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 14040384770518104982
+          }
+        ],
+        "enabled": true,
+        "name": "Door",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 987052161,
+        "uuidPrefab": 0,
         "visMask": 1
       }
     ],
