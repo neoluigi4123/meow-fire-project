@@ -275,7 +275,7 @@ namespace P64::Script::CAE1FE30BF923578
 
     // Dynamic difficulty scaling based on gPlayerDifficultyFactor (rooms/sec)
     // 0.03 = normal spawning (0% lift), 0.04 = +20% lift on hardest enemy
-    constexpr float DIFF_BASELINE = 0.03f;
+    constexpr float DIFF_BASELINE = 0.2f;
     constexpr float DIFF_STEP = 0.01f;
     constexpr float HARD_LIFT_PER_STEP = 0.20f; // +20% per 0.01 above baseline
     constexpr float MAX_HARD_LIFT = 2.00f; // safety cap (+200% = 3x weight max)

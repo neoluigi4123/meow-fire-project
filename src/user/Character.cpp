@@ -457,11 +457,11 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (roomX != data->prevRoomX || roomZ != data->prevRoomZ)
     {
       data->roomRate += 1.0f / TAU;
+      debugf("Difficulty-pre: %.3f\n", gPlayerDifficultyFactor);
+      debugf("Difficulty-post: %.3f\n", data->roomRate);
     }
 
     gPlayerDifficultyFactor = data->roomRate;
-
-    debugf("Difficulty: %.3f\n", gPlayerDifficultyFactor);
 
     data->prevRoomX = roomX;
     data->prevRoomZ = roomZ;

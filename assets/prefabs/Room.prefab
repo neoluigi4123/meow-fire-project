@@ -58,9 +58,10 @@
         "data": {
           "args": {
             "maxEnemies": "4",
-            "minEnemies": "2",
+            "minEnemies": "3",
             "roomSize": " 10.0f",
             "spawnMargin": " 2.0f",
+            "weightCatHard": " 1.0f",
             "weightCatNormal": "5.375",
             "weightDogNormal": "10.9370003",
             "weightSmallFire": "31"
