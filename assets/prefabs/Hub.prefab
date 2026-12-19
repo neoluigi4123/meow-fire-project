@@ -57,10 +57,14 @@
       {
         "data": {
           "args": {
-            "maxEnemies": "3",
+            "maxEnemies": "4",
             "minEnemies": "1",
             "roomSize": " 10.0f",
-            "spawnMargin": " 2.0f"
+            "spawnMargin": " 2.0f",
+            "weightCatHard": " 1.0f",
+            "weightCatNormal": "6.60400009",
+            "weightDogNormal": " 1.0f",
+            "weightSmallFire": "6.65999985"
           },
           "script": 14619245350747256184
         },

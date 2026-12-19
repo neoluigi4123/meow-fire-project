@@ -14,10 +14,12 @@ namespace P64::Script::CAE1FE30BF923578
     ENEMY_SMALL_FIRE = 0,
     ENEMY_CAT_NORMAL = 1,
     ENEMY_DOG_NORMAL = 2,
+    ENEMY_CAT_HARD = 3,
+    ENEMY_DOG_HARD = 4,
     ENEMY_COUNT //let this at the end of the EnemyType list, it's there to count all different ennemy types
   };
 
-  constexpr uint8_t MAX_PENDING_ENEMY_REMOVALS = 32;
+  constexpr uint8_t MAX_PENDING_ENEMY_REMOVALS = 48;
   static uint16_t gPendingEnemyRemovals[MAX_PENDING_ENEMY_REMOVALS];
   static uint8_t gPendingEnemyRemovalCount = 0;
 
@@ -63,6 +65,91 @@ namespace P64::Script::CAE1FE30BF923578
   {
     if (data->saveIndex >= 0 && data->saveIndex < User::MAX_SAVED_ROOMS)
       User::gSavedRooms[data->saveIndex].aliveMask = data->aliveMask;
+  }
+
+  static uint8_t countAliveEnemies(const Data *data)
+  {
+    uint8_t alive = 0;
+    for (uint8_t i = 0; i < data->enemyCount; i++)
+    {
+      if (data->aliveMask & (1u << i))
+        alive++;
+    }
+    return alive;
+  }
+
+  static void spawnDoors(Object &obj, Data *data)
+  {
+    if (data->doorsSpawned) return;
+
+    uint8_t floor = User::gCurrentFloor;
+    int16_t cellX = (int16_t)std::floor(obj.pos.x / data->roomSize + 0.5f);
+    int16_t cellZ = (int16_t)std::floor(obj.pos.z / data->roomSize + 0.5f);
+    uint8_t doorMask = User::getRoomDoorMask(floor, cellX, cellZ);
+    if (doorMask == 0) return;
+
+    uint32_t doorPrefab = "prefabs/Door"_prefab;
+    if (doorPrefab == 0) return;
+
+    auto &scene = obj.getScene();
+    float halfRoom = data->roomSize * 0.5f;
+
+    struct DoorDir
+    {
+      int8_t dx;
+      int8_t dz;
+      fm_quat_t rot;
+    };
+
+    const DoorDir dirs[4] = {
+      {  0,  1, {0.0f,  0.70710678f, 0.0f, 0.70710678f} },
+      {  1,  0, {0.0f,  0.0f,        0.0f, 1.0f} },
+      {  0, -1, {0.0f, -0.70710678f, 0.0f, 0.70710678f} },
+      { -1,  0, {0.0f,  1.0f,        0.0f, 0.0f} }
+    };
+
+    const fm_vec3_t scale{1.0f, 1.0f, 1.0f};
+    const float yOffset = 0.0f;
+
+    for (uint8_t d = 0; d < 4; d++)
+    {
+      data->doorIds[d] = 0;
+      if (!(doorMask & (1u << d))) continue;
+
+      fm_vec3_t pos = {
+        obj.pos.x + (float)dirs[d].dx * halfRoom,
+        obj.pos.y + yOffset,
+        obj.pos.z + (float)dirs[d].dz * halfRoom
+      };
+
+      data->doorIds[d] = scene.addObject(doorPrefab, pos, scale, dirs[d].rot);
+    }
+
+    data->doorsSpawned = true;
+  }
+
+  static void despawnDoors(Object &obj, Data *data, bool fromDestroy = false)
+  {
+    if (!data->doorsSpawned) return;
+
+    auto &scene = obj.getScene();
+    for (uint8_t d = 0; d < 4; d++)
+    {
+      if (data->doorIds[d] != 0)
+      {
+        if (fromDestroy)
+        {
+          queuePendingEnemyRemoval(data->doorIds[d]);
+        }
+        else if (Object *door = scene.getObjectById(data->doorIds[d]))
+        {
+          scene.removeObject(*door);
+        }
+        data->doorIds[d] = 0;
+      }
+    }
+
+    data->doorsSpawned = false;
   }
 
   static void syncDeadEnemies(Object &obj, Data *data)
@@ -128,6 +215,24 @@ namespace P64::Script::CAE1FE30BF923578
       };
       offset = 1.0f;
      }
+     if (data->enemyTypes[i] == ENEMY_CAT_HARD){
+      prefab = "prefabs/E_cat_2"_prefab;
+      scale = {
+        0.5,
+        0.5,
+        0.5
+      };
+      offset = 0.0f;
+     }
+     if (data->enemyTypes[i] == ENEMY_DOG_HARD){
+       prefab = "prefabs/E_dog_2"_prefab;
+       scale = {
+        0.7,
+        0.7,
+        0.7
+      };
+      offset = 0.0f;
+     }
 
       if (prefab == 0) continue;
       //vector for the position of the ennemy
@@ -171,11 +276,36 @@ namespace P64::Script::CAE1FE30BF923578
 
   static uint8_t pickWeightedEnemyType(const Data *data)
   {
-    const float weights[ENEMY_COUNT] = {
+    float weights[ENEMY_COUNT] = {
       data->weightSmallFire > 0.0f ? data->weightSmallFire : 0.0f,
       data->weightCatNormal > 0.0f ? data->weightCatNormal : 0.0f,
-      data->weightDogNormal > 0.0f ? data->weightDogNormal : 0.0f
+      data->weightDogNormal > 0.0f ? data->weightDogNormal : 0.0f,
+      data->weightCatHard > 0.0f ? data->weightCatHard : 0.0f,
+      data->weightDogHard > 0.0f ? data->weightDogHard : 0.0f
     };
+
+    // Dynamic difficulty scaling based on gPlayerDifficultyFactor (rooms/sec)
+    // 0.03 = normal spawning (0% lift), 0.04 = +20% lift on hardest enemy
+    constexpr float DIFF_BASELINE = 0.2f;
+    constexpr float DIFF_STEP = 0.01f;
+    constexpr float HARD_LIFT_PER_STEP = 0.10f; // +20% per 0.01 above baseline
+    constexpr float MAX_HARD_LIFT = 2.00f; // safety cap (+200% = 3x weight max)
+
+    float t = (gPlayerDifficultyFactor - DIFF_BASELINE) / DIFF_STEP;
+    if (t < 0.0f) t = 0.0f;
+
+    float hardLift = t * HARD_LIFT_PER_STEP;
+    if (hardLift > MAX_HARD_LIFT) hardLift = MAX_HARD_LIFT;
+
+    if (hardLift > 0.0f && ENEMY_COUNT > 1)
+    {
+      for (uint8_t i = 0; i < ENEMY_COUNT; i++)
+      {
+        if (weights[i] <= 0.0f) continue; // keep disabled enemy types at 0
+        float tier = (float)i / (float)(ENEMY_COUNT - 1);
+        weights[i] *= (1.0f + hardLift * tier);
+      }
+    }
 
     float totalWeight = 0.0f;
     for (uint8_t i = 0; i < ENEMY_COUNT; i++)
@@ -218,7 +348,10 @@ namespace P64::Script::CAE1FE30BF923578
         break;
       }
     }
-    if (!anySaved) gPendingEnemyRemovalCount = 0;
+    if (!anySaved)
+    {
+      gPendingEnemyRemovalCount = 0;
+    }
 
     if (data->roomSize <= 0.0f) data->roomSize = 10.0f;
     if (data->maxEnemies > User::MAX_ROOM_ENEMIES) data->maxEnemies = User::MAX_ROOM_ENEMIES;
@@ -229,6 +362,9 @@ namespace P64::Script::CAE1FE30BF923578
     uint8_t floor = User::gCurrentFloor;
 
     data->spawned = false;
+    data->doorsSpawned = false;
+    for (uint8_t d = 0; d < 4; d++)
+      data->doorIds[d] = 0;
     data->saveIndex = -1;
 
     // 1. Check if this (floor, cellX, cellZ) was already visited/initialized before
@@ -284,30 +420,45 @@ namespace P64::Script::CAE1FE30BF923578
   void destroy(Object& obj, Data *data)
   {
     despawnEnemies(obj, data, true);
+    despawnDoors(obj, data, true);
+    
+    if (User::gCurrentRoomData == data)
+      User::gCurrentRoomData = nullptr;
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
     flushPendingEnemyRemovals(obj);
 
-    if (data->enemyCount == 0 || !gPlayerObj) return;
+    if (!gPlayerObj) return;
+
+    if (data->enemyCount == 0) return;
 
     bool onCurrentFloor = (data->saveIndex < 0 || data->saveIndex >= User::MAX_SAVED_ROOMS)
       || (User::gSavedRooms[data->saveIndex].floor == User::gCurrentFloor);
 
     if (!onCurrentFloor || !isPlayerInRoom(obj, data))
     {
+      if (User::gCurrentRoomData == data)
+        User::gCurrentRoomData = nullptr;
       despawnEnemies(obj, data);
+      despawnDoors(obj, data);
       return;
     }
+
+    User::gCurrentRoomData = data;
 
     if (!data->spawned)
     {
       spawnEnemies(obj, data);
+      if (countAliveEnemies(data) > 0)
+        spawnDoors(obj, data);
     }
     else
     {
       syncDeadEnemies(obj, data);
+      if (data->doorsSpawned && countAliveEnemies(data) == 0)
+        despawnDoors(obj, data);
     }
   }
 }

@@ -35,7 +35,7 @@
     ]
   },
   "name": "Meow-fire",
-  "pathEmu": "D:\\ares-windows-x64\\ares-v148\\ares.exe",
+  "pathEmu": "F:\\ares-windows-x64\\ares-v148\\ares.exe",
   "pathN64Inst": "",
   "romHeader": {
     "category": 0,
@@ -52,7 +52,7 @@
   },
   "romName": "Meow-fire",
   "sceneIdLastOpened": 1,
-  "sceneIdOnBoot": 1,
+  "sceneIdOnBoot": 2,
   "sceneIdOnReset": 1,
   "visLayer0": "Default",
   "visLayer1": "",

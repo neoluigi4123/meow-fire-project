@@ -131,25 +131,42 @@ namespace P64::Script::CC5C799850628C1C
   }
 
   // Gestion des dégâts reçus par le chien
-  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player)
+  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
   {
     if (data->hitCooldown > 0.0f) return;
+    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
 
     float toX = obj.pos.x - player.pos.x;
     float toZ = obj.pos.z - player.pos.z;
     float dist = std::sqrt(toX * toX + toZ * toZ);
-    if (dist > data->hitRange) return;
+    if (dist > range) return;
 
-    if (dist >= 0.001f) {
+    if (checkCone && dist >= 0.001f) {
       float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
       if (dot < 0.55f) return;
     }
 
-    data->life -= data->damage * gPlayerDamageFactor;
+    data->life -= data->damage * gPlayerDamageFactor * damageMult;
+    data->hitCooldown = HIT_COOLDOWN;
+    data->stunTimer = STUN_TIME;
     if (data->life <= 0.0f) {
       gEnemyKills++; // gives the player some zoomies gauge
       obj.remove();
+      return;
     }
+
+    float knockX = std::sin(player.yaw);
+    float knockZ = std::cos(player.yaw);
+    if (!checkCone && dist >= 0.001f) {
+      knockX = toX / dist;
+      knockZ = toZ / dist;
+    }
+
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    if (!cb) return;
+    auto &body = cb->getBody();
+
+    body.inputVelocity = {knockX * data->knockbackSpeed, 0.0f, knockZ * data->knockbackSpeed};
   }
 
   // Fonctions publiques requises par User::runEnemyAI
@@ -170,7 +187,9 @@ namespace P64::Script::CC5C799850628C1C
 
   static void attack3(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
   {
-    takeHit(obj, data, player);
+    float mult = 1.0f + (player.bounceCombo - 1) / 5.0f;
+
+    takeHit(obj, data, player, mult, 1.5f, false);
   }
 
   void init(Object& obj, Data *data)

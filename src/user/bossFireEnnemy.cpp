@@ -75,6 +75,7 @@ namespace P64::Script::CE4FBA0C7F78C62A
           data->life -= data->damage * gPlayerDamageFactor;
           if (data->life <= 0.0f) {
             User::setFloorBossDefeated(User::gCurrentFloor);
+            User::rollFloorPerks(User::gCurrentFloor, 3); // Spawn 3 perks
             gZoomiesGaugeGain += data->zoomiesReward;
             obj.remove();
             return;

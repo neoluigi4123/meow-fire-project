@@ -29,6 +29,9 @@
     // Enemies use it like this: data->life -= data->damage * gPlayerDamageFactor;
     inline float gPlayerDamageFactor = 1.0f;
 
+    // Difficulty meter, 0 is arbitrary, will contain the value of rooms per seconds.
+    inline float gPlayerDifficultyFactor = 1.0f;
+
 namespace P64::User
 {
     struct CharacterData
@@ -159,12 +162,18 @@ namespace P64::User
         float moveSpeedFactor = 1.0f;
         float attackDelayFactor = 1.0f;
         float damageFactor = 1.0f;
-
+        
         [[P64::Group("")]]
         [[P64::Name("zoomies mode")]]
         bool zoomies = false;
         // 1 = basic punch, 2 = spill water
         [[P64::Name("current attack"), P64::Range(1,2)]]
         uint8_t currentAttack = 1;
+
+        // Difficulty variables
+        int32_t prevRoomX = 0;
+        int32_t prevRoomZ = 0;
+        bool roomInitialized = false;
+        float roomRate = 0.0f;
     };
 }

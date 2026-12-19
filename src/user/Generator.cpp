@@ -50,8 +50,11 @@ namespace P64::Script::C3B25526DBF00284
     uint8_t type;
     uint8_t rot;
     uint8_t depth;
+    uint8_t doorMask;
     bool hasStairsUp;
   };
+
+  static uint16_t perkIds[User::MAX_FLOOR_PERKS] = {};
 
   P64_DATA(
     [[P64::Name("Player")]]
@@ -91,10 +94,10 @@ namespace P64::Script::C3B25526DBF00284
     return false;
   }
 
-  uint8_t addRoom(Data *data, int floor, int x, int z, uint8_t type, uint8_t rot, uint8_t depth)
+  uint8_t addRoom(Data *data, int floor, int x, int z, uint8_t type, uint8_t rot, uint8_t depth, uint8_t doorMask = 0)
   {
     uint8_t idx = data->roomCount[floor]++;
-    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, false };
+    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, doorMask, false };
     return idx;
   }
 
@@ -143,19 +146,21 @@ namespace P64::Script::C3B25526DBF00284
 
       if (type == HUB_ROOM)
       {
-        uint8_t idx = addRoom(data, floor, x, z, HUB_ROOM, 0, depth);
+        uint8_t mask = (uint8_t)((1u << d) | (1u << left) | (1u << right));
+        uint8_t idx = addRoom(data, floor, x, z, HUB_ROOM, 0, depth, mask);
         doors[doorCount++] = { idx, (uint8_t)d };
         doors[doorCount++] = { idx, (uint8_t)left };
         doors[doorCount++] = { idx, (uint8_t)right };
       }
       else if (type == CORRIDOR_ROOM)
       {
-        uint8_t idx = addRoom(data, floor, x, z, CORRIDOR_ROOM, d, depth);
+        uint8_t mask = (uint8_t)(1u << d);
+        uint8_t idx = addRoom(data, floor, x, z, CORRIDOR_ROOM, d, depth, mask);
         doors[doorCount++] = { idx, (uint8_t)d };
       }
       else
       {
-        addRoom(data, floor, x, z, DEADEND_ROOM, opposite(d), depth);
+        addRoom(data, floor, x, z, DEADEND_ROOM, opposite(d), depth, 0);
       }
     }
   }
@@ -183,6 +188,37 @@ namespace P64::Script::C3B25526DBF00284
     return best;
   }
 
+  void spawnFloorPerks(Object &obj, Data *data, int roomIndex)
+  {
+    int f = data->currentFloor;
+    const auto &fp = User::gFloorPerks[f];
+    if (!fp.rolled || fp.claimed || perkIds[0] != 0) return;
+
+    // 0 = Gauge fill rate, 1 = Speed, 2 = Attack delay, 3 = Attack damage
+    constexpr uint32_t PERK_PREFABS[4] = {
+      "prefabs/Gauge_Up"_prefab,
+      "prefabs/Speed_Up"_prefab,
+      "prefabs/Attack_Speed_Up"_prefab,
+      "prefabs/Attack_Up"_prefab
+    };
+
+    const Room &r = data->rooms[f][roomIndex];
+    float centerX = obj.pos.x + r.x * ROOM_SIZE;
+    float centerZ = obj.pos.z + r.z * ROOM_SIZE;
+
+    for (uint8_t i = 0; i < fp.count; i++)
+    {
+      fm_vec3_t perkPos = {
+        centerX + fp.offsetX[i],
+        obj.pos.y + 5.0f,
+        centerZ + fp.offsetZ[i]
+      };
+
+      User::queuePerkSpawn(fp.types[i], (int8_t)f);
+      perkIds[i] = obj.getScene().addObject(PERK_PREFABS[fp.types[i]], perkPos);
+    }
+  }
+
   void spawnRoom(Object &obj, Data *data, int i)
   {
     const Room &r = data->rooms[data->currentFloor][i];
@@ -203,6 +239,10 @@ namespace P64::Script::C3B25526DBF00284
     else if (r.type == DEADEND_ROOM) prefab = "prefabs/Room"_prefab;
     else prefab = "prefabs/Hub_Stairs"_prefab;
 
+    int16_t worldCellX = (int16_t)floorf(pos.x / ROOM_SIZE + 0.5f);
+    int16_t worldCellZ = (int16_t)floorf(pos.z / ROOM_SIZE + 0.5f);
+    User::setRoomDoorMask(data->currentFloor, worldCellX, worldCellZ, r.doorMask);
+
     data->roomIds[i] = obj.getScene().addObject(prefab, pos, {1, 1, 1}, ROT[r.rot]);
 
     // the next floor's Hub_Stairs uses this same rotation so both ramps overlap
@@ -212,6 +252,10 @@ namespace P64::Script::C3B25526DBF00284
       if (!User::isFloorBossDefeated(data->currentFloor) && data->bossId == 0)
       {
         data->bossId = obj.getScene().addObject("prefabs/bossFire"_prefab, bossPos, {1, 1, 1}, ROT[r.rot]);
+      }
+      else if (User::isFloorBossDefeated(data->currentFloor) && !User::isFloorPerkClaimed(data->currentFloor))
+      {
+        spawnFloorPerks(obj, data, i);
       }
     }
   }
@@ -234,6 +278,8 @@ namespace P64::Script::C3B25526DBF00284
         removeById(obj, data->bossId);
       else
         data->bossId = 0;
+      for (int k = 0; k < User::MAX_FLOOR_PERKS; k++)
+        removeById(obj, perkIds[k]);
     }
   }
 
@@ -297,6 +343,7 @@ namespace P64::Script::C3B25526DBF00284
           startRot = opposite(stairs.rot);
         }
       }
+      for (int i = 0; i < User::MAX_FLOOR_PERKS; i++) perkIds[i] = 0;
     }
 
     for (int i = 0; i < MAX_ROOMS_PER_FLOOR; i++) data->roomIds[i] = 0;
@@ -378,6 +425,24 @@ namespace P64::Script::C3B25526DBF00284
       data->pendingMove = -2;
       gPlayerMovable = false;
       User::Fade::out(0.25f);
+    }
+
+    // Perks
+    const auto &fp = User::gFloorPerks[f];
+    if (fp.rolled && !fp.claimed && perkIds[0] == 0)
+    {
+      for (int i = 0; i < data->roomCount[f]; i++)
+      {
+        if (data->rooms[f][i].hasStairsUp && data->roomIds[i] != 0)
+        {
+          spawnFloorPerks(obj, data, i);
+          break;
+        }
+      }
+    }
+    else if (fp.claimed)
+    {
+      for (int k = 0; k < User::MAX_FLOOR_PERKS; k++) perkIds[k] = 0;
     }
   }
 
