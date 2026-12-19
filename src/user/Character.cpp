@@ -379,6 +379,10 @@ namespace P64::Script::C4E8B9D13A5C0760
           data->velZ = dirZ * newSpeed;
           data->bounceLockTimer = data->bounceSteerLock;
           data->knockbackTimer = data->bounceSteerLock;
+          data->attack = 3;
+          data->bounceCombo++;
+          data->bounceComboTimer = 2.5f;
+          debugf("Bounce combo: %d\n", data->bounceCombo);
         }
       }
       else
@@ -457,8 +461,8 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (roomX != data->prevRoomX || roomZ != data->prevRoomZ)
     {
       data->roomRate += 1.0f / TAU;
-      debugf("Difficulty-pre: %.3f\n", gPlayerDifficultyFactor);
-      debugf("Difficulty-post: %.3f\n", data->roomRate);
+      // debugf("Difficulty-pre: %.3f\n", gPlayerDifficultyFactor);
+      // debugf("Difficulty-post: %.3f\n", data->roomRate);
     }
 
     gPlayerDifficultyFactor = data->roomRate;
@@ -524,9 +528,6 @@ namespace P64::Script::C4E8B9D13A5C0760
             data->bounceLockTimer = data->bounceSteerLock;
             data->bounceCooldown = 0.08f;
             bounced = true;
-            data->bounceCombo++;
-            data->bounceComboTimer = 2.5f;
-            debugf("Bounce combo: %d\n", data->bounceCombo); // Need to be replaced with a routine to render the number on screen with vfx
           }
         }
       }

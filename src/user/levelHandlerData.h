@@ -1,5 +1,6 @@
 #pragma once
 #include "script/userScript.h"
+#include <cstdlib>
 
 namespace P64::User
 {
@@ -21,6 +22,103 @@ namespace P64::User
   inline SavedRoomState gSavedRooms[MAX_SAVED_ROOMS] = {};
   inline uint8_t gCurrentFloor = 0;
   inline bool gFloorBossDefeated[MAX_FLOORS] = {};
+
+  inline constexpr int MAX_FLOOR_PERKS = 4;
+
+  struct FloorPerkState
+  {
+    bool rolled = false;
+    bool claimed = false;
+    uint8_t count = 0;
+    uint8_t types[MAX_FLOOR_PERKS] = {};
+    float offsetX[MAX_FLOOR_PERKS] = {};
+    float offsetZ[MAX_FLOOR_PERKS] = {};
+  };
+
+  inline FloorPerkState gFloorPerks[MAX_FLOORS] = {};
+
+  struct PendingPerkSpawn
+  {
+    uint8_t perkType = 0;
+    int8_t floor = -1;
+  };
+
+  inline PendingPerkSpawn gPendingPerks[8] = {};
+  inline int gPendingPerkRead = 0;
+  inline int gPendingPerkWrite = 0;
+
+  inline void queuePerkSpawn(uint8_t perkType, int8_t floor)
+  {
+    int next = (gPendingPerkWrite + 1) % MAX_FLOOR_PERKS;
+    if (next == gPendingPerkRead) return;
+    gPendingPerks[gPendingPerkWrite] = { perkType, floor };
+    gPendingPerkWrite = next;
+  }
+
+  inline bool popPerkSpawn(PendingPerkSpawn &out)
+  {
+    if (gPendingPerkRead == gPendingPerkWrite) return false;
+    out = gPendingPerks[gPendingPerkRead];
+    gPendingPerkRead = (gPendingPerkRead + 1) % MAX_FLOOR_PERKS;
+    return true;
+  }
+
+  inline void rollFloorPerks(uint8_t floor, uint8_t count)
+  {
+    if (floor >= MAX_FLOORS) return;
+    auto &fp = gFloorPerks[floor];
+    if (fp.rolled) return;
+
+    if (count > MAX_FLOOR_PERKS) count = MAX_FLOOR_PERKS;
+    uint8_t pool[4] = { 0, 1, 2, 3 };
+    for (int i = 3; i > 0; --i)
+    {
+      int j = std::rand() % (i + 1);
+      uint8_t tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+
+    constexpr float SPAWN_RADIUS = 3.0f; // keeps perks inside the 10x10 room walls
+    constexpr float MIN_APART_SQ = 1.5f * 1.5f;
+
+    fp.rolled = true;
+    fp.claimed = false;
+    fp.count = count;
+    for (uint8_t i = 0; i < count; ++i)
+    {
+      fp.types[i] = pool[i];
+
+      float rx = 0.0f, rz = 0.0f;
+      for (int attempt = 0; attempt < 8; ++attempt)
+      {
+        rx = ((float)std::rand() / (float)RAND_MAX * 2.0f - 1.0f) * SPAWN_RADIUS;
+        rz = ((float)std::rand() / (float)RAND_MAX * 2.0f - 1.0f) * SPAWN_RADIUS;
+
+        bool tooClose = false;
+        for (uint8_t prev = 0; prev < i; ++prev)
+        {
+          float dx = rx - fp.offsetX[prev];
+          float dz = rz - fp.offsetZ[prev];
+          if (dx * dx + dz * dz < MIN_APART_SQ) { tooClose = true; break; }
+        }
+        if (!tooClose) break;
+      }
+      fp.offsetX[i] = rx;
+      fp.offsetZ[i] = rz;
+    }
+  }
+
+  inline void claimFloorPerk(uint8_t floor)
+  {
+    if (floor < MAX_FLOORS)
+      gFloorPerks[floor].claimed = true;
+  }
+
+  inline bool isFloorPerkClaimed(uint8_t floor)
+  {
+    return floor < MAX_FLOORS && gFloorPerks[floor].claimed;
+  }
 
   struct RoomDoorInfo
   {
@@ -76,7 +174,12 @@ namespace P64::User
       gRoomDoorInfos[i].used = false;
     }
     for (int i = 0; i < MAX_FLOORS; i++)
+    {
       gFloorBossDefeated[i] = false;
+      gFloorPerks[i] = {};
+    }
+    gPendingPerkRead = 0;
+    gPendingPerkWrite = 0;
   }
 
   struct levelHandlerData

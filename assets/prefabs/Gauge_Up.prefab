@@ -1,0 +1,136 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 758828833,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 9339908389116274666
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 18217826772778719342
+      },
+      {
+        "data": {
+          "args": {
+            "hitRange": " 3.0f",
+            "perkType": "0",
+            "pickupRange": " 1.8f",
+            "player": "861310075"
+          },
+          "script": 14371673197189141888
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 15442576434850158829
+      },
+      {
+        "data": {
+          "bounce": 0.0,
+          "friction": 0.800000011920929,
+          "halfExtend": [
+            0.982421875,
+            0.25,
+            0.982421875
+          ],
+          "isTrigger": false,
+          "maskRead": 13,
+          "maskWrite": 13,
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "type": 2
+        },
+        "enabled": true,
+        "id": 5,
+        "name": "Collider",
+        "uuid": 3997824876347343195
+      },
+      {
+        "data": {
+          "angularDamping": 0.029999999329447746,
+          "constrainPosX": false,
+          "constrainPosY": false,
+          "constrainPosZ": false,
+          "constrainRotX": false,
+          "constrainRotY": false,
+          "constrainRotZ": false,
+          "gravityScalar": 1.0,
+          "hasGravity": true,
+          "isKinematic": false,
+          "mass": 1.0,
+          "timeScalar": 1.0
+        },
+        "enabled": true,
+        "id": 11,
+        "name": "Rigid-Body",
+        "uuid": 13841317591483338363
+      }
+    ],
+    "enabled": true,
+    "name": "Gauge_Up",
+    "pos": [
+      -4.287912368774414,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {
+      "11272843812465326562": "1:1.000000,1.000000,1.000000",
+      "13911321452997764027": "1:-4.287912,0.000000,0.000000",
+      "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+    },
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": true,
+    "uuid": 893013877,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 3542564924,
+  "version": 2
+}

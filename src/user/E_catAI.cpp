@@ -107,21 +107,22 @@ namespace P64::Script::CE143AA179F014DE
   }
 
   // Damages the cat if it is in range and in front of the player
-  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player)
+  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
   {
     if (data->hitCooldown > 0.0f) return;
 
+    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
     float toX = obj.pos.x - player.pos.x;
     float toZ = obj.pos.z - player.pos.z;
     float dist = std::sqrt(toX * toX + toZ * toZ);
-    if (dist > data->hitRange) return;
+    if (dist > range) return;
 
-    if (dist >= 0.001f) {
+    if (checkCone && dist >= 0.001f) {
       float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
       if (dot < 0.55f) return;
     }
 
-    data->life -= data->damage * gPlayerDamageFactor;
+    data->life -= data->damage * gPlayerDamageFactor * damageMult;
     data->hitCooldown = HIT_COOLDOWN;
     data->stunTimer = STUN_TIME;
     if (data->life <= 0.0f) {
@@ -141,14 +142,19 @@ namespace P64::Script::CE143AA179F014DE
       data->wanderingTimer += data->attackWait * HIT_ANGER;
     }
 
-    // Get player angle for knockback
-    float knockbackAngle = player.yaw;
+    // Knockback away from player if not using player.yaw cone (better for side-bounces)
+    float knockX = std::sin(player.yaw);
+    float knockZ = std::cos(player.yaw);
+    if (!checkCone && dist >= 0.001f) {
+      knockX = toX / dist;
+      knockZ = toZ / dist;
+    }
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
     if (!cb) return;
     auto &body = cb->getBody();
 
-    body.inputVelocity = {std::sin(knockbackAngle) * data->knockbackSpeed, 0.0f, std::cos(knockbackAngle) * data->knockbackSpeed};
+    body.inputVelocity = {knockX * data->knockbackSpeed, 0.0f, knockZ * data->knockbackSpeed};
   }
 
   // Player is not attacking
@@ -173,7 +179,9 @@ namespace P64::Script::CE143AA179F014DE
   // Bounce
   static void attack3(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
   {
-    takeHit(obj, data, player);
+  float mult = 1.0f + (player.bounceCombo - 1) / 5.0f;
+
+  takeHit(obj, data, player, mult, 1.5f, false);
   }
 
   void init(Object& obj, Data *data)

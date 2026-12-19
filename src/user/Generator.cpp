@@ -54,6 +54,8 @@ namespace P64::Script::C3B25526DBF00284
     bool hasStairsUp;
   };
 
+  static uint16_t perkIds[User::MAX_FLOOR_PERKS] = {};
+
   P64_DATA(
     [[P64::Name("Player")]]
     ObjectRef player;
@@ -186,6 +188,37 @@ namespace P64::Script::C3B25526DBF00284
     return best;
   }
 
+  void spawnFloorPerks(Object &obj, Data *data, int roomIndex)
+  {
+    int f = data->currentFloor;
+    const auto &fp = User::gFloorPerks[f];
+    if (!fp.rolled || fp.claimed || perkIds[0] != 0) return;
+
+    // 0 = Gauge fill rate, 1 = Speed, 2 = Attack delay, 3 = Attack damage
+    constexpr uint32_t PERK_PREFABS[4] = {
+      "prefabs/Gauge_Up"_prefab,
+      "prefabs/Speed_Up"_prefab,
+      "prefabs/Attack_Speed_Up"_prefab,
+      "prefabs/Attack_Up"_prefab
+    };
+
+    const Room &r = data->rooms[f][roomIndex];
+    float centerX = obj.pos.x + r.x * ROOM_SIZE;
+    float centerZ = obj.pos.z + r.z * ROOM_SIZE;
+
+    for (uint8_t i = 0; i < fp.count; i++)
+    {
+      fm_vec3_t perkPos = {
+        centerX + fp.offsetX[i],
+        obj.pos.y + 5.0f,
+        centerZ + fp.offsetZ[i]
+      };
+
+      User::queuePerkSpawn(fp.types[i], (int8_t)f);
+      perkIds[i] = obj.getScene().addObject(PERK_PREFABS[fp.types[i]], perkPos);
+    }
+  }
+
   void spawnRoom(Object &obj, Data *data, int i)
   {
     const Room &r = data->rooms[data->currentFloor][i];
@@ -220,6 +253,10 @@ namespace P64::Script::C3B25526DBF00284
       {
         data->bossId = obj.getScene().addObject("prefabs/bossFire"_prefab, bossPos, {1, 1, 1}, ROT[r.rot]);
       }
+      else if (User::isFloorBossDefeated(data->currentFloor) && !User::isFloorPerkClaimed(data->currentFloor))
+      {
+        spawnFloorPerks(obj, data, i);
+      }
     }
   }
 
@@ -241,6 +278,8 @@ namespace P64::Script::C3B25526DBF00284
         removeById(obj, data->bossId);
       else
         data->bossId = 0;
+      for (int k = 0; k < User::MAX_FLOOR_PERKS; k++)
+        removeById(obj, perkIds[k]);
     }
   }
 
@@ -304,6 +343,7 @@ namespace P64::Script::C3B25526DBF00284
           startRot = opposite(stairs.rot);
         }
       }
+      for (int i = 0; i < User::MAX_FLOOR_PERKS; i++) perkIds[i] = 0;
     }
 
     for (int i = 0; i < MAX_ROOMS_PER_FLOOR; i++) data->roomIds[i] = 0;
@@ -385,6 +425,24 @@ namespace P64::Script::C3B25526DBF00284
       data->pendingMove = -2;
       gPlayerMovable = false;
       User::Fade::out(0.25f);
+    }
+
+    // Perks
+    const auto &fp = User::gFloorPerks[f];
+    if (fp.rolled && !fp.claimed && perkIds[0] == 0)
+    {
+      for (int i = 0; i < data->roomCount[f]; i++)
+      {
+        if (data->rooms[f][i].hasStairsUp && data->roomIds[i] != 0)
+        {
+          spawnFloorPerks(obj, data, i);
+          break;
+        }
+      }
+    }
+    else if (fp.claimed)
+    {
+      for (int k = 0; k < User::MAX_FLOOR_PERKS; k++) perkIds[k] = 0;
     }
   }
 

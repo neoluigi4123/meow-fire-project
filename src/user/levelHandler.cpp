@@ -225,7 +225,7 @@ namespace P64::Script::CAE1FE30BF923578
       offset = 0.0f;
      }
      if (data->enemyTypes[i] == ENEMY_DOG_HARD){
-       prefab = "prefabs/E_cat_2"_prefab;
+       prefab = "prefabs/E_dog_2"_prefab;
        scale = {
         0.7,
         0.7,
@@ -288,7 +288,7 @@ namespace P64::Script::CAE1FE30BF923578
     // 0.03 = normal spawning (0% lift), 0.04 = +20% lift on hardest enemy
     constexpr float DIFF_BASELINE = 0.2f;
     constexpr float DIFF_STEP = 0.01f;
-    constexpr float HARD_LIFT_PER_STEP = 0.20f; // +20% per 0.01 above baseline
+    constexpr float HARD_LIFT_PER_STEP = 0.10f; // +20% per 0.01 above baseline
     constexpr float MAX_HARD_LIFT = 2.00f; // safety cap (+200% = 3x weight max)
 
     float t = (gPlayerDifficultyFactor - DIFF_BASELINE) / DIFF_STEP;
