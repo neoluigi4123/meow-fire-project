@@ -6,7 +6,7 @@ namespace P64::Script::CAAEBE243890DE71
   enum BTNType : uint8_t
   {
     BTN_START = 0,      // Scene 1 is game loop
-    BTN_STAFF_ROLL = 1, // Scene 3 is staff roll (not created yet)
+    BTN_STAFF_ROLL = 1, // Scene 3 is staff roll
     BTN_COUNT
   };
 
