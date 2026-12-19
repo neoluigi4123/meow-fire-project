@@ -5,7 +5,76 @@
 #include "scene/components/animModel.h"
 #include "CharacterData.h"
 #include "PropData.h"
+#include "levelHandlerData.h"
 #include "renderer/drawLayer.h" // Used to render the zoomies gauge
+
+static inline float wrapAngle(float a)
+{
+  while (a >  3.14159265f) a -= 6.2831853f;
+  while (a < -3.14159265f) a += 6.2831853f;
+  return a;
+}
+
+static bool findAimAssistTarget(
+  P64::Object& player,
+  float refYaw,
+  float maxRange,
+  float maxHalfAngle,
+  float angleWeight,
+  float distWeight,
+  bool includeFires,
+  float& outTargetYaw,
+  float& outDist)
+{
+  auto& scene = player.getScene();
+  float maxRangeSq = maxRange * maxRange;
+  float bestScore = 1e9f;
+  bool found = false;
+
+  auto evaluateCandidate = [&](P64::Object* enemy)
+  {
+    if (!enemy) return;
+    if (std::fabs(enemy->pos.y - player.pos.y) > 1.5f) return;
+
+    float dx = enemy->pos.x - player.pos.x;
+    float dz = enemy->pos.z - player.pos.z;
+    float distSq = dx * dx + dz * dz;
+    if (distSq > maxRangeSq || distSq < 0.0001f) return;
+
+    float targetYaw = atan2f(dx, dz);
+    float absAngle = std::fabs(wrapAngle(targetYaw - refYaw));
+    if (absAngle > maxHalfAngle) return;
+
+    float dist = std::sqrt(distSq);
+    float score = (absAngle / 3.14159265f) * angleWeight + (dist / maxRange) * distWeight;
+
+    if (score < bestScore)
+    {
+      bestScore = score;
+      outTargetYaw = targetYaw;
+      outDist = dist;
+      found = true;
+    }
+  };
+
+  if (const auto* room = P64::User::gCurrentRoomData)
+  {
+    for (uint8_t i = 0; i < room->enemyCount; ++i)
+    {
+      if (room->enemyIds[i] == 0) continue;
+      if (!includeFires && room->enemyTypes[i] == 0) continue; // 0 = ENEMY_SMALL_FIRE
+
+      evaluateCandidate(scene.getObjectById(room->enemyIds[i]));
+    }
+  }
+
+  if (includeFires && P64::User::gCurrentBossId != 0)
+  {
+    evaluateCandidate(scene.getObjectById(P64::User::gCurrentBossId));
+  }
+
+  return found;
+}
 
 static float attackAnimTimer = 0.0f;
 
@@ -289,6 +358,7 @@ namespace P64::Script::C4E8B9D13A5C0760
 
       switch (data->currentAttack) {
         case 1:
+        default:
           data->attack = 1;
           data->attackCooldown = 0.45f * data->attackDelayFactor;
           playAnimFromStart(obj, ANIM_PUNCH);
@@ -300,21 +370,24 @@ namespace P64::Script::C4E8B9D13A5C0760
           data->attackCooldown = 1.40f * data->attackDelayFactor;
           playAnimFromStart(obj, ANIM_PUNCH);
 
-          // remember where the water lands so enemies can check the AoE
+          float aimYaw = data->curYaw;
+          float targetYaw, targetDist;
+          if (findAimAssistTarget(obj, data->curYaw, 3.5f, 0.60f, 0.85f, 0.15f, true, targetYaw, targetDist))
+          {
+            float diff = wrapAngle(targetYaw - data->curYaw);
+            if (diff >  0.35f) diff =  0.35f;
+            if (diff < -0.35f) diff = -0.35f;
+            aimYaw = wrapAngle(data->curYaw + diff);
+          }
+
           float forwardDist = 2.2f;
-          data->spillPosX = obj.pos.x + std::sin(data->curYaw) * forwardDist;
-          data->spillPosZ = obj.pos.z + std::cos(data->curYaw) * forwardDist;
+          data->spillPosX = obj.pos.x + std::sin(aimYaw) * forwardDist;
+          data->spillPosZ = obj.pos.z + std::cos(aimYaw) * forwardDist;
 
           fm_vec3_t spawnPos = {data->spillPosX, obj.pos.y, data->spillPosZ};
           obj.getScene().addObject("prefabs/watertrust"_prefab, spawnPos);
           break;
         }
-
-        default:
-          data->attack = 1;
-          data->attackCooldown = 0.45f * data->attackDelayFactor;
-          playAnimFromStart(obj, ANIM_PUNCH);
-          break;
       }
     }
 
@@ -545,30 +618,6 @@ namespace P64::Script::C4E8B9D13A5C0760
       data->velZ = dz;
     }
 
-    float velSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
-    if((bounced || data->bounceLockTimer > 0.0f) && velSpeed > 0.1f)
-    {
-      float targetYaw = atan2f(data->velX, data->velZ);
-      float diff = targetYaw - data->curYaw;
-      while(diff > 3.14159265f) diff -= 6.2831853f;
-      while(diff < -3.14159265f) diff += 6.2831853f;
-
-      float turnBlend = (bounced ? 1.0f : data->turnSpeed * 2.0f * deltaTime);
-      if(turnBlend > 1.0f) turnBlend = 1.0f;
-      data->curYaw += diff * turnBlend;
-      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
-    }else if(len > 0.08f){
-      float targetYaw = atan2f(sx, -sy);
-      float diff = targetYaw - data->curYaw;
-      while (diff >  3.14159265f) diff -= 6.2831853f;
-      while (diff < -3.14159265f) diff += 6.2831853f;
-
-      float turnBlend = data->turnSpeed * deltaTime;
-      if(turnBlend > 1.0f) turnBlend = 1.0f;
-      data->curYaw += diff * turnBlend;
-      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
-    }
-
     float horizSpeed = std::sqrt(dx * dx + dz * dz);
     float vertSpeed  = std::fabs(dy);
 
@@ -607,9 +656,54 @@ namespace P64::Script::C4E8B9D13A5C0760
     obj.scale.y = data->baseScale.y * data->y_stretch;
     obj.scale.z = data->baseScale.z * data->z_stretch;
 
+    float attackYaw = data->curYaw;
+    float targetYaw, targetDist;
+    bool isWater = (data->currentAttack == 2);
+
+    float velSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
+    if((bounced || data->bounceLockTimer > 0.0f) && velSpeed > 0.1f)
+    {
+      float velYaw = atan2f(data->velX, data->velZ);
+      float diff = wrapAngle(velYaw - data->curYaw);
+
+      float turnBlend = (bounced ? 1.0f : data->turnSpeed * 2.0f * deltaTime);
+      if(turnBlend > 1.0f) turnBlend = 1.0f;
+      data->curYaw = wrapAngle(data->curYaw + diff * turnBlend);
+      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
+    }
+    else if (attackAnimTimer > 0.15f && findAimAssistTarget(
+      obj, data->curYaw,
+      isWater ? 3.5f : 2.5f,
+      isWater ? 0.60f : 3.14159265f,
+      0.85f, 0.15f, isWater, targetYaw, targetDist))
+    {
+      float diff = wrapAngle(targetYaw - data->curYaw);
+      if (isWater) {
+        if (diff >  0.35f) diff =  0.35f;
+        if (diff < -0.35f) diff = -0.35f;
+      }
+
+      float turnBlend = 20.0f * deltaTime;
+      if (turnBlend > 1.0f) turnBlend = 1.0f;
+      data->curYaw = wrapAngle(data->curYaw + diff * turnBlend);
+      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
+
+      attackYaw = targetYaw;
+    }
+    else if(len > 0.08f)
+    {
+      float stickYaw = atan2f(sx, -sy);
+      float diff = wrapAngle(stickYaw - data->curYaw);
+
+      float turnBlend = data->turnSpeed * deltaTime;
+      if(turnBlend > 1.0f) turnBlend = 1.0f;
+      data->curYaw = wrapAngle(data->curYaw + diff * turnBlend);
+      fm_quat_from_euler_zyx(&obj.rot, 0.0f, data->curYaw, 0.0f);
+    }
+
     gPlayerX = obj.pos.x;
     gPlayerZ = obj.pos.z;
-    gPlayerYaw = data->curYaw;
+    gPlayerYaw = (data->attack == 1) ? attackYaw : data->curYaw;
     gPlayerAttack = data->attack;
   }
 

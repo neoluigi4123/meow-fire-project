@@ -464,9 +464,9 @@
           {
             "data": {
               "args": {
-                "floorCount": " 3",
+                "floorCount": "4",
                 "player": "861310075",
-                "roomsPerFloor": " 10"
+                "roomsPerFloor": "12"
               },
               "script": 14101427008637502084
             },

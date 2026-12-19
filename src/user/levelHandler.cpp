@@ -421,6 +421,9 @@ namespace P64::Script::CAE1FE30BF923578
   {
     despawnEnemies(obj, data, true);
     despawnDoors(obj, data, true);
+    
+    if (User::gCurrentRoomData == data)
+      User::gCurrentRoomData = nullptr;
   }
 
   void update(Object& obj, Data *data, float deltaTime)
@@ -436,10 +439,14 @@ namespace P64::Script::CAE1FE30BF923578
 
     if (!onCurrentFloor || !isPlayerInRoom(obj, data))
     {
+      if (User::gCurrentRoomData == data)
+        User::gCurrentRoomData = nullptr;
       despawnEnemies(obj, data);
       despawnDoors(obj, data);
       return;
     }
+
+    User::gCurrentRoomData = data;
 
     if (!data->spawned)
     {

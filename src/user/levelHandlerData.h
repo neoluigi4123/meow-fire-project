@@ -213,4 +213,6 @@ namespace P64::User
     uint8_t enemyTypes[MAX_ROOM_ENEMIES] = {};
     uint16_t enemyIds[MAX_ROOM_ENEMIES] = {};
   };
+  inline const levelHandlerData* gCurrentRoomData = nullptr;
+  inline uint16_t gCurrentBossId = 0;
 }
