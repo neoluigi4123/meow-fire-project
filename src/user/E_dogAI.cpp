@@ -4,6 +4,7 @@
 #include "scene/components/animModel.h"
 #include "E_AI.h"
 #include "E_dogAIData.h"
+#include "GameManagerData.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -13,7 +14,6 @@ static inline void setAnim(P64::Object &obj, int16_t idx)
     if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
   }
 }
-
 
 namespace P64::Script::CC5C799850628C1C
 {
@@ -151,6 +151,13 @@ namespace P64::Script::CC5C799850628C1C
     data->stunTimer = STUN_TIME;
     if (data->life <= 0.0f) {
       gEnemyKills++; // gives the player some zoomies gauge
+      float energy = (data->chainChance - CHAIN_CHANCE_CHILL) / (CHAIN_CHANCE_ENERGETIC - CHAIN_CHANCE_CHILL);
+      if (energy < 0.0f) energy = 0.0f;
+      if (energy > 1.0f) energy = 1.0f;
+
+      // 35 (chill) until 43 (energetic)
+      uint32_t score = 35 + (uint32_t)(energy * 5.0f + 0.5f);
+      User::addScore(score);
       obj.remove();
       return;
     }

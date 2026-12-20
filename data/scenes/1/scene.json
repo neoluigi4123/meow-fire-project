@@ -269,7 +269,7 @@
                 "speedPerkMin": " 0.5f",
                 "speedPerkMult": " 1.1f",
                 "squashImpulse": "2.0f",
-                "startLife": " 9",
+                "startLife": " 300",
                 "stickMax": "80.0f",
                 "stretchDamping": " 15.0f",
                 "stretchStiffness": " 260.0f",
@@ -498,6 +498,47 @@
         ],
         "selectable": true,
         "uuid": 2916963266,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "args": {
+                "maxTime": " 3000f"
+              },
+              "script": 14812177535713742334
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 9701082575091921749
+          }
+        ],
+        "enabled": true,
+        "name": "GameManager",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 3569020230,
         "uuidPrefab": 0,
         "visMask": 1
       },

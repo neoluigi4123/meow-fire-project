@@ -20,7 +20,6 @@ namespace P64::Script::C3B25526DBF00284
   constexpr float ROOM_SIZE = 10.0f;
   constexpr int MAX_ROOMS_PER_FLOOR = 16;
   constexpr int MAX_FLOOR = 5;
-
   constexpr float STAIRS_HEIGHT = 2.0f;
   constexpr float UP_TRIGGER_Y = 1.5f;
   constexpr float DOWN_TRIGGER_Y = -0.5f;

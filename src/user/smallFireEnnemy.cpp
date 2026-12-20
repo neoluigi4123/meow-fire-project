@@ -4,6 +4,7 @@
 #include "scene/components/animModel.h"
 #include "E_AI.h"
 #include "smallFireEnnemyData.h"
+#include "GameManagerData.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -47,6 +48,7 @@ namespace P64::Script::CE5A60454AE1A1B4
     data->life -= data->damage * gPlayerDamageFactor;
     if (data->life <= 0.0f) {
       gZoomiesGaugeGain += data->zoomiesReward;
+      User::addScore(10);
       obj.remove();
     }
   }
