@@ -269,7 +269,7 @@
                 "speedPerkMin": " 0.5f",
                 "speedPerkMult": " 1.1f",
                 "squashImpulse": "2.0f",
-                "startLife": " 300",
+                "startLife": "9f",
                 "stickMax": "80.0f",
                 "stretchDamping": " 15.0f",
                 "stretchStiffness": " 260.0f",
@@ -507,7 +507,7 @@
           {
             "data": {
               "args": {
-                "maxTime": " 3000f"
+                "maxTime": "180f"
               },
               "script": 14812177535713742334
             },
