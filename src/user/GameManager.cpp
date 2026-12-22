@@ -3,7 +3,7 @@
 #include "GameManagerData.h"
 #include "levelHandlerData.h"
 #include "EndScreenData.h"
-#include "fade.h"
+#include "Fade.h"
 #include "CharacterData.h"
 
 namespace P64::Script::CD8F6CFD8E3D0DFE

@@ -4,7 +4,7 @@
 #include "EndScreenData.h"
 #include "levelHandlerData.h"
 #include "bitmapTextData.h"
-#include "fade.h"
+#include "Fade.h"
 #include <cstdio>
 
 namespace P64::Script::C7F5A2FECDC86729
