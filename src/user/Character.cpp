@@ -7,6 +7,7 @@
 #include "PropData.h"
 #include "levelHandlerData.h"
 #include "renderer/drawLayer.h" // Used to render the zoomies gauge
+#include "GameManagerData.h"
 
 static inline float wrapAngle(float a)
 {
@@ -28,7 +29,7 @@ static bool findAimAssistTarget(
 {
   auto& scene = player.getScene();
   float maxRangeSq = maxRange * maxRange;
-  float bestScore = 1e9f;
+  float bestProxScore = 1e9f;
   bool found = false;
 
   auto evaluateCandidate = [&](P64::Object* enemy)
@@ -46,11 +47,11 @@ static bool findAimAssistTarget(
     if (absAngle > maxHalfAngle) return;
 
     float dist = std::sqrt(distSq);
-    float score = (absAngle / 3.14159265f) * angleWeight + (dist / maxRange) * distWeight;
+    float proxScore = (absAngle / 3.14159265f) * angleWeight + (dist / maxRange) * distWeight;
 
-    if (score < bestScore)
+    if (proxScore < bestProxScore)
     {
-      bestScore = score;
+      bestProxScore = proxScore;
       outTargetYaw = targetYaw;
       outDist = dist;
       found = true;
@@ -454,6 +455,7 @@ namespace P64::Script::C4E8B9D13A5C0760
           data->knockbackTimer = data->bounceSteerLock;
           data->attack = 3;
           data->bounceCombo++;
+          User::addScore(25 * (uint32_t)data->bounceCombo);
           data->bounceComboTimer = 2.5f;
           debugf("Bounce combo: %d\n", data->bounceCombo);
         }
