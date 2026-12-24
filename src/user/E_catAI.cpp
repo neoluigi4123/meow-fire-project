@@ -23,7 +23,7 @@ namespace P64::Script::CE143AA179F014DE
   constexpr float ROOM_LIMIT = ROOM_SIZE * 0.5f - 0.5f; // how far from the room center the cat can go
 
   // Attack
-  constexpr int ATTACK_DAMAGE = 1; // life the player loses per hit
+  constexpr int ATTACK_DAMAGE = 3; // life the player loses per hit
   constexpr float ATTACK_RANGE = 2.5f; // the cat can hit the player from this distance
   constexpr int BURST_HITS = 3; // hits in one burst
   constexpr float BURST_HIT_DELAY = 0.3f; // seconds between two hits of a burst

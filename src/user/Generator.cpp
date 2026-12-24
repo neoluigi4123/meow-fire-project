@@ -209,7 +209,7 @@ namespace P64::Script::C3B25526DBF00284
     {
       fm_vec3_t perkPos = {
         centerX + fp.offsetX[i],
-        obj.pos.y + 5.0f,
+        obj.pos.y + 2.0f,
         centerZ + fp.offsetZ[i]
       };
 
