@@ -1,0 +1,117 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 758828833,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 15847075119710845209
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 18362711945251347905
+      },
+      {
+        "data": {
+          "angularDamping": 0.029999999329447746,
+          "constrainPosX": false,
+          "constrainPosY": false,
+          "constrainPosZ": false,
+          "constrainRotX": false,
+          "constrainRotY": false,
+          "constrainRotZ": false,
+          "gravityScalar": 1.0,
+          "hasGravity": true,
+          "isKinematic": false,
+          "mass": 0.4000000059604645,
+          "timeScalar": 1.0
+        },
+        "enabled": true,
+        "id": 11,
+        "name": "Rigid-Body",
+        "uuid": 2577365182933918216
+      },
+      {
+        "data": {
+          "bounce": 0.0,
+          "friction": 0.800000011920929,
+          "halfExtend": [
+            1.23828125,
+            0.7216796875,
+            0.22265625
+          ],
+          "isTrigger": false,
+          "maskRead": 5,
+          "maskWrite": 4,
+          "offset": [
+            -0.021484375,
+            0.7216796875,
+            0.0
+          ],
+          "type": 0
+        },
+        "enabled": true,
+        "id": 5,
+        "name": "Collider",
+        "uuid": 5416868055744669077
+      }
+    ],
+    "enabled": false,
+    "name": "SM_TV_Broken",
+    "pos": [
+      1.7000000476837158,
+      0.800000011920929,
+      1.3000000715255737
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": true,
+    "uuid": 3801514773,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 2764358694,
+  "version": 2
+}

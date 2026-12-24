@@ -31,6 +31,7 @@ namespace
     { "Poiboy",             CreditRole::Name, 8.0f },
     { "Neo's sister",       CreditRole::Name, 8.0f },
     { "Bauko.",             CreditRole::Name, 8.0f },
+    { "Bocboc8",            CreditRole::Name, 8.0f },
     { "Alouki",             CreditRole::Name, 8.0f },
     { "Krystal",            CreditRole::Name, 8.0f },
     { "Harturionmensque",   CreditRole::Name, 8.0f },

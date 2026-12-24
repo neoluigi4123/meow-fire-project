@@ -36,7 +36,7 @@
           "args": {
             "accel": " 5.5f",
             "aggroRange": " 0.0f",
-            "damage": "1.0f",
+            "damage": "2.0f",
             "dashSpeed": " 0.0f",
             "hitRange": " 3.0f",
             "knockbackSpeed": " 8.0f",
@@ -48,7 +48,7 @@
             "patrolRadius": " 0.0f",
             "patrolSpeed": " 0.0f",
             "player": "861310075",
-            "startLife": " 7.0f",
+            "startLife": " 5.0f",
             "stopDist": " 0.0f",
             "turnSpeed": " 0.0f"
           },

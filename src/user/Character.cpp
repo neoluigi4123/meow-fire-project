@@ -288,9 +288,9 @@ namespace P64::Script::C4E8B9D13A5C0760
       if (data->life <= 0)
       {
         data->life = 0;
-        // TODO: player is dead (game over, respawn...)
       }
     }
+    // We don't have any more damage to apply, so we reset the damage counter
     gPlayerDamage = 0;
 
     if (deltaTime <= 0.0001f) return;
@@ -719,6 +719,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     // this is called once every frame, and for every active camera.
     // Zoomies gauge bar, drawn on the "2D" layer (on top of the 3D scene)
     constexpr float BAR_X = 20.0f, BAR_Y = 210.0f;   // screen pixels (320x240)
+    constexpr float BAR_LIFE_X = 20.0f, BAR_LIFE_Y = 30.0f; // Unused yet, will be used to render a basic life bar
     constexpr float BAR_W = 100.0f, BAR_H = 8.0f;
 
     DrawLayer::use2D();
@@ -727,6 +728,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     // Border/background
     rdpq_set_mode_fill({12, 15, 20, 200}); // Dark blue
     rdpq_fill_rectangle(BAR_X - 1, BAR_Y - 1, BAR_X + BAR_W + 1, BAR_Y + BAR_H + 1);
+    rdpq_fill_rectangle(BAR_LIFE_X - 1, BAR_Y - 1, BAR_LIFE_X + BAR_W + 1, BAR_LIFE_Y + BAR_H + 1);
 
     static float blink = 0.0f;
     blink += deltaTime;
@@ -740,6 +742,9 @@ namespace P64::Script::C4E8B9D13A5C0760
       rdpq_set_fill_color(fill);
       rdpq_fill_rectangle(BAR_X, BAR_Y, BAR_X + fillW, BAR_Y + BAR_H);
     }
+
+    rdpq_set_fill_color({50, 255, 90, 255});
+    rdpq_fill_rectangle(BAR_LIFE_X, BAR_LIFE_Y, BAR_LIFE_X + (BAR_W * (float(data->life) / 100)), BAR_LIFE_Y + BAR_H);
 
     DrawLayer::useDefault();
   }

@@ -23,7 +23,7 @@ namespace P64::Script::CC5C799850628C1C
   constexpr float ROOM_LIMIT = ROOM_SIZE * 0.5f - 0.5f;
 
   // Attaque
-  constexpr int ATTACK_DAMAGE = 2;
+  constexpr int ATTACK_DAMAGE = 5;
   constexpr float ATTACK_RANGE = 2.6f; // Portée du coup
   constexpr float ENGAGE_RANGE = 2.4f; // Distance pour déclencher l'attaque après l'approche
   constexpr float ATTACK_ADVANCE_MULT = 0.65f; // Avance lentement vers le joueur en attaquant
@@ -44,8 +44,8 @@ namespace P64::Script::CC5C799850628C1C
   // Mouvement & Réactions aux coups
   constexpr float TURN_SPEED = 7.0f;
   constexpr float BRAKE = 8.0f;
-  constexpr float HIT_COOLDOWN = 0.55f;
-  constexpr float STUN_TIME = 0.5f;
+  constexpr float HIT_COOLDOWN = 0.75f;
+  constexpr float STUN_TIME = 0.3f;
 
   static float lerp(float a, float b, float t)
   {
