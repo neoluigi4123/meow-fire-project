@@ -1216,68 +1216,19 @@
       },
       {
         "children": [],
-        "components": [
-          {
-            "data": {
-              "culling": false,
-              "layerIdx": 758828833,
-              "material": {
-                "depth": 0,
-                "env": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "fresnel": 0,
-                "fresnelColor": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "lighting": false,
-                "prim": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "setDepth": false,
-                "setEnv": false,
-                "setFresnel": false,
-                "setLighting": false,
-                "setPrim": false
-              },
-              "meshFilter": "",
-              "model": 12751146837052322635
-            },
-            "enabled": true,
-            "id": 1,
-            "name": "Model (Static)",
-            "uuid": 2239816895796444941
-          },
-          {
-            "data": {
-              "args": {
-                "lifeAdded": " 10"
-              },
-              "script": 14680317102790539880
-            },
-            "enabled": true,
-            "id": 0,
-            "name": "Code",
-            "uuid": 4634219927285188085
-          }
-        ],
-        "enabled": true,
+        "components": [],
+        "enabled": false,
         "name": "Fish",
         "pos": [
           -2.7533721923828125,
           0.23872444033622742,
           0.18054234981536865
         ],
-        "propOverrides": {},
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:-2.753372,0.238724,0.180542",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
         "proportionalScale": true,
         "rot": [
           0.0,
@@ -1292,73 +1243,24 @@
         ],
         "selectable": true,
         "uuid": 4027018460,
-        "uuidPrefab": 0,
+        "uuidPrefab": 3242329858,
         "visMask": 1
       },
       {
         "children": [],
-        "components": [
-          {
-            "data": {
-              "culling": false,
-              "layerIdx": 758828833,
-              "material": {
-                "depth": 0,
-                "env": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "fresnel": 0,
-                "fresnelColor": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "lighting": false,
-                "prim": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
-                ],
-                "setDepth": false,
-                "setEnv": false,
-                "setFresnel": false,
-                "setLighting": false,
-                "setPrim": false
-              },
-              "meshFilter": "",
-              "model": 3855260262273034859
-            },
-            "enabled": true,
-            "id": 1,
-            "name": "Model (Static)",
-            "uuid": 2239816895796444941
-          },
-          {
-            "data": {
-              "args": {
-                "lifeAdded": " 10"
-              },
-              "script": 14680317102790539880
-            },
-            "enabled": true,
-            "id": 0,
-            "name": "Code",
-            "uuid": 4634219927285188085
-          }
-        ],
-        "enabled": true,
+        "components": [],
+        "enabled": false,
         "name": "CatFood",
         "pos": [
           -2.7533721923828125,
           0.23872444033622742,
           -1.0508620738983154
         ],
-        "propOverrides": {},
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:-2.753372,0.238724,-1.050862",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
         "proportionalScale": true,
         "rot": [
           0.0,
@@ -1373,7 +1275,7 @@
         ],
         "selectable": true,
         "uuid": 3567092793,
-        "uuidPrefab": 0,
+        "uuidPrefab": 200990292,
         "visMask": 1
       }
     ],

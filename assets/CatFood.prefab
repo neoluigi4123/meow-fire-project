@@ -1,0 +1,85 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 758828833,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 3855260262273034859
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 2239816895796444941
+      },
+      {
+        "data": {
+          "args": {
+            "lifeAdded": " 10"
+          },
+          "script": 14680317102790539880
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 4634219927285188085
+      }
+    ],
+    "enabled": true,
+    "name": "CatFood",
+    "pos": [
+      -2.7533721923828125,
+      0.23872444033622742,
+      -1.0508620738983154
+    ],
+    "propOverrides": {},
+    "proportionalScale": true,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": true,
+    "uuid": 3567092793,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 200990292,
+  "version": 2
+}
