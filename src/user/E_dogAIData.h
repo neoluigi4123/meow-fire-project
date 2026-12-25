@@ -56,5 +56,6 @@ namespace P64::User
 
     float yaw = 0.0f;
     float chainChance = 0.0f; // Calculé depuis l'énergie dans init()
+    float animAccum = 0.0f;
   };
 }

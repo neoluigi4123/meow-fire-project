@@ -45,5 +45,7 @@ namespace P64::User
     float attackWait = 0.0f;
     float wanderDist = 0.0f;
     float burstChance = 0.0f;
+
+    float animAccum = 0.0f; // Used for stepped animation
   };
 }

@@ -5,14 +5,64 @@
 #include "E_AI.h"
 #include "E_dogAIData.h"
 #include "GameManagerData.h"
+#include "levelHandlerData.h"
 #include <cmath>
 #include <cstdlib>
+
+static inline float getAnimRateMultiplier(int enemyCount)
+{
+  if (enemyCount <= 1) return 1.0f;
+  return 0.05f + 38.0f / (23 * enemyCount * enemyCount - 17 * enemyCount + 34);
+}
+
+static inline int getRoomEnemyCount()
+{
+  const auto *room = P64::User::gCurrentRoomData;
+  if (!room) return 1;
+
+  int count = 0;
+  for (uint8_t i = 0; i < room->enemyCount; ++i) {
+    if (room->aliveMask & (1u << i)) ++count;
+  }
+  return count;
+}
 
 static inline void setAnim(P64::Object &obj, int16_t idx)
 {
   if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
-    if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+    if (anim->getMainAnim() != anim->getAnim(idx)) {
+      anim->setMainAnim(idx);
+      if (auto *mainAnim = anim->getMainAnim()) {
+        t3d_anim_set_playing(mainAnim, true);
+        t3d_anim_update(mainAnim, 0.0f);
+      }
+    }
   }
+}
+
+static inline void stepAnim(P64::Object &obj, float dt = 0.0f, float targetFps = 0.0f, float *accum = nullptr)
+{
+  auto *anim = obj.getComponent<P64::Comp::AnimModel>();
+  if (!anim) return;
+
+  T3DAnim *mainAnim = anim->getMainAnim();
+  if (!mainAnim) return;
+
+  if (targetFps <= 0.0f || !accum) {
+    t3d_anim_set_playing(mainAnim, true);
+    if (accum) *accum = 0.0f;
+    return;
+  }
+
+  float step = 1.0f / targetFps;
+  *accum += dt;
+  if (*accum >= step) {
+    float advance = floorf(*accum / step) * step;
+    *accum -= advance;
+    t3d_anim_set_playing(mainAnim, true);
+    t3d_anim_update(mainAnim, advance);
+  }
+  t3d_anim_set_playing(mainAnim, false);
 }
 
 namespace P64::Script::CC5C799850628C1C
@@ -89,7 +139,7 @@ namespace P64::Script::CC5C799850628C1C
   static void moveToward(Object &obj, Data *data, Coll::CharacterBody &body,
                          float dirX, float dirZ, float speed, float deltaTime)
   {
-    setAnim(obj, 3); // 3 = course / marche
+    setAnim(obj, 3); // 3 is running
     steer(body, dirX, dirZ, speed, data->accel, deltaTime);
     turnToward(obj, data, dirX, dirZ, deltaTime);
   }
@@ -220,6 +270,7 @@ namespace P64::Script::CC5C799850628C1C
     data->stunTimer = 0.0f;
     data->comboCount = 0;
     data->yaw = 0.0f;
+    data->animAccum = 0.0f;
 
     if (data->maxEnergy <= 0.0f) data->maxEnergy = 1.0f;
     if (data->minEnergy > data->maxEnergy) data->minEnergy = data->maxEnergy;
@@ -258,7 +309,7 @@ namespace P64::Script::CC5C799850628C1C
     // État Stun (combo cassé ou coup reçu)
     if (data->stunTimer > 0.0f)
     {
-      setAnim(obj, 4); // 4 = hit / stun
+      setAnim(obj, 4); // 4 is hit/stun
       slowDown(body, BRAKE, deltaTime);
     }
     else if (data->attacking)
@@ -276,7 +327,7 @@ namespace P64::Script::CC5C799850628C1C
       if (data->attackCooldown > data->attackThreshold)
       {
         // Attaque le joueur
-        setAnim(obj, 2); // 2 = attaque
+        setAnim(obj, 2); // 2 is attacking
         if (dist <= ATTACK_RANGE) {
           gPlayerDamage += ATTACK_DAMAGE;
         }
@@ -342,6 +393,7 @@ namespace P64::Script::CC5C799850628C1C
     if (std::fabs(nextZ) > ROOM_LIMIT && nextZ * body.inputVelocity.z > 0.0f) body.inputVelocity.z = 0.0f;
 
     body.moveAndSlide(deltaTime);
+    stepAnim(obj, deltaTime, 60.0f * getAnimRateMultiplier(getRoomEnemyCount()), &data->animAccum);
   }
 
   // Évite que les ennemis se chevauchent

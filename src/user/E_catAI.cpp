@@ -5,14 +5,64 @@
 #include "E_AI.h"
 #include "E_catAIData.h"
 #include "GameManagerData.h"
+#include "levelHandlerData.h"
 #include <cmath>
 #include <cstdlib>
+
+static inline float getAnimRateMultiplier(int enemyCount)
+{
+  if (enemyCount <= 1) return 1.0f;
+  return 0.05f + 38.0f / (23 * enemyCount * enemyCount - 17 * enemyCount + 34);
+}
+
+static inline int getRoomEnemyCount()
+{
+  const auto *room = P64::User::gCurrentRoomData;
+  if (!room) return 1;
+
+  int count = 0;
+  for (uint8_t i = 0; i < room->enemyCount; ++i) {
+    if (room->aliveMask & (1u << i)) ++count;
+  }
+  return count;
+}
 
 static inline void setAnim(P64::Object &obj, int16_t idx)
 {
   if (auto *anim = obj.getComponent<P64::Comp::AnimModel>()) {
-    if (anim->getMainAnim() != anim->getAnim(idx)) anim->setMainAnim(idx);
+    if (anim->getMainAnim() != anim->getAnim(idx)) {
+      anim->setMainAnim(idx);
+      if (auto *mainAnim = anim->getMainAnim()) {
+        t3d_anim_set_playing(mainAnim, true);
+        t3d_anim_update(mainAnim, 0.0f);
+      }
+    }
   }
+}
+
+static inline void stepAnim(P64::Object &obj, float dt = 0.0f, float targetFps = 0.0f, float *accum = nullptr)
+{
+  auto *anim = obj.getComponent<P64::Comp::AnimModel>();
+  if (!anim) return;
+
+  T3DAnim *mainAnim = anim->getMainAnim();
+  if (!mainAnim) return;
+
+  if (targetFps <= 0.0f || !accum) {
+    t3d_anim_set_playing(mainAnim, true);
+    if (accum) *accum = 0.0f;
+    return;
+  }
+
+  float step = 1.0f / targetFps;
+  *accum += dt;
+  if (*accum >= step) {
+    float advance = floorf(*accum / step) * step;
+    *accum -= advance;
+    t3d_anim_set_playing(mainAnim, true);
+    t3d_anim_update(mainAnim, advance);
+  }
+  t3d_anim_set_playing(mainAnim, false);
 }
 
 namespace P64::Script::CE143AA179F014DE
@@ -228,6 +278,8 @@ namespace P64::Script::CE143AA179F014DE
     // Rooms are on a grid, so the center of our room is the closest grid point to the spawn position
     data->roomX = std::floor(obj.pos.x / ROOM_SIZE + 0.5f) * ROOM_SIZE;
     data->roomZ = std::floor(obj.pos.z / ROOM_SIZE + 0.5f) * ROOM_SIZE;
+
+    data->animAccum = 0.0f;
   }
 
   void update(Object& obj, Data *data, float deltaTime)
@@ -367,6 +419,8 @@ namespace P64::Script::CE143AA179F014DE
         data->burstLeft = BURST_HITS;
       }
     }
+
+    stepAnim(obj, deltaTime, 60.0f * getAnimRateMultiplier(getRoomEnemyCount()), &data->animAccum);
   }
 
   // Pushes cats apart when they overlap each other (or any other enemy)
@@ -378,7 +432,6 @@ namespace P64::Script::CE143AA179F014DE
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
     if (!cb) return;
     auto &body = cb->getBody();
-
     float dx = obj.pos.x - event.otherObject->pos.x;
     float dz = obj.pos.z - event.otherObject->pos.z;
     float dist = std::sqrt(dx * dx + dz * dz);
