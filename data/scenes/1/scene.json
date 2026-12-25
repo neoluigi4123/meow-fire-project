@@ -1213,6 +1213,87 @@
         "uuid": 3678724942,
         "uuidPrefab": 3841058841,
         "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 3855260262273034859
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 2239816895796444941
+          },
+          {
+            "data": {
+              "args": {
+                "lifeAdded": " 10"
+              },
+              "script": 14680317102790539880
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 4634219927285188085
+          }
+        ],
+        "enabled": true,
+        "name": "CatFood",
+        "pos": [
+          -3.623633861541748,
+          0.23872444033622742,
+          0.18054234981536865
+        ],
+        "propOverrides": {},
+        "proportionalScale": true,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 4027018460,
+        "uuidPrefab": 0,
+        "visMask": 1
       }
     ],
     "components": [],
