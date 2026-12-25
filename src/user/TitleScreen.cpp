@@ -1,11 +1,12 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
+#include "GameManagerData.h"
 
 namespace P64::Script::CAAEBE243890DE71
 {
   enum BTNType : uint8_t
   {
-    BTN_START = 0,      // Scene 1 is game loop
+    BTN_START = 0,      // Scene 5 is tutorial followed by game loop
     BTN_STAFF_ROLL = 1, // Scene 3 is staff roll
     BTN_COUNT
   };
@@ -57,7 +58,7 @@ namespace P64::Script::CAAEBE243890DE71
       switch (data->selectionID)
       {
         case BTN_START:
-          SceneManager::load(1);
+          SceneManager::load(User::gHasPlayedGameThisSession ? 1 : 5);
           break;
         case BTN_STAFF_ROLL:
           SceneManager::load(3);

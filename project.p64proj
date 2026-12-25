@@ -51,8 +51,8 @@
     "saveType": 0
   },
   "romName": "Meow-fire",
-  "sceneIdLastOpened": 1,
-  "sceneIdOnBoot": 2,
+  "sceneIdLastOpened": 5,
+  "sceneIdOnBoot": 5,
   "sceneIdOnReset": 1,
   "visLayer0": "Default",
   "visLayer1": "",

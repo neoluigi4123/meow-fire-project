@@ -12,6 +12,7 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
 
   void init(Object& obj, Data *data)
   {
+    User::gHasPlayedGameThisSession = true;
     User::resetRunEndState();
     User::resetScore();
     if (data->maxTime <= 0.0f) data->maxTime = 180.0f;

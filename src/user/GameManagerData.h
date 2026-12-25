@@ -3,6 +3,8 @@
 
 namespace P64::User
 {
+  inline bool gHasPlayedGameThisSession = false;
+
   // score init
   inline uint32_t gRunScore = 0;
 
