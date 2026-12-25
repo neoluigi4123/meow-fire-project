@@ -52,7 +52,7 @@
   },
   "romName": "Meow-fire",
   "sceneIdLastOpened": 5,
-  "sceneIdOnBoot": 5,
+  "sceneIdOnBoot": 2,
   "sceneIdOnReset": 1,
   "visLayer0": "Default",
   "visLayer1": "",

@@ -50,7 +50,6 @@ namespace P64::Script::CDF7B7492D440C52
     uint8_t aliveMask[ROOM_COUNT] = {};
     uint16_t enemyIds[ROOM_COUNT][MAX_ENEMIES_PER_ROOM] = {};
     uint16_t doorId;
-    uint16_t stairsId = 0;
     bool transitionStarted = false;
   );
 
@@ -178,24 +177,12 @@ namespace P64::Script::CDF7B7492D440C52
         data->enemyIds[room][i] = 0;
     }
     data->doorId = 0;
-
-    data->stairsId = obj.getScene().addObject(
-      "prefabs/Stairs"_prefab,
-      { obj.pos.x + LAST_ROOM * ROOM_SIZE, obj.pos.y, obj.pos.z },
-      { 1.0f, 1.0f, 1.0f },
-      { 0.0f, 0.7f, 0.0f, 0.7f });
   }
 
   void destroy(Object &obj, Data *data)
   {
     despawnAllEnemies(obj, data);
     despawnDoors(obj, data);
-    if (data->stairsId != 0)
-    {
-      if (Object *stairs = obj.getScene().getObjectById(data->stairsId))
-        obj.getScene().removeObject(*stairs);
-      data->stairsId = 0;
-    }
   }
 
   void update(Object &obj, Data *data, float deltaTime)
