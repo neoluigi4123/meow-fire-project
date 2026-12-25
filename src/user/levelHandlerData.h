@@ -16,6 +16,7 @@ namespace P64::User
     uint8_t enemyCount;
     uint8_t aliveMask;
     uint8_t enemyTypes[MAX_ROOM_ENEMIES];
+    bool healAvailable;
     bool used;
   };
 
@@ -126,22 +127,34 @@ namespace P64::User
     int16_t cellZ;
     uint8_t floor;
     uint8_t doorMask; // bit 0: +Z, bit 1: +X, bit 2: -Z, bit 3: -X
+    bool healEligible;
     bool used;
   };
 
   inline RoomDoorInfo gRoomDoorInfos[MAX_SAVED_ROOMS] = {};
 
-  inline void setRoomDoorMask(uint8_t floor, int16_t cellX, int16_t cellZ, uint8_t doorMask)
+  inline void setRoomDoorMask(uint8_t floor, int16_t cellX, int16_t cellZ, uint8_t doorMask, bool healEligible)
   {
     for (int i = 0; i < MAX_SAVED_ROOMS; i++)
     {
       if (!gRoomDoorInfos[i].used ||
           (gRoomDoorInfos[i].floor == floor && gRoomDoorInfos[i].cellX == cellX && gRoomDoorInfos[i].cellZ == cellZ))
       {
-        gRoomDoorInfos[i] = { cellX, cellZ, floor, doorMask, true };
+        gRoomDoorInfos[i] = { cellX, cellZ, floor, doorMask, healEligible, true };
         return;
       }
     }
+  }
+
+  inline bool getRoomHealEligible(uint8_t floor, int16_t cellX, int16_t cellZ)
+  {
+    for (int i = 0; i < MAX_SAVED_ROOMS; i++)
+    {
+      if (gRoomDoorInfos[i].used &&
+          gRoomDoorInfos[i].floor == floor && gRoomDoorInfos[i].cellX == cellX && gRoomDoorInfos[i].cellZ == cellZ)
+        return gRoomDoorInfos[i].healEligible;
+    }
+    return false;
   }
 
   inline uint8_t getRoomDoorMask(uint8_t floor, int16_t cellX, int16_t cellZ)
@@ -153,6 +166,12 @@ namespace P64::User
         return gRoomDoorInfos[i].doorMask;
     }
     return 0;
+  }
+
+  inline void markRoomHealTaken(int16_t saveIndex)
+  {
+    if (saveIndex >= 0 && saveIndex < MAX_SAVED_ROOMS && gSavedRooms[saveIndex].used)
+      gSavedRooms[saveIndex].healAvailable = false;
   }
 
   inline void setFloorBossDefeated(uint8_t floor, bool defeated = true)
@@ -208,6 +227,7 @@ namespace P64::User
 
     bool spawned = false;
     int16_t saveIndex = -1;
+    uint16_t healObjectId = 0;
     uint8_t enemyCount = 0;
     uint8_t aliveMask = 0;
     uint8_t enemyTypes[MAX_ROOM_ENEMIES] = {};

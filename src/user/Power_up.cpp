@@ -1,6 +1,7 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "CharacterData.h"
+#include "levelHandlerData.h"
 #include <cmath>
 
 namespace P64::Script::CBBAF6A015EBFA68
@@ -11,6 +12,8 @@ namespace P64::Script::CBBAF6A015EBFA68
 
     [[P64::Name("Life added")]]
     uint8_t lifeAdded = 10;
+    [[P64::Name("Zoomies Gauge Added"), P64::Range(0.0f, 1.0f)]]
+    float zoomiesGaugeAdded = 0.0f;
   );
 
   // The following functions are called by the engine at different points in the object's lifecycle.
@@ -38,7 +41,11 @@ namespace P64::Script::CBBAF6A015EBFA68
     const float dist = std::sqrt(dx * dx + dz * dz);
 
     if (dist < 1.0f) {
-      playerData->life += data->lifeAdded;
+      playerData->life += data->lifeAdded; // Cap is already handled in Character.cpp update()
+      if (data->zoomiesGaugeAdded > 0.0f)
+        gZoomiesGaugeGain += data->zoomiesGaugeAdded;
+      if (User::gCurrentRoomData && User::gCurrentRoomData->healObjectId == obj.id)
+        User::markRoomHealTaken(User::gCurrentRoomData->saveIndex);
       obj.remove();
       return;
     }

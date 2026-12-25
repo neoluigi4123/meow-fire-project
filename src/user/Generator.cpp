@@ -240,7 +240,7 @@ namespace P64::Script::C3B25526DBF00284
 
     int16_t worldCellX = (int16_t)floorf(pos.x / ROOM_SIZE + 0.5f);
     int16_t worldCellZ = (int16_t)floorf(pos.z / ROOM_SIZE + 0.5f);
-    User::setRoomDoorMask(data->currentFloor, worldCellX, worldCellZ, r.doorMask);
+    User::setRoomDoorMask(data->currentFloor, worldCellX, worldCellZ, r.doorMask, r.type == DEADEND_ROOM && r.depth >= 2);
 
     data->roomIds[i] = obj.getScene().addObject(prefab, pos, {1, 1, 1}, ROT[r.rot]);
 

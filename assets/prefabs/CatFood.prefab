@@ -45,7 +45,8 @@
       {
         "data": {
           "args": {
-            "lifeAdded": " 10"
+            "lifeAdded": " 10",
+            "zoomiesGaugeAdded": "0.104999997"
           },
           "script": 14680317102790539880
         },

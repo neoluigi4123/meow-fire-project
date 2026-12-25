@@ -290,6 +290,8 @@ namespace P64::Script::C4E8B9D13A5C0760
         data->life = 0;
       }
     }
+    if (data->life > data->startLife) data->life = data->startLife; // Life cap
+    
     // We don't have any more damage to apply, so we reset the damage counter
     gPlayerDamage = 0;
 

@@ -152,6 +152,46 @@ namespace P64::Script::CAE1FE30BF923578
     data->doorsSpawned = false;
   }
 
+  static void despawnHeal(Object &obj, Data *data, bool fromDestroy = false)
+  {
+    if (data->healObjectId == 0) return;
+
+    auto &scene = obj.getScene();
+    if (fromDestroy)
+    {
+      queuePendingEnemyRemoval(data->healObjectId);
+    }
+    else if (Object *heal = scene.getObjectById(data->healObjectId))
+    {
+      scene.removeObject(*heal);
+    }
+    data->healObjectId = 0;
+  }
+
+  static void updateHeal(Object &obj, Data *data)
+  {
+    if (data->saveIndex < 0 || data->saveIndex >= User::MAX_SAVED_ROOMS)
+      return;
+
+    auto &roomState = User::gSavedRooms[data->saveIndex];
+    if (!roomState.used || !roomState.healAvailable)
+    {
+      data->healObjectId = 0;
+      return;
+    }
+
+    auto &scene = obj.getScene();
+    if (data->healObjectId != 0 && scene.getObjectById(data->healObjectId))
+      return;
+
+    data->healObjectId = 0;
+    const uint32_t prefab = (rand() % 2 == 0)
+      ? "prefabs/CatFood"_prefab
+      : "prefabs/Fish"_prefab;
+    const fm_vec3_t pos{obj.pos.x, obj.pos.y + 0.5f, obj.pos.z};
+    data->healObjectId = scene.addObject(prefab, pos);
+  }
+
   static void syncDeadEnemies(Object &obj, Data *data)
   {
     auto &scene = obj.getScene();
@@ -363,6 +403,7 @@ namespace P64::Script::CAE1FE30BF923578
 
     data->spawned = false;
     data->doorsSpawned = false;
+    data->healObjectId = 0;
     for (uint8_t d = 0; d < 4; d++)
       data->doorIds[d] = 0;
     data->saveIndex = -1;
@@ -411,6 +452,7 @@ namespace P64::Script::CAE1FE30BF923578
       slot.cellZ = cellZ;
       slot.enemyCount = data->enemyCount;
       slot.aliveMask = data->aliveMask;
+      slot.healAvailable = User::getRoomHealEligible(floor, cellX, cellZ);
       for (uint8_t k = 0; k < data->enemyCount; k++)
         slot.enemyTypes[k] = data->enemyTypes[k];
       data->saveIndex = (int16_t)freeSlot;
@@ -421,6 +463,7 @@ namespace P64::Script::CAE1FE30BF923578
   {
     despawnEnemies(obj, data, true);
     despawnDoors(obj, data, true);
+    despawnHeal(obj, data, true);
     
     if (User::gCurrentRoomData == data)
       User::gCurrentRoomData = nullptr;
@@ -432,8 +475,6 @@ namespace P64::Script::CAE1FE30BF923578
 
     if (!gPlayerObj) return;
 
-    if (data->enemyCount == 0) return;
-
     bool onCurrentFloor = (data->saveIndex < 0 || data->saveIndex >= User::MAX_SAVED_ROOMS)
       || (User::gSavedRooms[data->saveIndex].floor == User::gCurrentFloor);
 
@@ -443,10 +484,13 @@ namespace P64::Script::CAE1FE30BF923578
         User::gCurrentRoomData = nullptr;
       despawnEnemies(obj, data);
       despawnDoors(obj, data);
+      despawnHeal(obj, data);
       return;
     }
 
     User::gCurrentRoomData = data;
+
+    updateHeal(obj, data);
 
     if (!data->spawned)
     {
