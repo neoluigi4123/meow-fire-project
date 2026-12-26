@@ -1,12 +1,24 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "scene/components/charBody.h"
-#include <cmath>
+#include <t3d/t3dmodel.h>
+#include <t3d/t3danim.h>
+#include "assets/assetManager.h"
+#include "lib/matrixManager.h"
+#include "renderer/drawLayer.h"
+#include "renderer/material.h"
+#include "scene/object.h"
+#include "script/scriptTable.h"
+#define private public
 #include "scene/components/animModel.h"
+#undef private
+#include <cmath>
+#include <cstring>
+#include <malloc.h>
+#include "renderer/renderScale.h"
 #include "CharacterData.h"
 #include "PropData.h"
 #include "levelHandlerData.h"
-#include "renderer/drawLayer.h" // Used to render the zoomies gauge
 #include "GameManagerData.h"
 
 static inline float wrapAngle(float a)
@@ -132,6 +144,192 @@ static inline void playAnimFromStart(P64::Object &obj, int16_t idx)
   }
 }
 
+namespace P64::User
+{
+  static constexpr int VISIBLE_TRAILS = 4;
+  static constexpr int TRAIL_SLOTS = VISIBLE_TRAILS + 2;
+  static constexpr float TRAIL_SAMPLE_TIME = 0.045f;
+  static constexpr float TRAIL_FADE_SPEED = 4.0f;
+  static constexpr float TRAIL_SCALE_BOOST = 1.04f;
+  static constexpr bool TRAIL_SHADED_VOLUME = false;
+
+  struct ZoomiesTrailState
+  {
+    T3DMat4FP* uncachedMats = nullptr;
+    int boneCount = 0;
+    int strideMats = 0;
+    int head = 0;
+    float sampleTimer = TRAIL_SAMPLE_TIME;
+    float huePhase = 0.0f;
+    float life[TRAIL_SLOTS]{};
+
+    T3DMat4FP* worldMat(int slot) const {
+      return uncachedMats + slot * strideMats;
+    }
+
+    T3DMat4FP* boneMats(int slot) const {
+      return uncachedMats + slot * strideMats + 1;
+    }
+  };
+}
+
+static P64::User::ZoomiesTrailState* gZoomiesTrail = nullptr;
+static bool gZoomiesTrailActive = false;
+
+static void destroyZoomiesTrail()
+{
+  gZoomiesTrailActive = false;
+  if (!gZoomiesTrail) return;
+  if (gZoomiesTrail->uncachedMats) free_uncached(gZoomiesTrail->uncachedMats);
+  delete gZoomiesTrail;
+  gZoomiesTrail = nullptr;
+}
+
+static P64::User::ZoomiesTrailState* ensureTrailInit(P64::Object& obj)
+{
+  if (gZoomiesTrail) return gZoomiesTrail;
+
+  auto* anim = obj.getComponent<P64::Comp::AnimModel>();
+  if (!anim || !anim->skelMain.skeletonRef || anim->skelMain.skeletonRef->boneCount == 0) return nullptr;
+
+  auto* state = new P64::User::ZoomiesTrailState();
+  state->boneCount = anim->skelMain.skeletonRef->boneCount;
+  state->strideMats = 1 + state->boneCount;
+
+  const size_t totalBytes = static_cast<size_t>(P64::User::TRAIL_SLOTS)
+    * static_cast<size_t>(state->strideMats) * sizeof(T3DMat4FP);
+  state->uncachedMats = static_cast<T3DMat4FP*>(malloc_uncached_aligned(16, totalBytes));
+  if (!state->uncachedMats) {
+    debugf("If you read this, the code failed to allocate uncached pose matrices.\n");
+    delete state;
+    return nullptr;
+  }
+
+  gZoomiesTrail = state;
+  return state;
+}
+
+static color_t trailNeonHue(float h, uint8_t alpha)
+{
+  h -= floorf(h);
+  const float x = (1.0f - fabsf(fmodf(h * 6.0f, 2.0f) - 1.0f)) * 255.0f;
+  const uint8_t cx = static_cast<uint8_t>(x);
+  switch (static_cast<int>(h * 6.0f)) {
+    case 0:  return RGBA32(255, cx,  0,   alpha);
+    case 1:  return RGBA32(cx,  255, 0,   alpha);
+    case 2:  return RGBA32(0,   255, cx,  alpha);
+    case 3:  return RGBA32(0,   cx,  255, alpha);
+    case 4:  return RGBA32(cx,  0,   255, alpha);
+    default: return RGBA32(255, 0,   cx,  alpha);
+  }
+}
+
+static void updateZoomiesTrail(P64::Object& obj, float dt, bool active)
+{
+  gZoomiesTrailActive = active;
+  if (!gZoomiesTrail && !active) return;
+  auto* t = ensureTrailInit(obj);
+  if (!t) return;
+
+  t->huePhase += dt * 1.8f;
+  if (t->huePhase >= 1.0f) t->huePhase -= 1.0f;
+
+  for (int i = 0; i < P64::User::TRAIL_SLOTS; ++i) {
+    if (t->life[i] > 0.0f) {
+      t->life[i] -= dt * P64::User::TRAIL_FADE_SPEED;
+      if (t->life[i] < 0.0f) t->life[i] = 0.0f;
+    }
+  }
+
+  if (!active) {
+    t->sampleTimer = P64::User::TRAIL_SAMPLE_TIME;
+    return;
+  }
+
+  t->sampleTimer += dt;
+  if (t->sampleTimer < P64::User::TRAIL_SAMPLE_TIME) return;
+  t->sampleTimer = 0.0f;
+
+  auto* anim = obj.getComponent<P64::Comp::AnimModel>();
+  if (!anim || !anim->skelMain.boneMatricesFP) return;
+
+  const auto& skel = anim->skelMain;
+  const T3DMat4FP* curBones = skel.boneMatricesFP + skel.currentBufferIdx * t->boneCount;
+
+  t->head = (t->head + 1) % P64::User::TRAIL_SLOTS;
+  t->life[t->head] = 1.0f;
+
+  P64::Renderer::fillModelMatrixFP(
+    t->worldMat(t->head),
+    obj.scale * P64::User::TRAIL_SCALE_BOOST,
+    obj.rot,
+    obj.pos,
+    anim->vertexScale
+  );
+  std::memcpy(t->boneMats(t->head), curBones, static_cast<size_t>(t->boneCount) * sizeof(T3DMat4FP));
+}
+
+static void drawZoomiesTrail(P64::Object& obj)
+{
+  auto* t = gZoomiesTrail;
+  if (!t) return;
+
+  auto* anim = obj.getComponent<P64::Comp::AnimModel>();
+  if (!anim || !anim->model) return;
+
+  bool anyAlive = false;
+  for (int step = 0; step < P64::User::VISIBLE_TRAILS; ++step) {
+    const int idx = (t->head - step + P64::User::TRAIL_SLOTS) % P64::User::TRAIL_SLOTS;
+    if (t->life[idx] > 0.02f) {
+      anyAlive = true;
+      break;
+    }
+  }
+  if (!anyAlive) return;
+
+  P64::DrawLayer::use3D(1);
+
+  rdpq_sync_pipe();
+  rdpq_mode_push();
+  rdpq_set_mode_standard();
+  rdpq_mode_begin();
+    rdpq_mode_zbuf(true, false);
+    rdpq_mode_fog(0);
+    rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
+    rdpq_mode_combiner(
+      P64::User::TRAIL_SHADED_VOLUME
+        ? RDPQ_COMBINER1((SHADE, 0, PRIM, 0), (0, 0, 0, PRIM))
+        : RDPQ_COMBINER_FLAT
+    );
+  rdpq_mode_end();
+
+  t3d_state_set_drawflags(
+    P64::User::TRAIL_SHADED_VOLUME
+      ? static_cast<T3DDrawFlags>(T3D_FLAG_DEPTH | T3D_FLAG_SHADED | T3D_FLAG_CULL_BACK)
+      : static_cast<T3DDrawFlags>(T3D_FLAG_DEPTH | T3D_FLAG_CULL_BACK)
+  );
+
+  for (int step = P64::User::VISIBLE_TRAILS - 1; step >= 0; --step) {
+    const int idx = (t->head - step + P64::User::TRAIL_SLOTS) % P64::User::TRAIL_SLOTS;
+    const float life = t->life[idx];
+    if (life <= 0.02f) continue;
+
+    t3d_matrix_set(t->worldMat(idx), true);
+    const float hue = t->huePhase + step * 0.17f;
+    const uint8_t alpha = static_cast<uint8_t>(life * 175.0f);
+    rdpq_set_prim_color(trailNeonHue(hue, alpha));
+
+    T3DModelIter it = t3d_model_iter_create(anim->model, T3D_CHUNK_TYPE_OBJECT);
+    while (t3d_model_iter_next(&it)) {
+      t3d_model_draw_object(it.object, t->boneMats(idx));
+    }
+  }
+
+  rdpq_set_prim_color({255, 255, 255, 255});
+  rdpq_mode_pop();
+  P64::DrawLayer::useDefault();
+}
+
 // Collision layer 1 is the enemy layer. Masks are bits, so layer 1 = 1 << 1
 static constexpr uint8_t ENEMY_LAYER_MASK = 1 << 1;
 static constexpr float KNOCKBACK_TIME = 0.18f; // no steering during this time
@@ -195,6 +393,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void init(Object& obj, Data *data)
   {
     // initialization, this is called once when the object spawns
+    destroyZoomiesTrail();
     gPlayerObj = &obj;
     if (data->speed <= 0.0f) data->speed = 2.5f;
     if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
@@ -256,6 +455,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void destroy(Object& obj, Data *data)
   {
     // clean-up, this is called when the object gets deleted
+    destroyZoomiesTrail();
     if (gPlayerObj == &obj) gPlayerObj = nullptr; // This is used to clean up some unused pointed ref
   }
 
@@ -295,10 +495,16 @@ namespace P64::Script::C4E8B9D13A5C0760
     // We don't have any more damage to apply, so we reset the damage counter
     gPlayerDamage = 0;
 
-    if (deltaTime <= 0.0001f) return;
+    if (deltaTime <= 0.0001f) {
+      updateZoomiesTrail(obj, deltaTime, false);
+      return;
+    }
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
-    if(!cb) return;
+    if(!cb) {
+      updateZoomiesTrail(obj, deltaTime, false);
+      return;
+    }
     auto &body = cb->getBody();
 
     // Frozen: stop in place, ignore input until gPlayerMovable is back to true
@@ -307,6 +513,7 @@ namespace P64::Script::C4E8B9D13A5C0760
       data->velX = 0.0f;
       data->velZ = 0.0f;
       setAnim(obj, ANIM_IDLE);
+      updateZoomiesTrail(obj, deltaTime, false);
       return;
     }
 
@@ -709,6 +916,11 @@ namespace P64::Script::C4E8B9D13A5C0760
     gPlayerZ = obj.pos.z;
     gPlayerYaw = (data->attack == 1) ? attackYaw : data->curYaw;
     gPlayerAttack = data->attack;
+
+    const float trailSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
+    const bool trailActive = data->zoomies
+      && trailSpeed >= data->maxZoomiesSpeed * data->zoomiesInvincibilityThreshold;
+    updateZoomiesTrail(obj, deltaTime, trailActive);
   }
 
   void fixedUpdate(Object& obj, Data *data, float fixedDeltaTime)
@@ -719,6 +931,8 @@ namespace P64::Script::C4E8B9D13A5C0760
   void draw(Object& obj, Data *data, float deltaTime)
   {
     // this is called once every frame, and for every active camera.
+    drawZoomiesTrail(obj);
+
     // Zoomies gauge bar, drawn on the "2D" layer (on top of the 3D scene)
     constexpr float BAR_X = 20.0f, BAR_Y = 210.0f;   // screen pixels (320x240)
     constexpr float BAR_LIFE_X = 20.0f, BAR_LIFE_Y = 30.0f; // Unused yet, will be used to render a basic life bar
@@ -743,6 +957,12 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (fillW >= 1.0f) {
       rdpq_set_fill_color(fill);
       rdpq_fill_rectangle(BAR_X, BAR_Y, BAR_X + fillW, BAR_Y + BAR_H);
+    }
+
+    // Temporary diagnostic for the trail's speed/Zoomies activation condition.
+    if (gZoomiesTrailActive) {
+      rdpq_set_fill_color({255, 0, 255, 255});
+      rdpq_fill_rectangle(BAR_X + BAR_W + 5, BAR_Y, BAR_X + BAR_W + 13, BAR_Y + BAR_H);
     }
 
     rdpq_set_fill_color({50, 255, 90, 255});
