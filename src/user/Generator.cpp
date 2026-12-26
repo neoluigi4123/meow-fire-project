@@ -227,8 +227,8 @@ namespace P64::Script::C3B25526DBF00284
       obj.pos.z + r.z * ROOM_SIZE
     };
     const float bossYaw = static_cast<float>(r.rot) * 1.57079632679f;
-    constexpr float BOSS_LOCAL_X_OFFSET = 1.0f;
-    constexpr float BOSS_LOCAL_Z_OFFSET = -2.25f;
+    constexpr float BOSS_LOCAL_X_OFFSET = 1.5f;
+    constexpr float BOSS_LOCAL_Z_OFFSET = -2.0f;
     fm_vec3_t bossPos = {
       obj.pos.x + r.x * ROOM_SIZE + BOSS_LOCAL_X_OFFSET * cosf(bossYaw) + BOSS_LOCAL_Z_OFFSET * sinf(bossYaw),
       obj.pos.y + 0.5f,
