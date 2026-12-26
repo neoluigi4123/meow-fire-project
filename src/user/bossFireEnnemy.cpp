@@ -18,6 +18,74 @@ namespace P64::Script::CE4FBA0C7F78C62A
 {
   P64_DATA_TYPE(User::bossFireEnnemyData);
 
+  constexpr uint8_t MAX_TRACKED_SPAWNED_ENEMIES = 48;
+  static uint16_t spawnedEnemyIds[MAX_TRACKED_SPAWNED_ENEMIES] = {};
+
+  static void pruneSpawnedEnemies(Object &obj)
+  {
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < MAX_TRACKED_SPAWNED_ENEMIES; ++i)
+    {
+      uint16_t &enemyId = spawnedEnemyIds[i];
+      if (enemyId != 0 && !scene.getObjectById(enemyId))
+        enemyId = 0;
+    }
+  }
+
+  static uint8_t getRoomEnemyCount(Object &obj)
+  {
+    uint8_t count = 1; // The boss itself is an enemy in the room.
+    if (User::gCurrentRoomData)
+    {
+      const auto *room = User::gCurrentRoomData;
+      for (uint8_t i = 0; i < room->enemyCount; ++i)
+      {
+        if (room->aliveMask & (1u << i))
+          ++count;
+      }
+    }
+
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < MAX_TRACKED_SPAWNED_ENEMIES; ++i)
+    {
+      if (spawnedEnemyIds[i] != 0 && scene.getObjectById(spawnedEnemyIds[i]))
+        ++count;
+    }
+    return count;
+  }
+
+  static void clearSpawnedEnemies(Object &obj)
+  {
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < MAX_TRACKED_SPAWNED_ENEMIES; ++i)
+    {
+      if (Object *enemy = scene.getObjectById(spawnedEnemyIds[i]))
+        scene.removeObject(*enemy);
+      spawnedEnemyIds[i] = 0;
+    }
+  }
+
+  static void clearRoomEnemies(Object &obj)
+  {
+    auto &scene = obj.getScene();
+    if (User::gCurrentRoomData)
+    {
+      auto *room = User::gCurrentRoomData;
+      for (uint8_t i = 0; i < room->enemyCount; ++i)
+      {
+        if (Object *enemy = scene.getObjectById(room->enemyIds[i]))
+          scene.removeObject(*enemy);
+        room->enemyIds[i] = 0;
+      }
+
+      room->aliveMask = 0;
+      if (room->saveIndex >= 0 && room->saveIndex < User::MAX_SAVED_ROOMS)
+        User::gSavedRooms[room->saveIndex].aliveMask = 0;
+    }
+
+    clearSpawnedEnemies(obj);
+  }
+
   // The following functions are called by the engine at different points in the object's lifecycle.
   // If you don't need a specific function you can remove it.
 
@@ -38,11 +106,13 @@ namespace P64::Script::CE4FBA0C7F78C62A
 
   void destroy(Object& obj, Data *data)
   {
-    // clean-up, this is called when the object gets deleted
+    clearSpawnedEnemies(obj);
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
+    pruneSpawnedEnemies(obj);
+
     // this is called once every frame, put your main logic here
     setAnim(obj, 0); // Anim '0' is Idle
     std::rand();
@@ -75,6 +145,7 @@ namespace P64::Script::CE4FBA0C7F78C62A
           data->life -= data->damage * gPlayerDamageFactor;
           if (data->life <= 0.0f) {
             User::setFloorBossDefeated(User::gCurrentFloor);
+            clearRoomEnemies(obj);
             User::rollFloorPerks(User::gCurrentFloor, 3); // Spawn 3 perks
             gZoomiesGaugeGain += data->zoomiesReward;
             obj.remove();
@@ -96,6 +167,9 @@ namespace P64::Script::CE4FBA0C7F78C62A
         int32_t count = minC + (std::rand() % (maxC - minC + 1));
 
         for (int32_t i = 0; i < count; ++i) {
+          if (getRoomEnemyCount(obj) > 7)
+            break;
+
           float rx = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
           float rz = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
 
@@ -105,7 +179,16 @@ namespace P64::Script::CE4FBA0C7F78C62A
             obj.pos.z + data->roomMinZ + rz * (data->roomMaxZ - data->roomMinZ)
           };
 
-          obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);
+          uint16_t enemyId = obj.getScene().addObject("prefabs/smallFire"_prefab, spawnPos);
+          for (uint8_t tracked = 0; tracked < MAX_TRACKED_SPAWNED_ENEMIES; ++tracked)
+          {
+            uint16_t &trackedId = spawnedEnemyIds[tracked];
+            if (trackedId == 0)
+            {
+              trackedId = enemyId;
+              break;
+            }
+          }
         }
       }
     }
