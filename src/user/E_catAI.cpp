@@ -255,6 +255,7 @@ namespace P64::Script::CE143AA179F014DE
     data->life = data->startLife;
     data->hitCooldown = 0.4f;
     data->attacking = 0;
+    data->attackStartCooldown = data->initialAttackDelay > 0.0f ? data->initialAttackDelay : 0.0f;
     data->attackCooldown = 0.0f;
     data->burstLeft = 0;
     data->fleeTimer = 0.0f;
@@ -286,6 +287,7 @@ namespace P64::Script::CE143AA179F014DE
   {
     if (data->hitCooldown > 0.0f) data->hitCooldown -= deltaTime;
     if (data->attackCooldown > 0.0f) data->attackCooldown -= deltaTime;
+    if (data->attackStartCooldown > 0.0f) data->attackStartCooldown -= deltaTime;
     if (data->fleeTimer > 0.0f) data->fleeTimer -= deltaTime;
     if (data->stunTimer > 0.0f) data->stunTimer -= deltaTime;
 
@@ -306,7 +308,8 @@ namespace P64::Script::CE143AA179F014DE
     float dirZ = dz / dist;
 
     bool stunned = data->stunTimer > 0.0f;
-    bool fleeing = !stunned && (data->fleeTimer > 0.0f || (dist < FLEE_DIST && !data->attacking));
+    bool canChangeMode = data->attackStartCooldown <= 0.0f;
+    bool fleeing = !stunned && canChangeMode && (data->fleeTimer > 0.0f || (dist < FLEE_DIST && !data->attacking));
 
     bool circling = false;
 
@@ -371,7 +374,7 @@ namespace P64::Script::CE143AA179F014DE
     if (!stunned && !data->attacking && data->fleeTimer <= 0.0f)
     {
       data->wanderingTimer += deltaTime;
-      if (data->wanderingTimer > data->attackWait)
+      if (canChangeMode && data->wanderingTimer > data->attackWait)
       {
         data->wanderingTimer = 0.0f;
         data->attacking = 1;
@@ -412,7 +415,7 @@ namespace P64::Script::CE143AA179F014DE
         }
       }
 
-      if (data->corneredTimer > CORNERED_TIME)
+      if (canChangeMode && data->corneredTimer > CORNERED_TIME)
       {
         data->corneredTimer = 0.0f;
         data->fleeTimer = 0.0f;

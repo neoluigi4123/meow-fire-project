@@ -265,6 +265,7 @@ namespace P64::Script::CC5C799850628C1C
     data->life = data->startLife;
     data->hitCooldown = 0.4f;
     data->attacking = false;
+    data->attackStartCooldown = data->initialAttackDelay > 0.0f ? data->initialAttackDelay : 0.0f;
     data->roaming = 0.0f;
     data->approachTimer = 0.0f;
     data->attackCooldown = 0.0f;
@@ -292,6 +293,7 @@ namespace P64::Script::CC5C799850628C1C
   void update(Object& obj, Data *data, float deltaTime)
   {
     if (data->hitCooldown > 0.0f)    data->hitCooldown -= deltaTime;
+    if (data->attackStartCooldown > 0.0f) data->attackStartCooldown -= deltaTime;
     if (data->engageCooldown > 0.0f) data->engageCooldown -= deltaTime;
     if (data->stunTimer > 0.0f)      data->stunTimer -= deltaTime;
 
@@ -366,7 +368,7 @@ namespace P64::Script::CC5C799850628C1C
     // Roam & Approche
     else
     {
-      if (data->roaming <= data->roamThreshold)
+      if (data->attackStartCooldown > 0.0f || data->roaming <= data->roamThreshold)
       {
         // Choisit une position random autour de lui, y va et augmente le timer de roaming
         data->roaming += deltaTime;

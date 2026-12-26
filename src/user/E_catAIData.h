@@ -7,6 +7,8 @@ namespace P64::User
   {
     [[P64::Name("Player")]]
     ObjectRef player;
+    [[P64::Name("Initial Attack Delay")]]
+    float initialAttackDelay = 0.5f;
     [[P64::Name("Starting Life")]]
     float startLife = 5.0f;
     [[P64::Name("Hit Range")]]
@@ -30,6 +32,7 @@ namespace P64::User
     float hitCooldown = 0.0f;
     float life = 0.0f;
     bool attacking = 0;
+    float attackStartCooldown = 0.0f;
     float roomX = 0.0f;
     float roomZ = 0.0f;
     float wanderingTimer = 0.0f;

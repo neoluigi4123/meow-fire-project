@@ -35,6 +35,7 @@
         "data": {
           "args": {
             "accel": " 3.0f",
+            "initialAttackDelay": " 0.5f",
             "attackThreshold": " 0.85f",
             "damage": "1.0f",
             "hitRange": " 3.0f",

@@ -35,6 +35,7 @@
         "data": {
           "args": {
             "accel": " 5.5f",
+            "initialAttackDelay": " 0.5f",
             "aggroRange": " 0.0f",
             "damage": "2.0f",
             "dashSpeed": " 0.0f",
