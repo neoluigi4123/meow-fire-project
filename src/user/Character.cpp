@@ -146,9 +146,9 @@ static inline void playAnimFromStart(P64::Object &obj, int16_t idx)
 
 namespace P64::User
 {
-  static constexpr int VISIBLE_TRAILS = 4;
+  static constexpr int VISIBLE_TRAILS = 2;
   static constexpr int TRAIL_SLOTS = VISIBLE_TRAILS + 2;
-  static constexpr float TRAIL_SAMPLE_TIME = 0.045f;
+  static constexpr float TRAIL_SAMPLE_TIME = 0.1f;
   static constexpr float TRAIL_FADE_SPEED = 4.0f;
   static constexpr float TRAIL_SCALE_BOOST = 1.04f;
   static constexpr bool TRAIL_SHADED_VOLUME = false;
@@ -174,11 +174,9 @@ namespace P64::User
 }
 
 static P64::User::ZoomiesTrailState* gZoomiesTrail = nullptr;
-static bool gZoomiesTrailActive = false;
 
 static void destroyZoomiesTrail()
 {
-  gZoomiesTrailActive = false;
   if (!gZoomiesTrail) return;
   if (gZoomiesTrail->uncachedMats) free_uncached(gZoomiesTrail->uncachedMats);
   delete gZoomiesTrail;
@@ -226,7 +224,6 @@ static color_t trailNeonHue(float h, uint8_t alpha)
 
 static void updateZoomiesTrail(P64::Object& obj, float dt, bool active)
 {
-  gZoomiesTrailActive = active;
   if (!gZoomiesTrail && !active) return;
   auto* t = ensureTrailInit(obj);
   if (!t) return;
@@ -968,12 +965,6 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (fillW >= 1.0f) {
       rdpq_set_fill_color(fill);
       rdpq_fill_rectangle(BAR_X, BAR_Y, BAR_X + fillW, BAR_Y + BAR_H);
-    }
-
-    // Temporary diagnostic for the trail's speed/Zoomies activation condition.
-    if (gZoomiesTrailActive) {
-      rdpq_set_fill_color({255, 0, 255, 255});
-      rdpq_fill_rectangle(BAR_X + BAR_W + 5, BAR_Y, BAR_X + BAR_W + 13, BAR_Y + BAR_H);
     }
 
     rdpq_set_fill_color({50, 255, 90, 255});
