@@ -13,6 +13,8 @@ namespace P64::User
     float hitRange = 3.0f;
     [[P64::Name("Damage Per Hit")]]
     float damage = 1.0f;
+    [[P64::Name("Player Knockback Speed")]]
+    float playerKnockbackSpeed = 2.0f;
     [[P64::Name("Knockback Speed")]]
     float knockbackSpeed = 8.0f;
     [[P64::Name("Move Speed")]]

@@ -171,6 +171,8 @@ namespace P64::Script::CC5C799850628C1C
   {
     data->attacking = false;
     data->attackCooldown = 0.0f;
+    data->attackImpactTimer = 0.0f;
+    data->attackImpactPending = false;
     data->comboCount = 0;
     data->roaming = 0.0f;
     data->approachTimer = 0.0f;
@@ -266,6 +268,8 @@ namespace P64::Script::CC5C799850628C1C
     data->roaming = 0.0f;
     data->approachTimer = 0.0f;
     data->attackCooldown = 0.0f;
+    data->attackImpactTimer = 0.0f;
+    data->attackImpactPending = false;
     data->engageCooldown = 0.0f;
     data->stunTimer = 0.0f;
     data->comboCount = 0;
@@ -314,32 +318,48 @@ namespace P64::Script::CC5C799850628C1C
     }
     else if (data->attacking)
     {
-      // Se dirige lentement vers le joueur pendant la préparation de l'attaque
-      if (dist > 1.3f) {
-        moveToward(obj, data, body, dirX, dirZ, data->moveSpeed * ATTACK_ADVANCE_MULT, deltaTime);
-      } else {
+      if (data->attackImpactPending)
+      {
+        setAnim(obj, 2); // 2 is attacking
         slowDown(body, BRAKE, deltaTime);
         turnToward(obj, data, dirX, dirZ, deltaTime);
-      }
+        data->attackImpactTimer -= deltaTime;
 
-      data->attackCooldown += deltaTime;
+        if (data->attackImpactTimer <= 0.0f)
+        {
+          // Attaque le joueur
+          if (dist <= ATTACK_RANGE) {
+            gPlayerDamage += ATTACK_DAMAGE;
+            User::addPlayerKnockback(obj, data->playerKnockbackSpeed);
+          }
 
-      if (data->attackCooldown > data->attackThreshold)
-      {
-        // Attaque le joueur
-        setAnim(obj, 2); // 2 is attacking
-        if (dist <= ATTACK_RANGE) {
-          gPlayerDamage += ATTACK_DAMAGE;
+          data->attackImpactPending = false;
+          // Si chien énergique, relancer une attaque (sinon passe en roam)
+          bool canChain = (data->comboCount + 1) < MAX_COMBO_CHAIN;
+          if (canChain && (std::rand() % 100) < data->chainChance) {
+            data->comboCount++;
+            data->attackCooldown = 0.0f; // Retour à [B]
+          } else {
+            // Passe en roam (attaque finie)
+            enterRoam(obj, data, true);
+          }
+        }
+      } else {
+        // Se dirige lentement vers le joueur pendant la préparation de l'attaque
+        if (dist > 1.3f) {
+          moveToward(obj, data, body, dirX, dirZ, data->moveSpeed * ATTACK_ADVANCE_MULT, deltaTime);
+        } else {
+          slowDown(body, BRAKE, deltaTime);
+          turnToward(obj, data, dirX, dirZ, deltaTime);
         }
 
-        // Si chien énergique, relancer une attaque (sinon passe en roam)
-        bool canChain = (data->comboCount + 1) < MAX_COMBO_CHAIN;
-        if (canChain && (std::rand() % 100) < data->chainChance) {
-          data->comboCount++;
-          data->attackCooldown = 0.0f; // Retour à [B]
-        } else {
-          // Passe en roam (attaque finie)
-          enterRoam(obj, data, true);
+        data->attackCooldown += deltaTime;
+
+        if (data->attackCooldown > data->attackThreshold)
+        {
+          setAnim(obj, 2); // 2 is attacking
+          data->attackImpactPending = true;
+          data->attackImpactTimer = 0.75f;
         }
       }
     }

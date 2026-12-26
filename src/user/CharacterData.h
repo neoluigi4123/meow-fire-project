@@ -12,6 +12,8 @@
     // Damage waiting to be applied to the player. Enemies add to it: gPlayerDamage += 1;
     // The player removes it from its life and sets it back to 0 every frame.
     inline int gPlayerDamage = 0;
+    inline float gPlayerKnockbackX = 0.0f;
+    inline float gPlayerKnockbackZ = 0.0f;
 
     // Set to false to freeze the player (no input, no movement), e.g. during a floor change fade.
     // Whoever sets it to false is responsible for setting it back to true.

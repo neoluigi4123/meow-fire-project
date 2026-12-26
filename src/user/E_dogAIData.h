@@ -14,6 +14,8 @@ namespace P64::User
     float hitRange = 3.0f;
     [[P64::Name("Damage Per Hit")]]
     float damage = 1.0f;
+    [[P64::Name("Player Knockback Speed")]]
+    float playerKnockbackSpeed = 3.0f;
     [[P64::Name("Knockback Speed")]]
     float knockbackSpeed = 2.5f;
     [[P64::Name("Move Speed")]]
@@ -25,7 +27,7 @@ namespace P64::User
     [[P64::Name("Roam Threshold")]]
     float roamThreshold = 2.5f;
     [[P64::Name("Attack Threshold")]]
-    float attackThreshold = 0.85f;
+    float attackThreshold = 0.6f;
 
     // Énergie du chien : 0 = calme (enchaîne peu), 1 = énergique (relance souvent)
     [[P64::Name("Min Energy"), P64::Range(0, 1)]]
@@ -50,6 +52,8 @@ namespace P64::User
 
     // Attaque / Stun
     float attackCooldown = 0.0f; // Temps de charge/préparation pendant l'attaque (> attackThreshold)
+    float attackImpactTimer = 0.0f; // Délai avant l'impact de l'attaque
+    bool attackImpactPending = false; // Attaque en attente de son impact
     float engageCooldown = 0.0f; // Cooldown de récupération (doit être vide pour engager)
     float stunTimer = 0.0f;
     int comboCount = 0;

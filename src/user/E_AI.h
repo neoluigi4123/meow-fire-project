@@ -23,6 +23,17 @@ namespace P64::User
     int bounceCombo;// multiplicator to deal more damage when bouncing
   };
 
+  inline void addPlayerKnockback(const Object &enemy, float speed)
+  {
+    float knockX = gPlayerX - enemy.pos.x;
+    float knockZ = gPlayerZ - enemy.pos.z;
+    float length = std::sqrt(knockX * knockX + knockZ * knockZ);
+    if (length <= 0.001f) return;
+
+    gPlayerKnockbackX += (knockX / length) * speed;
+    gPlayerKnockbackZ += (knockZ / length) * speed;
+  }
+
   // Fills 'out' with the player's current values. Returns false if there is no player.
   inline bool loadPlayer(const ObjectRef &ref, PlayerInfo &out)
   {

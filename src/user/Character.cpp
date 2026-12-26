@@ -431,6 +431,8 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (data->startLife <= 0) data->startLife = 10;
     data->life = data->startLife;
     gPlayerDamage = 0;
+    gPlayerKnockbackX = 0.0f;
+    gPlayerKnockbackZ = 0.0f;
     gPlayerMovable = true;
 
     if (data->currentAttack == 0)
@@ -489,11 +491,20 @@ namespace P64::Script::C4E8B9D13A5C0760
       {
         data->life = 0;
       }
+      // Apply knockback velocity
+      if (data->knockbackTimer <= 0.0f) {
+        data->velX += gPlayerKnockbackX;
+        data->velZ += gPlayerKnockbackZ;
+        data->knockbackTimer = KNOCKBACK_TIME;
+      }
+
     }
     if (data->life > data->startLife) data->life = data->startLife; // Life cap
     
     // We don't have any more damage to apply, so we reset the damage counter
     gPlayerDamage = 0;
+    gPlayerKnockbackX = 0.0f;
+    gPlayerKnockbackZ = 0.0f;
 
     if (deltaTime <= 0.0001f) {
       updateZoomiesTrail(obj, deltaTime, false);

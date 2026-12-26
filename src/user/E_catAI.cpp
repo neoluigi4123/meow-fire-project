@@ -331,6 +331,7 @@ namespace P64::Script::CE143AA179F014DE
       if (dist < ATTACK_RANGE && data->attackCooldown <= 0.0f)
       {
         gPlayerDamage += ATTACK_DAMAGE;
+        User::addPlayerKnockback(obj, data->playerKnockbackSpeed);
         data->burstLeft--;
         data->attackCooldown = BURST_HIT_DELAY;
         setAnim(obj, 2); // 2 is punching
