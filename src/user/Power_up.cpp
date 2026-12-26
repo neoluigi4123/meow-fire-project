@@ -11,7 +11,7 @@ namespace P64::Script::CBBAF6A015EBFA68
     float animTimer = 0.0f;
 
     [[P64::Name("Life added")]]
-    uint8_t lifeAdded = 10;
+    uint32_t lifeAdded = 10;
     [[P64::Name("Zoomies Gauge Added"), P64::Range(0.0f, 1.0f)]]
     float zoomiesGaugeAdded = 0.0f;
   );
