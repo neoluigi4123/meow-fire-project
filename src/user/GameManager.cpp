@@ -5,6 +5,9 @@
 #include "EndScreenData.h"
 #include "Fade.h"
 #include "CharacterData.h"
+#include "bitmapTextData.h"
+#include <cmath>
+#include <cstdio>
 
 namespace P64::Script::CD8F6CFD8E3D0DFE
 {
@@ -18,7 +21,6 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
     if (data->maxTime <= 0.0f) data->maxTime = 180.0f;
     data->elapsedTime = 0.0f;
     data->currentScore = 0;
-    debugf("[GM] init OK | maxTime = %.2f\n", data->maxTime);
   }
 
   void update(Object& obj, Data *data, float deltaTime)
@@ -57,5 +59,29 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
       User::Fade::toScene(4, 1.5f, 0.8f, {255, 255, 255, 255});
       return;
     }
+  }
+
+  void draw(Object& obj, Data *data, float deltaTime)
+  {
+    float remainingTime = data->maxTime - data->elapsedTime;
+    if (remainingTime < 0.0f) remainingTime = 0.0f;
+
+    int totalSeconds = static_cast<int>(std::ceil(remainingTime));
+    char timerText[24];
+    std::snprintf(timerText, sizeof(timerText), "TIME %02d:%02d",
+      totalSeconds / 60, totalSeconds % 60);
+
+    if (!BitmapText::begin()) return;
+
+    BitmapText::drawLine(
+      timerText,
+      8.0f,
+      8.0f,
+      1.5f,
+      RGBA32(255, 255, 255, 255),
+      BitmapText::Align::Right,
+      (float)display_get_width() - 16.0f
+    );
+    BitmapText::end();
   }
 }

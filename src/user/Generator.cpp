@@ -235,11 +235,27 @@ namespace P64::Script::C3B25526DBF00284
       obj.pos.z + r.z * ROOM_SIZE - BOSS_LOCAL_X_OFFSET * sinf(bossYaw) + BOSS_LOCAL_Z_OFFSET * cosf(bossYaw)
     };
 
-    uint32_t prefab;
-    if (r.type == HUB_ROOM) prefab = "prefabs/Hub"_prefab;
+    uint32_t prefab = "prefabs/Hub_Stairs"_prefab;
+    if (r.type == HUB_ROOM) {
+      // Get a random hub prefab between the two options
+      int randomValue = rand() % 2;
+      if (randomValue == 0) {
+        prefab = "prefabs/Hub"_prefab;
+      } else {
+        prefab = "prefabs/Hub_2"_prefab;
+      }
+    }
     else if (r.type == CORRIDOR_ROOM) prefab = "prefabs/Corridor"_prefab;
-    else if (r.type == DEADEND_ROOM) prefab = "prefabs/Room"_prefab;
-    else prefab = "prefabs/Hub_Stairs"_prefab;
+    else if (r.type == DEADEND_ROOM) {
+      // Get a random deadend prefab between the two options
+      int randomValue = rand() % 2;
+      if (randomValue == 0) {
+        prefab = "prefabs/Room"_prefab;
+      } else {
+        prefab = "prefabs/Room_2"_prefab;
+      }
+    }
+    else if (r.type == HUB_STAIRS_ROOM) prefab = "prefabs/Hub_Stairs"_prefab;
 
     int16_t worldCellX = (int16_t)floorf(pos.x / ROOM_SIZE + 0.5f);
     int16_t worldCellZ = (int16_t)floorf(pos.z / ROOM_SIZE + 0.5f);

@@ -56,11 +56,10 @@ namespace P64::Script::CE4FBA0C7F78C62A
 
   static void clearSpawnedEnemies(Object &obj)
   {
-    auto &scene = obj.getScene();
     for (uint8_t i = 0; i < MAX_TRACKED_SPAWNED_ENEMIES; ++i)
     {
-      if (Object *enemy = scene.getObjectById(spawnedEnemyIds[i]))
-        scene.removeObject(*enemy);
+      if (Object *enemy = obj.getScene().getObjectById(spawnedEnemyIds[i]))
+        enemy->remove();
       spawnedEnemyIds[i] = 0;
     }
   }
@@ -74,7 +73,7 @@ namespace P64::Script::CE4FBA0C7F78C62A
       for (uint8_t i = 0; i < room->enemyCount; ++i)
       {
         if (Object *enemy = scene.getObjectById(room->enemyIds[i]))
-          scene.removeObject(*enemy);
+          enemy->remove();
         room->enemyIds[i] = 0;
       }
 

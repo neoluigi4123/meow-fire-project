@@ -738,6 +738,38 @@
         "children": [],
         "components": [],
         "enabled": false,
+        "name": "Room_2",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 269919351,
+        "uuidPrefab": 3345291643,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
         "name": "E_cat",
         "pos": [
           1.7597392797470093,
@@ -1276,6 +1308,79 @@
         "selectable": true,
         "uuid": 3567092793,
         "uuidPrefab": 200990292,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "Hub_2",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 3768844470,
+        "uuidPrefab": 82642499,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "args": {
+                "fontSprite": "11050396183134680551"
+              },
+              "script": 13966350762077817872
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 11196649203267230929
+          }
+        ],
+        "enabled": true,
+        "name": "Font",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 261120330,
+        "uuidPrefab": 0,
         "visMask": 1
       }
     ],

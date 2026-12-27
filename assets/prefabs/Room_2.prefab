@@ -1,0 +1,109 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 0,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": false
+          },
+          "meshFilter": "",
+          "model": 7665334392476500546
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 15342227201218267113
+      },
+      {
+        "data": {
+          "maskRead": 1,
+          "maskWrite": 1,
+          "meshFilter": "",
+          "modelUUID": 9728647373870957773
+        },
+        "enabled": true,
+        "id": 4,
+        "name": "Collision-Mesh",
+        "uuid": 3622580121574200455
+      },
+      {
+        "data": {
+          "args": {
+            "maxEnemies": "4",
+            "minEnemies": "3",
+            "roomSize": " 10.0f",
+            "spawnMargin": " 2.0f",
+            "weightCatHard": " 1.0f",
+            "weightCatNormal": "5.375",
+            "weightDogHard": " 1.0f",
+            "weightDogNormal": "10.9370003",
+            "weightSmallFire": "31"
+          },
+          "script": 14619245350747256184
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 6256569908837157919
+      }
+    ],
+    "enabled": true,
+    "name": "Room_2",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {
+      "11272843812465326562": "1:1.000000,1.000000,1.000000",
+      "13911321452997764027": "1:0.000000,0.000000,0.000000",
+      "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+    },
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": true,
+    "uuid": 269919351,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 3345291643,
+  "version": 2
+}
