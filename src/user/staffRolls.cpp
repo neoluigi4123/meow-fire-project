@@ -44,12 +44,17 @@ namespace
     { "Tiny3D",                              CreditRole::Name, 10.0f },
     { "Pyrite64",                            CreditRole::Name, 36.0f },
 
+    { "Poiboy", CreditRole::Name, 4.0f },
+    { "Built a full endpoint on his personnal server to run many playtests, skipping per-user control configuration and installation",
+      CreditRole::Role, 36.0f },
+
     { "Special Thanks To", CreditRole::SectionHeader, 14.0f },
     { "Nico Sinban",           CreditRole::Name, 10.0f },
     { "Playtesters",           CreditRole::Name, 10.0f },
     { "The N64Brew Community", CreditRole::Name, 44.0f },
 
-    { "Thanks for playing - The Hachimi Fire Moew Team", CreditRole::Ending, 24.0f },
+    { "Thanks for playing - Kitty Cat Taken Away by the Fireman to Put Out Fire", CreditRole::Ending, 24.0f },
+    { "The Hachimi Fire Moew Team", CreditRole::Ending, 24.0f },
   };
 
   void getStyle(CreditRole role, color_t& outColor, float& outScale) {
