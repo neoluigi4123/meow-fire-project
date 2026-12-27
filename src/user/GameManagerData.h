@@ -21,9 +21,11 @@ namespace P64::User
   struct GameManagerData
   {
     [[P64::Name("Max Time (s)")]]
-    float maxTime = 180.0f;
+    float maxTime = 300.0f;
 
     float elapsedTime = 0.0f;
     int32_t currentScore = 0;
+    bool timerPausedForFloorChange = false;
+    uint8_t timerPausedFloor = 0;
   };
 }

@@ -23,6 +23,7 @@ namespace P64::User
   inline SavedRoomState gSavedRooms[MAX_SAVED_ROOMS] = {};
   inline uint8_t gCurrentFloor = 0;
   inline bool gFloorBossDefeated[MAX_FLOORS] = {};
+  inline bool gFloorBossTimerBonusAwarded[MAX_FLOORS] = {};
 
   inline constexpr int MAX_FLOOR_PERKS = 4;
 
@@ -195,6 +196,7 @@ namespace P64::User
     for (int i = 0; i < MAX_FLOORS; i++)
     {
       gFloorBossDefeated[i] = false;
+      gFloorBossTimerBonusAwarded[i] = false;
       gFloorPerks[i] = {};
     }
     gPendingPerkRead = 0;

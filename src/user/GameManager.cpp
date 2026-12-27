@@ -1,11 +1,12 @@
 #include "script/userScript.h"
+#include "renderer/drawLayer.h"
 #include "scene/sceneManager.h"
 #include "GameManagerData.h"
 #include "levelHandlerData.h"
 #include "EndScreenData.h"
 #include "Fade.h"
 #include "CharacterData.h"
-#include "bitmapTextData.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -13,22 +14,74 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
 {
   P64_DATA_TYPE(User::GameManagerData);
 
+  sprite_t* g_clockSpr = nullptr;
+  int g_clockSpriteIdx = -1;
+
+  int getClockSpriteIndex(float remainingTime)
+  {
+    float x = std::max(0.0f, remainingTime);
+    int idx = static_cast<int>(7.8f * std::logf(1.0f + x / 6.0f));
+    return std::clamp(idx, 0, 35);
+  }
+
+  void updateClockSprite(float remainingTime)
+  {
+    int targetIdx = getClockSpriteIndex(remainingTime);
+    if (targetIdx == g_clockSpriteIdx && g_clockSpr != nullptr) return;
+
+    if (g_clockSpr)
+    {
+      rspq_wait();
+      sprite_free(g_clockSpr);
+      g_clockSpr = nullptr;
+    }
+
+    char path[64];
+    std::snprintf(path, sizeof(path), "rom:/Textures/HUD/ClockRenders/%04d.sprite", targetIdx);
+    g_clockSpr = sprite_load(path);
+    g_clockSpriteIdx = targetIdx;
+  }
+
   void init(Object& obj, Data *data)
   {
     User::gHasPlayedGameThisSession = true;
     User::resetRunEndState();
     User::resetScore();
-    if (data->maxTime <= 0.0f) data->maxTime = 180.0f;
+    if (data->maxTime <= 0.0f) data->maxTime = 300.0f;
+    data->maxTime = std::min(data->maxTime, 600.0f);
     data->elapsedTime = 0.0f;
     data->currentScore = 0;
+    data->timerPausedForFloorChange = false;
+    data->timerPausedFloor = User::gCurrentFloor;
+
+    g_clockSpriteIdx = -1;
+    updateClockSprite(data->maxTime);
   }
 
   void update(Object& obj, Data *data, float deltaTime)
   {
     if (User::gRunEndState.transitionTriggered) return;
 
-    data->elapsedTime += deltaTime;
+    if (data->timerPausedForFloorChange)
+    {
+      if (User::gCurrentFloor != data->timerPausedFloor)
+        data->timerPausedForFloorChange = false;
+    }
+
+    if (!data->timerPausedForFloorChange &&
+        User::isFloorBossDefeated(User::gCurrentFloor) &&
+        !User::gFloorBossTimerBonusAwarded[User::gCurrentFloor])
+    {
+      data->maxTime = std::min(data->maxTime + 180.0f, 600.0f);
+      User::gFloorBossTimerBonusAwarded[User::gCurrentFloor] = true;
+      data->timerPausedForFloorChange = true;
+      data->timerPausedFloor = User::gCurrentFloor;
+    }
+
+    if (!data->timerPausedForFloorChange)
+      data->elapsedTime += deltaTime;
     float remainingTime = data->maxTime - data->elapsedTime;
+    updateClockSprite(remainingTime);
 
     if (remainingTime <= 0.0f)
     {
@@ -63,25 +116,34 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
 
   void draw(Object& obj, Data *data, float deltaTime)
   {
-    float remainingTime = data->maxTime - data->elapsedTime;
-    if (remainingTime < 0.0f) remainingTime = 0.0f;
+    if (!g_clockSpr) return;
 
-    int totalSeconds = static_cast<int>(std::ceil(remainingTime));
-    char timerText[24];
-    std::snprintf(timerText, sizeof(timerText), "TIME %02d:%02d",
-      totalSeconds / 60, totalSeconds % 60);
+    float x = 320 - 66.0f;
+    float y = 8.0f;
+    float scale = 1.0f;
 
-    if (!BitmapText::begin()) return;
+    P64::DrawLayer::use2D();
+    rdpq_set_mode_standard();
+    rdpq_mode_filter(FILTER_POINT);
+    rdpq_mode_combiner(RDPQ_COMBINER_TEX);
+    rdpq_mode_blender(RDPQ_BLENDER_MULTIPLY);
 
-    BitmapText::drawLine(
-      timerText,
-      8.0f,
-      8.0f,
-      1.5f,
-      RGBA32(255, 255, 255, 255),
-      BitmapText::Align::Right,
-      (float)display_get_width() - 16.0f
-    );
-    BitmapText::end();
+    rdpq_blitparms_t parms{};
+    parms.scale_x = scale;
+    parms.scale_y = scale;
+    rdpq_sprite_blit(g_clockSpr, x, y, &parms);
+
+    P64::DrawLayer::useDefault();
+  }
+
+  void destroy(Object& obj, Data *data)
+  {
+    if (g_clockSpr)
+    {
+      rspq_wait();
+      sprite_free(g_clockSpr);
+      g_clockSpr = nullptr;
+    }
+    g_clockSpriteIdx = -1;
   }
 }
