@@ -9,6 +9,7 @@ namespace P64::User
   struct WaterShot
   {
     bool active;
+    bool consumed; // touched a fire, the water prefab removes itself
     fm_vec3_t pos;
     float radius;
     float dirX, dirZ;
@@ -25,7 +26,7 @@ namespace P64::User
     for (int8_t i = 0; i < WATER_MAX_SHOTS; ++i) {
       WaterShot &s = gWaterShots[i];
       if (s.active) continue;
-      s = {true, pos, radius, dirX, dirZ, 0, {}};
+      s = {true, false, pos, radius, dirX, dirZ, 0, {}};
       return i;
     }
     return -1;
@@ -37,10 +38,11 @@ namespace P64::User
   }
 
   // True if a shot touches the enemy for the first time. dirX/dirZ get the shot direction, for the knockback
-  inline bool waterShotHits(const Object &obj, float objRadius, float &dirX, float &dirZ)
+  // 'consume' stops the shot there (used by the fires)
+  inline bool waterShotHits(const Object &obj, float objRadius, float &dirX, float &dirZ, bool consume = false)
   {
     for (auto &s : gWaterShots) {
-      if (!s.active || s.hitCount >= WATER_MAX_HITS) continue;
+      if (!s.active || s.consumed || s.hitCount >= WATER_MAX_HITS) continue;
 
       float toX = obj.pos.x - s.pos.x;
       float toZ = obj.pos.z - s.pos.z;
@@ -54,6 +56,7 @@ namespace P64::User
       if (alreadyHit) continue;
 
       s.hitIds[s.hitCount++] = obj.id;
+      s.consumed = consume;
       dirX = s.dirX;
       dirZ = s.dirZ;
       return true;

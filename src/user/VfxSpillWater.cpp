@@ -61,7 +61,8 @@ namespace P64::Script::CF01D608BAE85986
     obj.pos.z += data->vel.z * deltaTime;
 
     // The ground is always at 0
-    if (obj.pos.y <= 0.0f) {
+    bool consumed = data->slot >= 0 && User::gWaterShots[data->slot].consumed;
+    if (consumed || obj.pos.y <= 0.0f) {
       User::waterShotEnd(data->slot);
       data->slot = -1;
       obj.remove();

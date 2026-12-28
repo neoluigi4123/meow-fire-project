@@ -29,28 +29,40 @@ namespace P64::Script::CE5A60454AE1A1B4
     return static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
   }
 
-  // True if the fire is within 'range' of the player and in front of them
-  static bool inFrontOfPlayer(Object &obj, const User::PlayerInfo &player, float range, float minDot)
+  // Fills the zoomies gauge and removes the fire
+  static void putOut(Object &obj, Data *data)
   {
+    data->life = 0.0f;
+    gZoomiesGaugeGain += data->zoomiesReward;
+    User::addScore(10);
+    obj.remove();
+  }
+
+  // Removes life (with the player's damage perk)
+  static void applyHit(Object &obj, Data *data, float damageMult)
+  {
+    data->life -= data->damage * gPlayerDamageFactor * damageMult;
+    if (data->life <= 0.0f) putOut(obj, data);
+  }
+
+  // Damages the fire if it is in range and in front of the player
+  static bool takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
+  {
+    if (data->hitCooldown > 0.0f) return false;
+
+    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
     float toX = obj.pos.x - player.pos.x;
     float toZ = obj.pos.z - player.pos.z;
     float dist = std::sqrt(toX * toX + toZ * toZ);
     if (dist > range) return false;
-    if (dist < 0.001f) return true; // on top of the player
 
-    float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
-    return dot >= minDot;
-  }
-
-  // Removes life (with the player's damage perk). When put out, fills the zoomies gauge
-  static void takeHit(Object &obj, Data *data)
-  {
-    data->life -= data->damage * gPlayerDamageFactor;
-    if (data->life <= 0.0f) {
-      gZoomiesGaugeGain += data->zoomiesReward;
-      User::addScore(10);
-      obj.remove();
+    if (checkCone && dist >= 0.001f) {
+      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
+      if (dot < PUNCH_ANGLE) return false;
     }
+
+    applyHit(obj, data, damageMult);
+    return true;
   }
 
   // In zoomies, just touching the fire hurts it (no matter the facing direction)
@@ -58,12 +70,7 @@ namespace P64::Script::CE5A60454AE1A1B4
   {
     if (!player.zoomies || data->hitCooldown > 0.0f) return;
 
-    float toX = obj.pos.x - player.pos.x;
-    float toZ = obj.pos.z - player.pos.z;
-    if (toX * toX + toZ * toZ > data->hitRange * data->hitRange) return;
-
-    data->hitCooldown = ZOOMIES_HIT_COOLDOWN;
-    takeHit(obj, data);
+    if (takeHit(obj, data, player, 1.0f, -1.0f, false)) data->hitCooldown = ZOOMIES_HIT_COOLDOWN;
   }
 
   // Player is not attacking
@@ -78,7 +85,7 @@ namespace P64::Script::CE5A60454AE1A1B4
     zoomiesContact(obj, data, player);
     if (data->life <= 0.0f) return; // already put out
 
-    if (inFrontOfPlayer(obj, player, data->hitRange, PUNCH_ANGLE)) takeHit(obj, data);
+    takeHit(obj, data, player);
   }
 
   // Spill water, the damage comes from the water itself
@@ -116,9 +123,10 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (data->life <= 0.0f) return; // just got put out
 
     float waterDirX, waterDirZ;
-    if (User::waterShotHits(obj, WATER_HIT_RADIUS, waterDirX, waterDirZ)) {
-      takeHit(obj, data);
-      if (data->life <= 0.0f) return;
+    // Water puts out a small fire at once
+    if (User::waterShotHits(obj, WATER_HIT_RADIUS, waterDirX, waterDirZ, true)) {
+      putOut(obj, data);
+      return;
     }
 
     setAnim(obj, 0); // 0 is idle

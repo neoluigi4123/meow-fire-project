@@ -1,7 +1,8 @@
 #include "script/userScript.h"
 #include "scene/sceneManager.h"
 #include "bossFireEnnemyData.h"
-#include "CharacterData.h"
+#include "E_AI.h"
+#include "WaterSpill.h"
 #include "levelHandlerData.h"
 #include "scene/components/animModel.h"
 #include <cmath>
@@ -20,6 +21,10 @@ namespace P64::Script::CE4FBA0C7F78C62A
 
   constexpr uint8_t MAX_TRACKED_SPAWNED_ENEMIES = 48;
   static uint16_t spawnedEnemyIds[MAX_TRACKED_SPAWNED_ENEMIES] = {};
+
+  constexpr float PUNCH_ANGLE = 0.866f;
+  constexpr float WATER_HIT_RADIUS = 1.0f;
+  constexpr float WATER_DAMAGE_MULT = 3.0f;
 
   static void pruneSpawnedEnemies(Object &obj)
   {
@@ -85,6 +90,58 @@ namespace P64::Script::CE4FBA0C7F78C62A
     clearSpawnedEnemies(obj);
   }
 
+  // Removes life (with the player's damage perk). When defeated, clears the room and spawns the perks
+  static void applyHit(Object &obj, Data *data, float damageMult)
+  {
+    data->life -= data->damage * gPlayerDamageFactor * damageMult;
+    if (data->life <= 0.0f) {
+      User::setFloorBossDefeated(User::gCurrentFloor);
+      clearRoomEnemies(obj);
+      User::rollFloorPerks(User::gCurrentFloor, 3); // Spawn 3 perks
+      gZoomiesGaugeGain += data->zoomiesReward;
+      obj.remove();
+    }
+  }
+
+  // Damages the boss if it is in range and in front of the player
+  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
+  {
+    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
+    float toX = obj.pos.x - player.pos.x;
+    float toZ = obj.pos.z - player.pos.z;
+    float dist = std::sqrt(toX * toX + toZ * toZ);
+    if (dist > range) return;
+
+    if (checkCone && dist >= 0.001f) {
+      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
+      if (dot < PUNCH_ANGLE) return;
+    }
+
+    applyHit(obj, data, damageMult);
+  }
+
+  // Player is not attacking
+  static void attack0(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+  }
+
+  // Punch
+  static void attack1(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    takeHit(obj, data, player);
+  }
+
+  // Spill water, the damage comes from the water itself
+  static void attack2(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+  }
+
+  // Bounce
+  static void attack3(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
+  {
+    takeHit(obj, data, player);
+  }
+
   // The following functions are called by the engine at different points in the object's lifecycle.
   // If you don't need a specific function you can remove it.
 
@@ -116,42 +173,13 @@ namespace P64::Script::CE4FBA0C7F78C62A
     setAnim(obj, 0); // Anim '0' is Idle
     std::rand();
 
-    Object* playerObj = data->player.get();
-    if (!playerObj) playerObj = gPlayerObj; // ObjectRef can't target the scene's player from a prefab
-    if (!playerObj) return;
+    User::runEnemyAI(obj, data, deltaTime, attack0, attack1, attack2, attack3);
+    if (data->life <= 0.0f) return; // just got defeated
 
-    auto* playerData = playerObj->getScriptData<User::CharacterData>();
-    if (!playerData) return;
-
-    int attack = playerData->attack;
-    if (attack == 1) {
-    float toX = obj.pos.x - gPlayerX;
-    float toZ = obj.pos.z - gPlayerZ;
-    float dist = std::sqrt(toX * toX + toZ * toZ);
-
-    if (dist <= data->hitRange) {
-      bool facing = (dist < 0.001f);
-      if (!facing) {
-        float fwdX = std::sin(gPlayerYaw);
-        float fwdZ = std::cos(gPlayerYaw);
-        float dot = fwdX * (toX / dist) + fwdZ * (toZ / dist);
-        if (dot >= 0.866f) {
-          facing = true;
-          }
-        }
-
-        if (facing) {
-          data->life -= data->damage * gPlayerDamageFactor;
-          if (data->life <= 0.0f) {
-            User::setFloorBossDefeated(User::gCurrentFloor);
-            clearRoomEnemies(obj);
-            User::rollFloorPerks(User::gCurrentFloor, 3); // Spawn 3 perks
-            gZoomiesGaugeGain += data->zoomiesReward;
-            obj.remove();
-            return;
-          }
-        }
-      }
+    float waterDirX, waterDirZ;
+    if (User::waterShotHits(obj, WATER_HIT_RADIUS, waterDirX, waterDirZ, true)) {
+      applyHit(obj, data, WATER_DAMAGE_MULT);
+      if (data->life <= 0.0f) return;
     }
 
     if (data->life < data->startLife * 0.5f) {
