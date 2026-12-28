@@ -783,6 +783,15 @@ namespace P64::Script::C4E8B9D13A5C0760
 
     body.inputVelocity = {data->velX, 0.0f, data->velZ};
 
+    // Check if the player is getting pushing into the ground (y < 0) and if so, push them up to avoid falling through the floor.
+    if (obj.pos.y < 0.0f)
+    {
+      obj.pos.y = 0.0f;
+      fm_vec3_t bodyVel = body.getVelocity();
+      bodyVel.y = 0.0f;
+      body.setVelocity(bodyVel);
+    }
+
     fm_vec3_t prevPos = obj.pos;
     body.moveAndSlide(deltaTime);
 
