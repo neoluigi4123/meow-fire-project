@@ -3,6 +3,7 @@
 #include "scene/components/charBody.h"
 #include "scene/components/animModel.h"
 #include "E_AI.h"
+#include "WaterSpill.h"
 #include "E_dogAIData.h"
 #include "GameManagerData.h"
 #include "levelHandlerData.h"
@@ -94,6 +95,7 @@ namespace P64::Script::CC5C799850628C1C
   // Mouvement & Réactions aux coups
   constexpr float TURN_SPEED = 7.0f;
   constexpr float BRAKE = 8.0f;
+  constexpr float WATER_HIT_RADIUS = 0.8f;
   constexpr float HIT_COOLDOWN = 0.75f;
   constexpr float STUN_TIME = 0.3f;
 
@@ -182,22 +184,8 @@ namespace P64::Script::CC5C799850628C1C
     pickRoamTarget(obj, data);
   }
 
-  // Gestion des dégâts reçus par le chien
-  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
+  static void applyHit(Object &obj, Data *data, float damageMult, float knockX, float knockZ)
   {
-    if (data->hitCooldown > 0.0f) return;
-    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
-
-    float toX = obj.pos.x - player.pos.x;
-    float toZ = obj.pos.z - player.pos.z;
-    float dist = std::sqrt(toX * toX + toZ * toZ);
-    if (dist > range) return;
-
-    if (checkCone && dist >= 0.001f) {
-      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
-      if (dot < 0.55f) return;
-    }
-
     data->life -= data->damage * gPlayerDamageFactor * damageMult;
     data->hitCooldown = HIT_COOLDOWN;
     data->stunTimer = STUN_TIME;
@@ -214,6 +202,29 @@ namespace P64::Script::CC5C799850628C1C
       return;
     }
 
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    if (!cb) return;
+    auto &body = cb->getBody();
+
+    body.inputVelocity = {knockX * data->knockbackSpeed, 0.0f, knockZ * data->knockbackSpeed};
+  }
+
+  // Gestion des dégâts reçus par le chien
+  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
+  {
+    if (data->hitCooldown > 0.0f) return;
+    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
+
+    float toX = obj.pos.x - player.pos.x;
+    float toZ = obj.pos.z - player.pos.z;
+    float dist = std::sqrt(toX * toX + toZ * toZ);
+    if (dist > range) return;
+
+    if (checkCone && dist >= 0.001f) {
+      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
+      if (dot < 0.55f) return;
+    }
+
     float knockX = std::sin(player.yaw);
     float knockZ = std::cos(player.yaw);
     if (!checkCone && dist >= 0.001f) {
@@ -221,11 +232,7 @@ namespace P64::Script::CC5C799850628C1C
       knockZ = toZ / dist;
     }
 
-    auto *cb = obj.getComponent<P64::Comp::CharBody>();
-    if (!cb) return;
-    auto &body = cb->getBody();
-
-    body.inputVelocity = {knockX * data->knockbackSpeed, 0.0f, knockZ * data->knockbackSpeed};
+    applyHit(obj, data, damageMult, knockX, knockZ);
   }
 
   // Fonctions publiques requises par User::runEnemyAI
@@ -240,8 +247,6 @@ namespace P64::Script::CC5C799850628C1C
 
   static void attack2(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
   {
-    // Contrairement au chat, le chien tank ne fuit pas l'eau
-    takeHit(obj, data, player);
   }
 
   static void attack3(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
@@ -299,6 +304,13 @@ namespace P64::Script::CC5C799850628C1C
 
     User::runEnemyAI(obj, data, deltaTime, attack0, attack1, attack2, attack3);
     if (data->life <= 0.0f) return;
+
+    // Contrairement au chat, le chien tank ne fuit pas l'eau
+    float waterDirX, waterDirZ;
+    if (data->hitCooldown <= 0.0f && User::waterShotHits(obj, WATER_HIT_RADIUS, waterDirX, waterDirZ)) {
+      applyHit(obj, data, 1.0f, waterDirX, waterDirZ);
+      if (data->life <= 0.0f) return;
+    }
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
     if (!cb) return;

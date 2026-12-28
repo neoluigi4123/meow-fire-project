@@ -20,6 +20,7 @@
 #include "PropData.h"
 #include "levelHandlerData.h"
 #include "GameManagerData.h"
+#include "WaterSpill.h"
 
 static inline float wrapAngle(float a)
 {
@@ -598,12 +599,10 @@ namespace P64::Script::C4E8B9D13A5C0760
             aimYaw = wrapAngle(data->curYaw + diff);
           }
 
-          float forwardDist = 2.2f;
-          data->spillPosX = obj.pos.x + std::sin(aimYaw) * forwardDist;
-          data->spillPosZ = obj.pos.z + std::cos(aimYaw) * forwardDist;
-
-          fm_vec3_t spawnPos = {data->spillPosX, obj.pos.y, data->spillPosZ};
-          obj.getScene().addObject("prefabs/watertrust"_prefab, spawnPos);
+          data->spillPosX = obj.pos.x;
+          data->spillPosZ = obj.pos.z;
+          User::gWaterPendingYaw = aimYaw;
+          obj.getScene().addObject("prefabs/watertrust"_prefab, obj.pos);
           break;
         }
       }

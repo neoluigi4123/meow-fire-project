@@ -5,7 +5,7 @@
       {
         "data": {
           "culling": false,
-          "layerIdx": 0,
+          "layerIdx": 1371765891,
           "material": {
             "depth": 0,
             "env": [
@@ -35,7 +35,7 @@
             "setPrim": false
           },
           "meshFilter": "",
-          "model": 17660758381478844321
+          "model": 18123680755101202283
         },
         "enabled": true,
         "id": 1,
@@ -71,9 +71,9 @@
       1.0
     ],
     "scale": [
-      0.10000000149011612,
-      0.10000000149011612,
-      0.10000000149011612
+      1.0,
+      1.0,
+      1.0
     ],
     "selectable": true,
     "uuid": 1505953661,

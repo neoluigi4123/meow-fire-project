@@ -5,6 +5,7 @@
 #include "E_AI.h"
 #include "smallFireEnnemyData.h"
 #include "GameManagerData.h"
+#include "WaterSpill.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -21,8 +22,7 @@ namespace P64::Script::CE5A60454AE1A1B4
 
   constexpr float ZOOMIES_HIT_COOLDOWN = 0.35f; // seconds between two zoomies contact hits
   constexpr float PUNCH_ANGLE = 0.55f; // how much in front of the player we must be (1 = straight ahead)
-  constexpr float WATER_ANGLE = 0.70f;
-  constexpr float WATER_RANGE = 2.0f;  // water reaches this many times the hit range
+  constexpr float WATER_HIT_RADIUS = 0.5f;
 
   static float random01()
   {
@@ -81,13 +81,10 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (inFrontOfPlayer(obj, player, data->hitRange, PUNCH_ANGLE)) takeHit(obj, data);
   }
 
-  // Spill water: longer reach, narrower cone
+  // Spill water, the damage comes from the water itself
   static void attack2(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
   {
     zoomiesContact(obj, data, player);
-    if (data->life <= 0.0f) return;
-
-    if (inFrontOfPlayer(obj, player, data->hitRange * WATER_RANGE, WATER_ANGLE)) takeHit(obj, data);
   }
 
   // Unused for now
@@ -117,6 +114,12 @@ namespace P64::Script::CE5A60454AE1A1B4
 
     User::runEnemyAI(obj, data, deltaTime, attack0, attack1, attack2, attack3);
     if (data->life <= 0.0f) return; // just got put out
+
+    float waterDirX, waterDirZ;
+    if (User::waterShotHits(obj, WATER_HIT_RADIUS, waterDirX, waterDirZ)) {
+      takeHit(obj, data);
+      if (data->life <= 0.0f) return;
+    }
 
     setAnim(obj, 0); // 0 is idle
 

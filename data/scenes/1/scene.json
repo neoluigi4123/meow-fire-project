@@ -241,7 +241,7 @@
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
                 "bounceSteerLock": " 0.04f",
-                "currentAttack": "1",
+                "currentAttack": "2",
                 "damagePerkBase": " 1.0f",
                 "damagePerkMax": " 3.0f",
                 "damagePerkMin": " 0.5f",
@@ -1381,6 +1381,38 @@
         "selectable": true,
         "uuid": 261120330,
         "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "water (trust)",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.10000000149011612,
+          0.10000000149011612,
+          0.10000000149011612
+        ],
+        "selectable": true,
+        "uuid": 3411554874,
+        "uuidPrefab": 3965303820,
         "visMask": 1
       }
     ],

@@ -3,6 +3,7 @@
 #include "scene/components/charBody.h"
 #include "scene/components/animModel.h"
 #include "E_AI.h"
+#include "WaterSpill.h"
 #include "E_catAIData.h"
 #include "GameManagerData.h"
 #include "levelHandlerData.h"
@@ -102,6 +103,7 @@ namespace P64::Script::CE143AA179F014DE
   constexpr float FLEE_DIST = 2.5f; // backs off when the player is closer than this
   constexpr float CORNERED_TIME = 0.4f; // seconds stuck near the player before fighting back
 
+  constexpr float WATER_HIT_RADIUS = 0.6f;
   constexpr float HIT_COOLDOWN = 0.7f; // seconds without taking damage after a hit
   constexpr float STUN_TIME = 0.2f; // seconds without moving or attacking after a hit
 
@@ -157,22 +159,8 @@ namespace P64::Script::CE143AA179F014DE
     body.inputVelocity.z *= slow;
   }
 
-  // Damages the cat if it is in range and in front of the player
-  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
+  static void applyHit(Object &obj, Data *data, float damageMult, float knockX, float knockZ)
   {
-    if (data->hitCooldown > 0.0f) return;
-
-    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
-    float toX = obj.pos.x - player.pos.x;
-    float toZ = obj.pos.z - player.pos.z;
-    float dist = std::sqrt(toX * toX + toZ * toZ);
-    if (dist > range) return;
-
-    if (checkCone && dist >= 0.001f) {
-      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
-      if (dot < 0.55f) return;
-    }
-
     data->life -= data->damage * gPlayerDamageFactor * damageMult;
     data->hitCooldown = HIT_COOLDOWN;
     data->stunTimer = STUN_TIME;
@@ -201,6 +189,29 @@ namespace P64::Script::CE143AA179F014DE
       data->wanderingTimer += data->attackWait * HIT_ANGER;
     }
 
+    auto *cb = obj.getComponent<P64::Comp::CharBody>();
+    if (!cb) return;
+    auto &body = cb->getBody();
+
+    body.inputVelocity = {knockX * data->knockbackSpeed, 0.0f, knockZ * data->knockbackSpeed};
+  }
+
+  // Damages the cat if it is in range and in front of the player
+  static void takeHit(Object &obj, Data *data, const User::PlayerInfo &player, float damageMult = 1.0f, float maxRange = -1.0f, bool checkCone = true)
+  {
+    if (data->hitCooldown > 0.0f) return;
+
+    float range = (maxRange > 0.0f) ? maxRange : data->hitRange;
+    float toX = obj.pos.x - player.pos.x;
+    float toZ = obj.pos.z - player.pos.z;
+    float dist = std::sqrt(toX * toX + toZ * toZ);
+    if (dist > range) return;
+
+    if (checkCone && dist >= 0.001f) {
+      float dot = (std::sin(player.yaw) * toX + std::cos(player.yaw) * toZ) / dist;
+      if (dot < 0.55f) return;
+    }
+
     // Knockback away from player if not using player.yaw cone (better for side-bounces)
     float knockX = std::sin(player.yaw);
     float knockZ = std::cos(player.yaw);
@@ -209,11 +220,7 @@ namespace P64::Script::CE143AA179F014DE
       knockZ = toZ / dist;
     }
 
-    auto *cb = obj.getComponent<P64::Comp::CharBody>();
-    if (!cb) return;
-    auto &body = cb->getBody();
-
-    body.inputVelocity = {knockX * data->knockbackSpeed, 0.0f, knockZ * data->knockbackSpeed};
+    applyHit(obj, data, damageMult, knockX, knockZ);
   }
 
   // Player is not attacking
@@ -227,12 +234,9 @@ namespace P64::Script::CE143AA179F014DE
     takeHit(obj, data, player);
   }
 
-  // Spill water
+  // Spill water, the damage comes from the water itself
   static void attack2(Object &obj, Data *data, const User::PlayerInfo &player, float deltaTime)
   {
-    takeHit(obj, data, player);
-    // Cat starts to flee since it doesn't like water
-    data->fleeTimer = FLEE_TIME;
   }
 
   // Bounce
@@ -293,6 +297,14 @@ namespace P64::Script::CE143AA179F014DE
 
     User::runEnemyAI(obj, data, deltaTime, attack0, attack1, attack2, attack3);
     if (data->life <= 0.0f) return; // just got killed
+
+    float waterDirX, waterDirZ;
+    if (data->hitCooldown <= 0.0f && User::waterShotHits(obj, WATER_HIT_RADIUS, waterDirX, waterDirZ)) {
+      applyHit(obj, data, 1.0f, waterDirX, waterDirZ);
+      if (data->life <= 0.0f) return;
+      // Cat starts to flee since it doesn't like water
+      data->fleeTimer = FLEE_TIME;
+    }
 
     auto *cb = obj.getComponent<P64::Comp::CharBody>();
     if(!cb) return;
