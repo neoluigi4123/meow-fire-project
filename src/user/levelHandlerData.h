@@ -51,7 +51,7 @@ namespace P64::User
 
   inline void queuePerkSpawn(uint8_t perkType, int8_t floor)
   {
-    int next = (gPendingPerkWrite + 1) % MAX_FLOOR_PERKS;
+    int next = (gPendingPerkWrite + 1) % 8;
     if (next == gPendingPerkRead) return;
     gPendingPerks[gPendingPerkWrite] = { perkType, floor };
     gPendingPerkWrite = next;
@@ -61,11 +61,11 @@ namespace P64::User
   {
     if (gPendingPerkRead == gPendingPerkWrite) return false;
     out = gPendingPerks[gPendingPerkRead];
-    gPendingPerkRead = (gPendingPerkRead + 1) % MAX_FLOOR_PERKS;
+    gPendingPerkRead = (gPendingPerkRead + 1) % 8;
     return true;
   }
 
-  inline void rollFloorPerks(uint8_t floor, uint8_t count)
+  inline void rollFloorPerks(uint8_t floor, uint8_t count, int8_t attackPerk = -1)
   {
     if (floor >= MAX_FLOORS) return;
     auto &fp = gFloorPerks[floor];
@@ -109,6 +109,7 @@ namespace P64::User
       fp.offsetX[i] = rx;
       fp.offsetZ[i] = rz;
     }
+    if (attackPerk >= 0) fp.types[count - 1] = attackPerk;
   }
 
   inline void claimFloorPerk(uint8_t floor)

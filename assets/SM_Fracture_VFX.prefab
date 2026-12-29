@@ -1,0 +1,89 @@
+{
+  "obj": {
+    "children": [],
+    "components": [
+      {
+        "data": {
+          "culling": false,
+          "layerIdx": 1371765891,
+          "material": {
+            "depth": 0,
+            "env": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "fresnel": 0,
+            "fresnelColor": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "lighting": false,
+            "prim": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "setDepth": false,
+            "setEnv": false,
+            "setFresnel": false,
+            "setLighting": false,
+            "setPrim": true
+          },
+          "meshFilter": "",
+          "model": 452314245442766333
+        },
+        "enabled": true,
+        "id": 1,
+        "name": "Model (Static)",
+        "uuid": 831192538708034852
+      },
+      {
+        "data": {
+          "args": {
+            "color": "255,255,255,255",
+            "duration": " 0.45f",
+            "endScale": " 1.6f",
+            "rise": " 0.6f",
+            "startScale": " 0.4f"
+          },
+          "script": 14263188195845712465
+        },
+        "enabled": true,
+        "id": 0,
+        "name": "Code",
+        "uuid": 7281424754930793588
+      }
+    ],
+    "enabled": true,
+    "name": "SM_Fracture_VFX",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propOverrides": {},
+    "proportionalScale": false,
+    "rot": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "selectable": false,
+    "uuid": 2882986124,
+    "uuidPrefab": 0,
+    "visMask": 1
+  },
+  "uuid": 729219404,
+  "version": 2
+}

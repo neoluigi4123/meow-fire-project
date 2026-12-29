@@ -87,15 +87,34 @@ namespace P64::User
     // Removes the object after this many seconds. 0 = never. Use on debris prefabs.
     [[P64::Name("Despawn Time")]]
     float despawnTime = 0.0f;
-    // Runtime values (not shown in the editor)
+
+    [[P64::Group("Fracture VFX"), P64::Name("Fracture Prefab")]]
+    PrefabRef fracturePrefab;
+    [[P64::Name("Fracture Color")]]
+    color_t fractureColor = {255, 255, 255, 255};
+    [[P64::Name("Fracture Duration (s)")]]
+    float fractureDuration = 0.45f;
+    [[P64::Name("Fracture Start Scale")]]
+    float fractureStartScale = 0.4f;
+    [[P64::Name("Fracture End Scale")]]
+    float fractureEndScale = 1.6f;
+    [[P64::Name("Fracture Rise")]]
+    float fractureRise = 0.6f;
+    [[P64::Name("Spawn Fracture")]]
+    bool spawnFracture = false;
+    // Off = the fracture uses its prefab's own scale/rotation
+    [[P64::Name("Match Prop Transform")]]
+    bool fractureMatchTransform = true;
+
+
     [[P64::Group("")]]
+    bool wasTouching = false; // these 2 bools fill the 4 bytes started by the fracture bools
+    bool kicked = false;
     int32_t curLife = 0;
     float age = 0.0f;
     float bumpCooldown = 0.0f;
     float hitCooldown = 0.0f;
     fm_vec3_t lastVel{};
-    bool wasTouching = false;
-    bool kicked = false;
     bool broken = false; // already broke, waiting for the engine to delete it
   };
 
@@ -104,4 +123,9 @@ namespace P64::User
   static_assert(offsetof(PropData, pushFactor) == 4);
   static_assert(offsetof(PropData, replacementPrefab) == 4 + 13 * 4);
   static_assert(offsetof(PropData, despawnTime) == 4 + 20 * 4);
+  static_assert(offsetof(PropData, fracturePrefab) == 88);
+  static_assert(offsetof(PropData, fractureColor) == 92);
+  static_assert(offsetof(PropData, spawnFracture) == 112);
+  static_assert(offsetof(PropData, kicked) == 115);
+  static_assert(offsetof(PropData, curLife) == 116);
 }

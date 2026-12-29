@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include "CharacterData.h"
 #include "PropData.h"
+#include "Fracture_VFX.h"
 
 namespace
 {
@@ -51,6 +52,19 @@ namespace P64::Script::C7A3D5E91B2F4068
     uint8_t count = data->debrisCount > 4 ? 4 : data->debrisCount;
     for (uint8_t i = 0; i < count; ++i) {
       spawnAt(obj, *debris[i], data->debrisSpread);
+    }
+
+    if (data->spawnFracture) {
+      User::FractureParams p;
+      p.duration = data->fractureDuration;
+      p.startScale = data->fractureStartScale;
+      p.endScale = data->fractureEndScale;
+      p.rise = data->fractureRise;
+      if (data->fractureMatchTransform) {
+        User::spawnFracture(obj.getScene(), data->fracturePrefab.get(), obj.pos, data->fractureColor, p, obj.scale, obj.rot);
+      } else {
+        User::spawnFracture(obj.getScene(), data->fracturePrefab.get(), obj.pos, data->fractureColor, p);
+      }
     }
 
     if (data->removeOnBreak) {

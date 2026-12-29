@@ -9,7 +9,7 @@ namespace P64::Script::C77270A0E2761580
   P64_DATA(
     [[P64::Name(Player)]]
     ObjectRef player;
-    [[P64::Name("Perks Type"), P64::Range(0,3)]]
+    [[P64::Name("Perks Type"), P64::Range(0,5)]]
     int perkType = 0;
     [[P64::Name("Hit Range")]]
     float hitRange = 3.0f;
@@ -42,6 +42,8 @@ namespace P64::Script::C77270A0E2761580
       case 1: playerData->perkSpeedLevel++;       break; // Movement speed
       case 2: playerData->perkAttackDelayLevel++; break; // Attack delay
       case 3: playerData->perkDamageLevel++;      break; // Attack damage
+      case 4: playerData->currentAttack = 1;      break; // Normal attack
+      case 5: playerData->currentAttack = 2;      break; // Spill water
     }
 
     if (data->floor >= 0) User::claimFloorPerk((uint8_t)data->floor);

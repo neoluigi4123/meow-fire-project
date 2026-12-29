@@ -244,7 +244,7 @@
                 "burnDamagePerSec": " 3.0f",
                 "burnMaxTime": " 3.0f",
                 "burnMinTime": " 2.0f",
-                "currentAttack": "2",
+                "currentAttack": "1",
                 "damagePerkBase": " 1.0f",
                 "damagePerkMax": " 3.0f",
                 "damagePerkMin": " 0.5f",
@@ -1489,6 +1489,38 @@
         "selectable": true,
         "uuid": 719680620,
         "uuidPrefab": 1113018217,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "SM_Fracture_VFX",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:1.000000,1.000000,1.000000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 2882986124,
+        "uuidPrefab": 729219404,
         "visMask": 1
       }
     ],

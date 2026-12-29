@@ -193,12 +193,14 @@ namespace P64::Script::C3B25526DBF00284
     const auto &fp = User::gFloorPerks[f];
     if (!fp.rolled || fp.claimed || perkIds[0] != 0) return;
 
-    // 0 = Gauge fill rate, 1 = Speed, 2 = Attack delay, 3 = Attack damage
-    constexpr uint32_t PERK_PREFABS[4] = {
+    // 0 = Gauge fill rate, 1 = Speed, 2 = Attack delay, 3 = Attack damage, 4 = Normal attack, 5 = Spill water
+    constexpr uint32_t PERK_PREFABS[6] = {
       "prefabs/Gauge_Up"_prefab,
       "prefabs/Speed_Up"_prefab,
       "prefabs/Attack_Speed_Up"_prefab,
-      "prefabs/Attack_Up"_prefab
+      "prefabs/Attack_Up"_prefab,
+      "prefabs/Attack_Normal"_prefab,
+      "prefabs/Attack_Water"_prefab
     };
 
     const Room &r = data->rooms[f][roomIndex];

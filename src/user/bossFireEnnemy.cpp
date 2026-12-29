@@ -97,7 +97,10 @@ namespace P64::Script::CE4FBA0C7F78C62A
     if (data->life <= 0.0f) {
       User::setFloorBossDefeated(User::gCurrentFloor);
       clearRoomEnemies(obj);
-      User::rollFloorPerks(User::gCurrentFloor, 3); // Spawn 3 perks
+      int8_t attackPerk = -1;
+      auto *playerData = gPlayerObj ? gPlayerObj->getScriptData<User::CharacterData>() : nullptr;
+      if (playerData && std::rand() % 2) attackPerk = (playerData->currentAttack == 2) ? 4 : 5;
+      User::rollFloorPerks(User::gCurrentFloor, 3, attackPerk); // Spawn 3 perks
       gZoomiesGaugeGain += data->zoomiesReward;
       obj.remove();
     }
