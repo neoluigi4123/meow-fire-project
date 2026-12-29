@@ -237,4 +237,5 @@ namespace P64::User
   };
   inline levelHandlerData* gCurrentRoomData = nullptr;
   inline uint16_t gCurrentBossId = 0;
+  inline bool gPlayerInBossRoom = false; // player is in the room with the stairs up, set by the Generator
 }

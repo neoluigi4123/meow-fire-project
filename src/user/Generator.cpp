@@ -377,6 +377,8 @@ namespace P64::Script::C3B25526DBF00284
 
   void update(Object &obj, Data *data, float deltaTime)
   {
+    User::gCurrentBossId = data->bossId;
+
     Object *player = data->player.get();
     if (!player) return;
 
@@ -428,6 +430,13 @@ namespace P64::Script::C3B25526DBF00284
 
     float y = player->pos.y - obj.pos.y;
     int f = data->currentFloor;
+
+    User::gPlayerInBossRoom = false;
+    for (int i = 0; i < data->roomCount[f]; i++)
+    {
+      const Room &r = data->rooms[f][i];
+      if (r.hasStairsUp && r.x == cellX && r.z == cellZ) User::gPlayerInBossRoom = true;
+    }
 
     // stairs up: same cell as the next floor's Hub_Stairs. stairs down: this floors Hub_Stairs (room 0)
     if (f + 1 < data->floorCount && y >= UP_TRIGGER_Y

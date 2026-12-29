@@ -1414,6 +1414,47 @@
         "uuid": 3411554874,
         "uuidPrefab": 3965303820,
         "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "args": {
+                "volume": " 1.0f"
+              },
+              "script": 14488946358544097713
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 14768546633595190913
+          }
+        ],
+        "enabled": true,
+        "name": "Songs",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 4091866390,
+        "uuidPrefab": 0,
+        "visMask": 1
       }
     ],
     "components": [],
