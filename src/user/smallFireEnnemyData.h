@@ -45,6 +45,9 @@ namespace P64::User
     float baseTimer = 5.0f;
     [[P64::Name("Friction")]]
     float friction = 0.9f;
+    // The player catches fire when closer than this (horizontal distance)
+    [[P64::Name("Ignite Radius")]]
+    float igniteRadius = 1.0f;
 
     float life = 0.0f;
     float hitCooldown = 0.0f;

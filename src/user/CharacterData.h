@@ -34,6 +34,11 @@
     // Difficulty meter, 0 is arbitrary, will contain the value of rooms per seconds.
     inline float gPlayerDifficultyFactor = 1.0f;
 
+    // Small fires set it to true when the player touches them. The player sets it on fire (or restarts its burn timer), then resets it.
+    inline bool gPlayerIgnite = false;
+    // True while the player is on fire, for the fire effect around the cat.
+    inline bool gPlayerOnFire = false;
+
 namespace P64::User
 {
     struct CharacterData
@@ -76,6 +81,16 @@ namespace P64::User
         // Gauge given per non-fire enemy killed (cat, dog...). Keep it below the fires' reward
         [[P64::Name("zoomies gauge per enemy kill"), P64::Range(0, 1)]]
         float zoomiesGaugePerKill = 0.1f;
+        // Life lost per second while on fire (not in zoomies)
+        [[P64::Name("burn damage per second")]]
+        float burnDamagePerSec = 3.0f;
+        [[P64::Name("burn min duration (s)")]]
+        float burnMinTime = 2.0f;
+        [[P64::Name("burn max duration (s)")]]
+        float burnMaxTime = 3.0f;
+
+        float burnTimer = 0.0f;
+        float burnDamageAcc = 0.0f;
 
         int32_t life = 0;
 

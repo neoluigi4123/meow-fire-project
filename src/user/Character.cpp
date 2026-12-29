@@ -13,6 +13,7 @@
 #include "scene/components/animModel.h"
 #undef private
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <malloc.h>
 #include "renderer/renderScale.h"
@@ -450,6 +451,14 @@ namespace P64::Script::C4E8B9D13A5C0760
     data->roomInitialized = false;
     data->roomRate = 0.0f;
     gPlayerDifficultyFactor = 0.0f;
+
+    if (data->burnDamagePerSec < 0.0f) data->burnDamagePerSec = 3.0f;
+    if (data->burnMinTime <= 0.0f) data->burnMinTime = 2.0f;
+    if (data->burnMaxTime < data->burnMinTime) data->burnMaxTime = data->burnMinTime;
+    data->burnTimer = 0.0f;
+    data->burnDamageAcc = 0.0f;
+    gPlayerIgnite = false;
+    gPlayerOnFire = false;
   }
 
   void destroy(Object& obj, Data *data)
@@ -503,6 +512,36 @@ namespace P64::Script::C4E8B9D13A5C0760
     gPlayerDamage = 0;
     gPlayerKnockbackX = 0.0f;
     gPlayerKnockbackZ = 0.0f;
+
+    // Burning: touching a small fire restarts the timer (it doesn't stack)
+    if (gPlayerIgnite)
+    {
+      float r = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX);
+      data->burnTimer = data->burnMinTime + r * (data->burnMaxTime - data->burnMinTime);
+      gPlayerIgnite = false;
+    }
+    if (data->burnTimer > 0.0f)
+    {
+      data->burnTimer -= deltaTime;
+      // No burn damage in zoomies (even when standing still)
+      if (!data->zoomies)
+      {
+        data->burnDamageAcc += data->burnDamagePerSec * deltaTime;
+        int burnDamage = static_cast<int>(data->burnDamageAcc);
+        if (burnDamage > 0)
+        {
+          data->burnDamageAcc -= burnDamage;
+          data->life -= burnDamage;
+          if (data->life < 0) data->life = 0;
+        }
+      }
+      if (data->burnTimer <= 0.0f)
+      {
+        data->burnTimer = 0.0f;
+        data->burnDamageAcc = 0.0f;
+      }
+    }
+    gPlayerOnFire = data->burnTimer > 0.0f;
 
     if (deltaTime <= 0.0001f) {
       updateZoomiesTrail(obj, deltaTime, false);
@@ -587,6 +626,10 @@ namespace P64::Script::C4E8B9D13A5C0760
         {
           data->attack = 2;
           data->attackCooldown = 1.40f * data->attackDelayFactor;
+          // Spill water puts the cat's fire out at once
+          data->burnTimer = 0.0f;
+          data->burnDamageAcc = 0.0f;
+          gPlayerOnFire = false;
           playAnimFromStart(obj, ANIM_PUNCH);
 
           float aimYaw = data->curYaw;

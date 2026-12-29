@@ -9,7 +9,7 @@
             1.0,
             0.0
           ],
-          "collTypes": 1,
+          "collTypes": 255,
           "floorMaxAngle": 0.785398006439209,
           "floorSnapDistance": 0.30000001192092896,
           "followFloor": true,
@@ -35,15 +35,16 @@
         "data": {
           "args": {
             "accel": " 3.0f",
-            "initialAttackDelay": " 0.5f",
             "attackThreshold": " 0.85f",
             "damage": "1.0f",
             "hitRange": " 3.0f",
+            "initialAttackDelay": " 0.5f",
             "knockbackSpeed": " 8.0f",
             "maxEnergy": " 1.0f",
             "minEnergy": "0.224000007",
             "moveSpeed": " 2.7f",
             "player": "861310075",
+            "playerKnockbackSpeed": " 3.0f",
             "roamThreshold": " 2.5f",
             "startLife": "10.0f"
           },

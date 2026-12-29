@@ -105,6 +105,7 @@ namespace P64::Script::CE5A60454AE1A1B4
     if (data->startLife <= 0.0f) data->startLife = 2.0f;
     if (data->hitRange <= 0.0f) data->hitRange = 1.5f;
     if (data->damage <= 0.0f) data->damage = 1.0f;
+    if (data->igniteRadius <= 0.0f) data->igniteRadius = 1.0f;
 
     data->life = data->startLife;
     data->hitCooldown = 0.0f;
@@ -128,6 +129,12 @@ namespace P64::Script::CE5A60454AE1A1B4
       putOut(obj, data);
       return;
     }
+
+    // The player walks through the fire and catches fire
+    float toPlayerX = obj.pos.x - gPlayerX;
+    float toPlayerZ = obj.pos.z - gPlayerZ;
+    if (gPlayerObj && toPlayerX * toPlayerX + toPlayerZ * toPlayerZ < data->igniteRadius * data->igniteRadius)
+      gPlayerIgnite = true;
 
     setAnim(obj, 0); // 0 is idle
 
