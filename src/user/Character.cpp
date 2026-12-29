@@ -386,6 +386,31 @@ namespace P64::Script::C4E8B9D13A5C0760
 {
   P64_DATA_TYPE(User::CharacterData);
 
+  // Spawns the fire effect
+  static void syncFireFx(Object &obj, Data *data)
+  {
+    auto &scene = obj.getScene();
+    Object *fx = data->fireFxId ? scene.getObjectById(data->fireFxId) : nullptr;
+
+    if (fx) data->fireFxPending = false;
+    else if (!data->fireFxPending) data->fireFxId = 0;
+
+    if (gPlayerOnFire)
+    {
+      if (!data->fireFxId)
+      {
+        data->fireFxId = scene.addObject("Fire"_prefab, obj.pos);
+        data->fireFxPending = true;
+      }
+      if (fx) fx->pos = obj.pos;
+    }
+    else if (fx)
+    {
+      scene.removeObject(*fx);
+      data->fireFxId = 0;
+    }
+  }
+
   // The following functions are called by the engine at different points in the object's lifecycle.
   // If you don't need a specific function you can remove it.
 
@@ -457,6 +482,8 @@ namespace P64::Script::C4E8B9D13A5C0760
     if (data->burnMaxTime < data->burnMinTime) data->burnMaxTime = data->burnMinTime;
     data->burnTimer = 0.0f;
     data->burnDamageAcc = 0.0f;
+    data->fireFxId = 0;
+    data->fireFxPending = false;
     gPlayerIgnite = false;
     gPlayerOnFire = false;
   }
@@ -542,6 +569,7 @@ namespace P64::Script::C4E8B9D13A5C0760
       }
     }
     gPlayerOnFire = data->burnTimer > 0.0f;
+    syncFireFx(obj, data);
 
     if (deltaTime <= 0.0001f) {
       updateZoomiesTrail(obj, deltaTime, false);
@@ -975,6 +1003,8 @@ namespace P64::Script::C4E8B9D13A5C0760
     gPlayerZ = obj.pos.z;
     gPlayerYaw = (data->attack == 1) ? attackYaw : data->curYaw;
     gPlayerAttack = data->attack;
+
+    syncFireFx(obj, data);
 
     const float trailSpeed = std::sqrt(data->velX * data->velX + data->velZ * data->velZ);
     const bool trailActive = data->zoomies

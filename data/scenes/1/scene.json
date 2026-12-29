@@ -241,6 +241,9 @@
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
                 "bounceSteerLock": " 0.04f",
+                "burnDamagePerSec": " 3.0f",
+                "burnMaxTime": " 3.0f",
+                "burnMinTime": " 2.0f",
                 "currentAttack": "2",
                 "damagePerkBase": " 1.0f",
                 "damagePerkMax": " 3.0f",
@@ -1454,6 +1457,38 @@
         "selectable": true,
         "uuid": 4091866390,
         "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [],
+        "enabled": false,
+        "name": "Fire",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {
+          "11272843812465326562": "1:0.400000,0.400000,0.400000",
+          "13911321452997764027": "1:0.000000,0.000000,0.000000",
+          "9467563534403475754": "0:0.000000,0.000000,0.000000,1.000000"
+        },
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          0.4000000059604645,
+          0.4000000059604645,
+          0.4000000059604645
+        ],
+        "selectable": true,
+        "uuid": 719680620,
+        "uuidPrefab": 1113018217,
         "visMask": 1
       }
     ],

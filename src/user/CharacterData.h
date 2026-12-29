@@ -192,5 +192,8 @@ namespace P64::User
         int32_t prevRoomZ = 0;
         bool roomInitialized = false;
         float roomRate = 0.0f;
+
+        uint16_t fireFxId = 0;
+        bool fireFxPending = false;
     };
 }
