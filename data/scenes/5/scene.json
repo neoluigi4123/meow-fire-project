@@ -241,6 +241,9 @@
                 "bounceDecay": " 10.0f",
                 "bounceForce": " 6.0f",
                 "bounceSteerLock": " 0.04f",
+                "burnDamagePerSec": " 3.0f",
+                "burnMaxTime": " 3.0f",
+                "burnMinTime": " 2.0f",
                 "currentAttack": "1",
                 "damagePerkBase": " 1.0f",
                 "damagePerkMax": " 3.0f",
@@ -321,7 +324,7 @@
                 "setLighting": false,
                 "setPrim": false
               },
-              "model": 16857554927770861840,
+              "model": 15197181800809806472,
               "previewAnimName": "Idle"
             },
             "enabled": true,
