@@ -22,6 +22,7 @@ namespace P64::User
 
   inline SavedRoomState gSavedRooms[MAX_SAVED_ROOMS] = {};
   inline uint8_t gCurrentFloor = 0;
+  inline uint8_t gFloorCount = 1;
   inline bool gFloorBossDefeated[MAX_FLOORS] = {};
   inline bool gFloorBossTimerBonusAwarded[MAX_FLOORS] = {};
 

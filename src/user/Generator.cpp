@@ -51,6 +51,7 @@ namespace P64::Script::C3B25526DBF00284
     uint8_t depth;
     uint8_t doorMask;
     bool hasStairsUp;
+    bool hasBoss;
   };
 
   static uint16_t perkIds[User::MAX_FLOOR_PERKS] = {};
@@ -96,7 +97,7 @@ namespace P64::Script::C3B25526DBF00284
   uint8_t addRoom(Data *data, int floor, int x, int z, uint8_t type, uint8_t rot, uint8_t depth, uint8_t doorMask = 0)
   {
     uint8_t idx = data->roomCount[floor]++;
-    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, doorMask, false };
+    data->rooms[floor][idx] = { (int8_t)x, (int8_t)z, type, rot, depth, doorMask, false, false };
     return idx;
   }
 
@@ -164,7 +165,8 @@ namespace P64::Script::C3B25526DBF00284
     }
   }
 
-  int placeStairs(Data *data, int floor)
+  // picks the deepest dead end as the boss room. withStairs = false on the top floor (final boss, no way up)
+  int placeBossRoom(Data *data, int floor, bool withStairs)
   {
     int best = -1;
     int ties = 0;
@@ -183,7 +185,11 @@ namespace P64::Script::C3B25526DBF00284
         best = i;
       }
     }
-    if (best >= 0) data->rooms[floor][best].hasStairsUp = true;
+    if (best >= 0)
+    {
+      data->rooms[floor][best].hasBoss = true;
+      data->rooms[floor][best].hasStairsUp = withStairs;
+    }
     return best;
   }
 
@@ -267,8 +273,10 @@ namespace P64::Script::C3B25526DBF00284
 
     // the next floor's Hub_Stairs uses this same rotation so both ramps overlap
     if (r.hasStairsUp)
-    {
       data->stairsId = obj.getScene().addObject("prefabs/Stairs"_prefab, pos, {1, 1, 1}, ROT[opposite(r.rot)]);
+
+    if (r.hasBoss)
+    {
       if (!User::isFloorBossDefeated(data->currentFloor) && data->bossId == 0)
       {
         data->bossId = obj.getScene().addObject("prefabs/bossFire"_prefab, bossPos, {1, 1, 1}, ROT[r.rot]);
@@ -292,8 +300,10 @@ namespace P64::Script::C3B25526DBF00284
   {
     removeById(obj, data->roomIds[i]);
     if (data->rooms[data->currentFloor][i].hasStairsUp)
-    {
       removeById(obj, data->stairsId);
+
+    if (data->rooms[data->currentFloor][i].hasBoss)
+    {
       if (!User::isFloorBossDefeated(data->currentFloor))
         removeById(obj, data->bossId);
       else
@@ -339,6 +349,7 @@ namespace P64::Script::C3B25526DBF00284
     if (data->roomsPerFloor > MAX_ROOMS_PER_FLOOR) data->roomsPerFloor = MAX_ROOMS_PER_FLOOR;
     if (data->floorCount < 1) data->floorCount = 1;
     if (data->floorCount > MAX_FLOOR) data->floorCount = MAX_FLOOR;
+    User::gFloorCount = data->floorCount;
 
     srand((uint32_t)get_ticks());
 
@@ -352,9 +363,10 @@ namespace P64::Script::C3B25526DBF00284
     for (int f = 0; f < data->floorCount; f++)
     {
       generateFloor(data, f, startX, startZ, startRot);
-      if (f < data->floorCount - 1)
+      bool isTopFloor = f == data->floorCount - 1;
+      int s = placeBossRoom(data, f, !isTopFloor);
+      if (!isTopFloor)
       {
-        int s = placeStairs(data, f);
         if (s >= 0)
         {
           const Room &stairs = data->rooms[f][s];
@@ -437,7 +449,7 @@ namespace P64::Script::C3B25526DBF00284
     for (int i = 0; i < data->roomCount[f]; i++)
     {
       const Room &r = data->rooms[f][i];
-      if (r.hasStairsUp && r.x == cellX && r.z == cellZ) User::gPlayerInBossRoom = true;
+      if (r.hasBoss && r.x == cellX && r.z == cellZ) User::gPlayerInBossRoom = true;
     }
 
     // stairs up: same cell as the next floor's Hub_Stairs. stairs down: this floors Hub_Stairs (room 0)
@@ -462,7 +474,7 @@ namespace P64::Script::C3B25526DBF00284
     {
       for (int i = 0; i < data->roomCount[f]; i++)
       {
-        if (data->rooms[f][i].hasStairsUp && data->roomIds[i] != 0)
+        if (data->rooms[f][i].hasBoss && data->roomIds[i] != 0)
         {
           spawnFloorPerks(obj, data, i);
           break;

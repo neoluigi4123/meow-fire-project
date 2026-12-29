@@ -68,7 +68,11 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
         data->timerPausedForFloorChange = false;
     }
 
+    const uint8_t finalBossFloor = User::gFloorCount - 1;
+
+    // no timer bonus for the final boss
     if (!data->timerPausedForFloorChange &&
+        User::gCurrentFloor != finalBossFloor &&
         User::isFloorBossDefeated(User::gCurrentFloor) &&
         !User::gFloorBossTimerBonusAwarded[User::gCurrentFloor])
     {
@@ -101,7 +105,8 @@ namespace P64::Script::CD8F6CFD8E3D0DFE
         }
       }
     }
-    else if (User::isFloorBossDefeated(User::MAX_FLOORS - 1))
+
+    if (User::isFloorBossDefeated(finalBossFloor))
     {
       User::addScore(150);
       if (remainingTime > 0.0f)
