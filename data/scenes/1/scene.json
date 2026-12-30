@@ -304,12 +304,12 @@
                   0.0,
                   0.0
                 ],
-                "fresnel": 0,
+                "fresnel": 4,
                 "fresnelColor": [
-                  0.0,
-                  0.0,
-                  0.0,
-                  0.0
+                  1.0,
+                  1.0,
+                  1.0,
+                  1.0
                 ],
                 "lighting": false,
                 "prim": [
