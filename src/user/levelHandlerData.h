@@ -5,6 +5,7 @@
 namespace P64::User
 {
   inline constexpr uint8_t MAX_ROOM_ENEMIES = 8;
+  inline constexpr uint8_t MAX_ROOM_PROPS = 8;
   inline constexpr int MAX_SAVED_ROOMS = 128;
   inline constexpr int MAX_FLOORS = 5;
 
@@ -16,6 +17,11 @@ namespace P64::User
     uint8_t enemyCount;
     uint8_t aliveMask;
     uint8_t enemyTypes[MAX_ROOM_ENEMIES];
+    uint8_t propCount;
+    uint8_t propTypes[MAX_ROOM_PROPS];
+    uint8_t propRotIndex[MAX_ROOM_PROPS];
+    float propOffsetX[MAX_ROOM_PROPS];
+    float propOffsetZ[MAX_ROOM_PROPS];
     bool healAvailable;
     bool used;
   };
@@ -211,6 +217,7 @@ namespace P64::User
     float roomSize = 10.0f;
     [[P64::Name("Spawn Margin")]]
     float spawnMargin = 2.0f;
+
     [[P64::Group("Enemy Spawn Settings"), P64::Name("Small Fire Weight"), P64::Range(0.0f, 100.0f)]]
     float weightSmallFire = 1.0f;
     [[P64::Name("Cat Weight"), P64::Range(0.0f, 100.0f)]]
@@ -221,13 +228,28 @@ namespace P64::User
     float weightCatHard = 1.0f;
     [[P64::Name("Dog Hard Weight"), P64::Range(0.0f, 100.0f)]]
     float weightDogHard = 1.0f;
-    [[P64::Name("Min Enemies"), P64::Range(0, 8)]]
+
+    [[P64::Group("Prop Spawn Settings"), P64::Name("Table Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightTable = 1.0f;
+    [[P64::Name("TV Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightTV = 1.0f;
+    [[P64::Name("Fridge Weight"), P64::Range(0.0f, 100.0f)]]
+    float weightFridge = 1.0f;
+
+    // Keep all uint8_t fields together AFTER all floats (4 bytes total -> 4-byte aligned, no gaps)
+    [[P64::Group("Enemy Spawn Settings"), P64::Name("Min Enemies"), P64::Range(0, 8)]]
     uint8_t minEnemies = 0;
     [[P64::Name("Max Enemies"), P64::Range(0, 8)]]
     uint8_t maxEnemies = 3;
 
+    [[P64::Group("Prop Spawn Settings"), P64::Name("Min Props"), P64::Range(0, 8)]]
+    uint8_t minProps = 0;
+    [[P64::Name("Max Props"), P64::Range(0, 8)]]
+    uint8_t maxProps = 3;
+
     uint16_t doorIds[4]{}; // 0: +X, 1: -X, 2: +Z, 3: -Z
     bool doorsSpawned = false;
+    bool propsSpawned = false;
 
     bool spawned = false;
     int16_t saveIndex = -1;
@@ -236,6 +258,12 @@ namespace P64::User
     uint8_t aliveMask = 0;
     uint8_t enemyTypes[MAX_ROOM_ENEMIES] = {};
     uint16_t enemyIds[MAX_ROOM_ENEMIES] = {};
+    uint8_t propCount = 0;
+    uint8_t propTypes[MAX_ROOM_PROPS] = {};
+    uint8_t propRotIndex[MAX_ROOM_PROPS] = {};
+    float propOffsetX[MAX_ROOM_PROPS] = {};
+    float propOffsetZ[MAX_ROOM_PROPS] = {};
+    uint16_t propIds[MAX_ROOM_PROPS] = {};
   };
   inline levelHandlerData* gCurrentRoomData = nullptr;
   inline uint16_t gCurrentBossId = 0;
