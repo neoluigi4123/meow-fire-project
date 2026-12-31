@@ -9,6 +9,13 @@ namespace P64::User
   inline constexpr int MAX_SAVED_ROOMS = 128;
   inline constexpr int MAX_FLOORS = 5;
 
+  struct PropState
+  {
+    uint8_t type;
+    fm_vec3_t offset;
+    fm_quat_t rot;
+  };
+
   struct SavedRoomState
   {
     int16_t cellX;
@@ -18,10 +25,8 @@ namespace P64::User
     uint8_t aliveMask;
     uint8_t enemyTypes[MAX_ROOM_ENEMIES];
     uint8_t propCount;
-    uint8_t propTypes[MAX_ROOM_PROPS];
-    uint8_t propRotIndex[MAX_ROOM_PROPS];
-    float propOffsetX[MAX_ROOM_PROPS];
-    float propOffsetZ[MAX_ROOM_PROPS];
+    uint8_t propAliveMask;
+    PropState props[MAX_ROOM_PROPS];
     bool healAvailable;
     bool used;
   };
@@ -129,6 +134,10 @@ namespace P64::User
   {
     return floor < MAX_FLOORS && gFloorPerks[floor].claimed;
   }
+  
+  inline constexpr uint8_t ROOM_HAS_STAIRS_DOWN = 1 << 0;
+  inline constexpr uint8_t ROOM_HAS_STAIRS_UP = 1 << 1;
+  inline constexpr uint8_t ROOM_HAS_BOSS = 1 << 2;
 
   struct RoomDoorInfo
   {
@@ -138,18 +147,19 @@ namespace P64::User
     uint8_t doorMask; // bit 0: +Z, bit 1: +X, bit 2: -Z, bit 3: -X
     bool healEligible;
     bool used;
+    uint8_t features; // ROOM_HAS_* bits
   };
 
   inline RoomDoorInfo gRoomDoorInfos[MAX_SAVED_ROOMS] = {};
 
-  inline void setRoomDoorMask(uint8_t floor, int16_t cellX, int16_t cellZ, uint8_t doorMask, bool healEligible)
+  inline void setRoomDoorMask(uint8_t floor, int16_t cellX, int16_t cellZ, uint8_t doorMask, bool healEligible, uint8_t features)
   {
     for (int i = 0; i < MAX_SAVED_ROOMS; i++)
     {
       if (!gRoomDoorInfos[i].used ||
           (gRoomDoorInfos[i].floor == floor && gRoomDoorInfos[i].cellX == cellX && gRoomDoorInfos[i].cellZ == cellZ))
       {
-        gRoomDoorInfos[i] = { cellX, cellZ, floor, doorMask, healEligible, true };
+        gRoomDoorInfos[i] = { cellX, cellZ, floor, doorMask, healEligible, true, features };
         return;
       }
     }
@@ -164,6 +174,17 @@ namespace P64::User
         return gRoomDoorInfos[i].healEligible;
     }
     return false;
+  }
+
+  inline uint8_t getRoomFeatures(uint8_t floor, int16_t cellX, int16_t cellZ)
+  {
+    for (int i = 0; i < MAX_SAVED_ROOMS; i++)
+    {
+      if (gRoomDoorInfos[i].used &&
+          gRoomDoorInfos[i].floor == floor && gRoomDoorInfos[i].cellX == cellX && gRoomDoorInfos[i].cellZ == cellZ)
+        return gRoomDoorInfos[i].features;
+    }
+    return 0;
   }
 
   inline uint8_t getRoomDoorMask(uint8_t floor, int16_t cellX, int16_t cellZ)
@@ -235,6 +256,8 @@ namespace P64::User
     float weightTV = 1.0f;
     [[P64::Name("Fridge Weight"), P64::Range(0.0f, 100.0f)]]
     float weightFridge = 1.0f;
+    [[P64::Name("TV On Table Chance"), P64::Range(0.0f, 1.0f)]]
+    float tvOnTableChance = 0.5f;
 
     // Keep all uint8_t fields together AFTER all floats (4 bytes total -> 4-byte aligned, no gaps)
     [[P64::Group("Enemy Spawn Settings"), P64::Name("Min Enemies"), P64::Range(0, 8)]]
@@ -259,10 +282,8 @@ namespace P64::User
     uint8_t enemyTypes[MAX_ROOM_ENEMIES] = {};
     uint16_t enemyIds[MAX_ROOM_ENEMIES] = {};
     uint8_t propCount = 0;
-    uint8_t propTypes[MAX_ROOM_PROPS] = {};
-    uint8_t propRotIndex[MAX_ROOM_PROPS] = {};
-    float propOffsetX[MAX_ROOM_PROPS] = {};
-    float propOffsetZ[MAX_ROOM_PROPS] = {};
+    uint8_t propAliveMask = 0;
+    PropState props[MAX_ROOM_PROPS] = {};
     uint16_t propIds[MAX_ROOM_PROPS] = {};
   };
   inline levelHandlerData* gCurrentRoomData = nullptr;

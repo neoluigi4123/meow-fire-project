@@ -58,9 +58,20 @@
         "data": {
           "args": {
             "maxEnemies": "3",
+            "maxProps": " 3",
             "minEnemies": "1",
+            "minProps": "2",
             "roomSize": " 10.0f",
-            "spawnMargin": " 2.0f"
+            "spawnMargin": " 2.0f",
+            "tvOnTableChance": "0.82099998",
+            "weightCatHard": " 1.0f",
+            "weightCatNormal": " 1.0f",
+            "weightDogHard": " 1.0f",
+            "weightDogNormal": " 1.0f",
+            "weightFridge": "0",
+            "weightSmallFire": " 1.0f",
+            "weightTV": "13.7309999",
+            "weightTable": "20.9839993"
           },
           "script": 14619245350747256184
         },

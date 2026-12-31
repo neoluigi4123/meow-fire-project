@@ -3,6 +3,7 @@
 #include "scene/components/rigidBody.h"
 #include "scene/components/collBody.h"
 #include "scene/components/charBody.h"
+#include <bit>
 #include <cmath>
 #include <cstdlib>
 #include "CharacterData.h"
@@ -12,6 +13,7 @@
 namespace
 {
   constexpr float SPAWN_GRACE = 0.3f;// no reactions right after spawning (debris landing...)
+  constexpr float OOB_Y = -3.0f; // same as destroyOob
   constexpr float PUSH_CORRECTION = 6.0f; // extra push speed per meter of overlap
 
   float randRange(float min, float max)
@@ -19,11 +21,39 @@ namespace
     return min + (max - min) * (float)(rand() % 1000) / 999.0f;
   }
 
-  // Closest point to (x, z) on the XZ rectangle of an AABB
-  void closestOnAabbXZ(const P64::Coll::AABB &box, float x, float z, float &outX, float &outZ)
+  // std::isfinite() is always true with -ffast-math, so check the bits
+  bool isNotFinite(float v)
   {
-    outX = x < box.min.x ? box.min.x : (x > box.max.x ? box.max.x : x);
-    outZ = z < box.min.z ? box.min.z : (z > box.max.z ? box.max.z : z);
+    return (std::bit_cast<uint32_t>(v) & 0x7F800000) == 0x7F800000;
+  }
+
+  // Drawing an object that fell too far (or with an invalid transform) crashes the console
+  bool isOutOfWorld(const P64::Object &obj)
+  {
+    return isNotFinite(obj.pos.x) || isNotFinite(obj.pos.y) || isNotFinite(obj.pos.z)
+      || isNotFinite(obj.rot.x) || isNotFinite(obj.rot.y) || isNotFinite(obj.rot.z) || isNotFinite(obj.rot.w)
+      || obj.pos.y <= OOB_Y;
+  }
+
+  float clamp(float v, float min, float max)
+  {
+    return v < min ? min : (v > max ? max : v);
+  }
+
+  fm_vec3_t closestOnBox(const P64::Object &obj, const P64::Coll::Collider &box, float x, float z, float minY, float maxY, float &outY)
+  {
+    const fm_vec3_t half = box.halfExtend() * obj.scale;
+    fm_vec3_t closest = box.worldCenter();
+
+    for (int i = 0; i < 4; ++i) {
+      outY = clamp(closest.y, minY, maxY);
+      fm_vec3_t local = box.toLocalSpace({x, outY, z});
+      local.x = clamp(local.x, -half.x, half.x);
+      local.y = clamp(local.y, -half.y, half.y);
+      local.z = clamp(local.z, -half.z, half.z);
+      closest = box.toWorldSpace(local);
+    }
+    return closest;
   }
 }
 
@@ -101,7 +131,8 @@ namespace P64::Script::C7A3D5E91B2F4068
   void update(Object& obj, Data *data, float deltaTime)
   {
     data->age += deltaTime;
-    if (!data->broken && data->despawnTime > 0.0f && data->age >= data->despawnTime) {
+    bool expired = data->despawnTime > 0.0f && data->age >= data->despawnTime;
+    if (!data->broken && (expired || isOutOfWorld(obj))) {
       data->broken = true;
       obj.remove();
     }
@@ -160,11 +191,14 @@ namespace P64::Script::C7A3D5E91B2F4068
     const auto &ps = pBody->getBody().getSettings();
     const auto &box = collComp->collider.worldAabb();
 
-    // Player vs prop in XZ, using the closest point of the prop's bounding box
-    float cx, cz;
-    closestOnAabbXZ(box, player->pos.x, player->pos.z, cx, cz);
-    float nx = cx - player->pos.x;
-    float nz = cz - player->pos.z;
+    float feetY = player->pos.y + ps.centerOffset.y - ps.height * 0.5f;
+    float headY = feetY + ps.height;
+
+    // Player vs prop in XZ, using the closest point of the prop's box
+    float lineY;
+    const fm_vec3_t closest = closestOnBox(obj, collComp->collider, player->pos.x, player->pos.z, feetY, headY, lineY);
+    float nx = closest.x - player->pos.x;
+    float nz = closest.z - player->pos.z;
     float dist = std::sqrt(nx * nx + nz * nz);
     if (dist > 0.001f) {
       nx /= dist;
@@ -178,9 +212,8 @@ namespace P64::Script::C7A3D5E91B2F4068
       else { nx = std::sin(pData->curYaw); nz = std::cos(pData->curYaw); }
     }
 
-    float feetY = player->pos.y + ps.centerOffset.y - ps.height * 0.5f;
-    float headY = feetY + ps.height;
-    bool verticalOverlap = feetY < box.max.y - 0.05f && headY > box.min.y;
+    bool verticalOverlap = feetY < box.max.y - 0.05f && headY > box.min.y
+      && std::fabs(closest.y - lineY) < 0.1f;
     bool touching = verticalOverlap && dist <= ps.radius + data->touchMargin;
 
     // attacks

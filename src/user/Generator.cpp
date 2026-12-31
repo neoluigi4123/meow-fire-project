@@ -267,7 +267,11 @@ namespace P64::Script::C3B25526DBF00284
 
     int16_t worldCellX = (int16_t)floorf(pos.x / ROOM_SIZE + 0.5f);
     int16_t worldCellZ = (int16_t)floorf(pos.z / ROOM_SIZE + 0.5f);
-    User::setRoomDoorMask(data->currentFloor, worldCellX, worldCellZ, r.doorMask, r.type == DEADEND_ROOM && r.depth >= 2);
+    uint8_t features = 0;
+    if (r.type == HUB_STAIRS_ROOM) features |= User::ROOM_HAS_STAIRS_DOWN;
+    if (r.hasStairsUp) features |= User::ROOM_HAS_STAIRS_UP;
+    if (r.hasBoss) features |= User::ROOM_HAS_BOSS;
+    User::setRoomDoorMask(data->currentFloor, worldCellX, worldCellZ, r.doorMask, r.type == DEADEND_ROOM && r.depth >= 2, features);
 
     data->roomIds[i] = obj.getScene().addObject(prefab, pos, {1, 1, 1}, ROT[r.rot]);
 

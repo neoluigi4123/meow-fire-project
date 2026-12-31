@@ -52,7 +52,7 @@ namespace P64::Script::CAE1FE30BF923578
     for (uint8_t i = 0; i < gPendingEnemyRemovalCount; i++)
     {
       if (Object *enemy = scene.getObjectById(gPendingEnemyRemovals[i]))
-        scene.removeObject(*enemy);
+        enemy->remove();
     }
     gPendingEnemyRemovalCount = 0;
   }
@@ -195,12 +195,118 @@ namespace P64::Script::CAE1FE30BF923578
     return 0;
   }
 
-  static void spawnProps(Object &obj, Data *data)
+  constexpr float PROP_RADIUS[PROP_COUNT] = {
+    1.0f, // PROP_TABLE
+    1.0f, // PROP_TV
+    1.1f, // PROP_FRIDGE
+  };
+
+  constexpr float WALL_THICKNESS = 1.0f;
+  constexpr float SPAWN_GAP = 0.1f;
+  constexpr float CENTER_CLEARANCE = 0.8f;
+  constexpr float ENEMY_HALF_SIZE = 0.6f;
+  constexpr int SPAWN_ATTEMPTS = 32;
+  constexpr float TABLE_TOP_Y = 1.02f;
+  constexpr float PROP_FELL_Y = -0.25f;
+
+  struct Footprint
   {
-    if (data->propsSpawned) return;
+    float x, z;
+    float halfX, halfZ;
+  };
 
-    auto &scene = obj.getScene();
+  static Footprint getFootprint(const fm_quat_t &rot, const fm_vec3_t &half, const fm_vec3_t &center)
+  {
+    const fm_vec3_t c = rot * center;
+    const fm_vec3_t ax = rot * fm_vec3_t{half.x, 0.0f, 0.0f};
+    const fm_vec3_t ay = rot * fm_vec3_t{0.0f, half.y, 0.0f};
+    const fm_vec3_t az = rot * fm_vec3_t{0.0f, 0.0f, half.z};
+    return {
+      c.x, c.z,
+      fabsf(ax.x) + fabsf(ay.x) + fabsf(az.x),
+      fabsf(ax.z) + fabsf(ay.z) + fabsf(az.z)
+    };
+  }
 
+  static Footprint getPropFootprint(const User::PropState &prop)
+  {
+    const float radius = PROP_RADIUS[prop.type];
+    return { prop.offset.x, prop.offset.z, radius, radius };
+  }
+
+  static float getSeparation(const Footprint &a, const Footprint &b)
+  {
+    float sepX = fabsf(a.x - b.x) - a.halfX - b.halfX;
+    float sepZ = fabsf(a.z - b.z) - a.halfZ - b.halfZ;
+    return sepX > sepZ ? sepX : sepZ;
+  }
+
+  constexpr Footprint CENTER_AREA = {0.0f, 0.0f, CENTER_CLEARANCE, CENTER_CLEARANCE};
+
+  struct OccupiedAreas
+  {
+    Footprint areas[4 + User::MAX_ROOM_PROPS + User::MAX_ROOM_ENEMIES];
+    uint8_t count = 0;
+
+    void add(const Footprint &fp) { areas[count++] = fp; }
+
+    float separation(const Footprint &fp) const
+    {
+      float best = 1000.0f;
+      for (uint8_t i = 0; i < count; i++)
+      {
+        float sep = getSeparation(fp, areas[i]);
+        if (sep < best) best = sep;
+      }
+      return best;
+    }
+  };
+
+  // Stairs and boss
+  static void addRoomAreas(const Object &obj, const Data *data, OccupiedAreas &occupied)
+  {
+    int16_t cellX = (int16_t)std::floor(obj.pos.x / data->roomSize + 0.5f);
+    int16_t cellZ = (int16_t)std::floor(obj.pos.z / data->roomSize + 0.5f);
+    uint8_t features = User::getRoomFeatures(User::gCurrentFloor, cellX, cellZ);
+
+    // Measured on the meshes, before the room's own rotation
+    if (features & User::ROOM_HAS_STAIRS_DOWN)
+      occupied.add(getFootprint(obj.rot, {1.6f, 0.0f, 1.05f}, {1.6f, 0.0f, 2.95f}));
+    if (features & User::ROOM_HAS_STAIRS_UP) // the Stairs prefab is turned 180 degrees from the room
+      occupied.add(getFootprint(obj.rot, {1.45f, 0.0f, 0.95f}, {-1.6f, 0.0f, -2.9f}));
+    if (features & User::ROOM_HAS_BOSS)
+      occupied.add(getFootprint(obj.rot, {2.23f, 0.0f, 1.21f}, {1.5f, 0.0f, -2.23f}));
+  }
+
+  static bool findSpawnSpot(const Data *data, const OccupiedAreas &occupied, const Footprint &fp, float &outX, float &outZ)
+  {
+    float halfSpread = data->roomSize * 0.5f - data->spawnMargin;
+    float inside = data->roomSize * 0.5f - WALL_THICKNESS;
+    float limitX = fminf(halfSpread, inside - fp.halfX - fabsf(fp.x));
+    float limitZ = fminf(halfSpread, inside - fp.halfZ - fabsf(fp.z));
+    if (limitX < 0.0f) limitX = 0.0f;
+    if (limitZ < 0.0f) limitZ = 0.0f;
+
+    float best = -1000.0f;
+    for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++)
+    {
+      float x = randRange(-limitX, limitX);
+      float z = randRange(-limitZ, limitZ);
+      float sep = occupied.separation({fp.x + x, fp.z + z, fp.halfX, fp.halfZ});
+      if (sep > best)
+      {
+        best = sep;
+        outX = x;
+        outZ = z;
+      }
+      if (best >= SPAWN_GAP) return true;
+    }
+    return false;
+  }
+
+  // Fills the prop list of a new room. Props that don't fit are left out.
+  static void generateProps(const Object &obj, Data *data)
+  {
     const fm_quat_t rots[4] = {
       {0.0f,  0.0f,        0.0f, 1.0f},
       {0.0f,  0.70710678f, 0.0f, 0.70710678f},
@@ -208,42 +314,118 @@ namespace P64::Script::CAE1FE30BF923578
       {0.0f, -0.70710678f, 0.0f, 0.70710678f}
     };
 
+    uint8_t range = data->maxProps - data->minProps;
+    uint8_t wanted = data->minProps + (range > 0 ? (uint8_t)(rand() % (range + 1)) : 0);
+
+    OccupiedAreas occupied;
+    occupied.add(CENTER_AREA);
+    addRoomAreas(obj, data, occupied);
+
+    // Tables go first so that the TVs can be put on them
+    uint8_t types[User::MAX_ROOM_PROPS];
+    uint8_t tableCount = 0;
+    for (uint8_t i = 0; i < wanted; i++)
+    {
+      types[i] = pickWeightedPropType(data);
+      if (types[i] == PROP_TABLE)
+      {
+        types[i] = types[tableCount];
+        types[tableCount++] = PROP_TABLE;
+      }
+    }
+
+    data->propCount = 0;
+    uint8_t nextTable = 0;
+    for (uint8_t i = 0; i < wanted; i++)
+    {
+      User::PropState prop{};
+      prop.type = types[i];
+      prop.rot = rots[rand() % 4];
+
+      bool tableFree = nextTable < data->propCount && data->props[nextTable].type == PROP_TABLE;
+      if (prop.type == PROP_TV && tableFree && randRange(0.0f, 1.0f) < data->tvOnTableChance)
+      {
+        prop.offset = data->props[nextTable++].offset;
+        prop.offset.y += TABLE_TOP_Y;
+        data->props[data->propCount++] = prop;
+        continue;
+      }
+
+      if (!findSpawnSpot(data, occupied, getPropFootprint(prop), prop.offset.x, prop.offset.z))
+        continue;
+
+      occupied.add(getPropFootprint(prop));
+      data->props[data->propCount++] = prop;
+    }
+    data->propAliveMask = (uint8_t)((1u << data->propCount) - 1u);
+  }
+
+  static void saveProps(const Data *data)
+  {
+    if (data->saveIndex < 0 || data->saveIndex >= User::MAX_SAVED_ROOMS) return;
+
+    auto &slot = User::gSavedRooms[data->saveIndex];
+    slot.propCount = data->propCount;
+    slot.propAliveMask = data->propAliveMask;
+    for (uint8_t i = 0; i < data->propCount; i++)
+      slot.props[i] = data->props[i];
+  }
+
+  // Remembers which props are broken and where the others were pushed
+  static void syncProps(Object &obj, Data *data)
+  {
+    if (!data->propsSpawned || data->propCount == 0) return;
+
+    auto &scene = obj.getScene();
+    for (uint8_t i = 0; i < data->propCount; i++)
+    {
+      if (data->propIds[i] == 0) continue;
+
+      Object *prop = scene.getObjectById(data->propIds[i]);
+      if (!prop || (prop->flags & ObjectFlags::PENDING_REMOVE))
+      {
+        data->propAliveMask &= ~(1u << i);
+        data->propIds[i] = 0;
+        continue;
+      }
+
+      data->props[i].offset = prop->pos - obj.pos;
+      data->props[i].rot = prop->rot;
+    }
+
+    saveProps(data);
+  }
+
+  static void spawnProps(Object &obj, Data *data)
+  {
+    if (data->propsSpawned) return;
+
+    auto &scene = obj.getScene();
+    const float inside = data->roomSize * 0.5f - WALL_THICKNESS;
+
     for (uint8_t i = 0; i < data->propCount; i++)
     {
       data->propIds[i] = 0;
+      if (!(data->propAliveMask & (1u << i))) continue;
+
+      auto &prop = data->props[i];
+      if (prop.offset.y < PROP_FELL_Y)
+      {
+        data->propAliveMask &= ~(1u << i);
+        continue;
+      }
+
+      const float limit = inside - PROP_RADIUS[prop.type];
+      if (fabsf(prop.offset.x) > inside) prop.offset.x = prop.offset.x > 0.0f ? limit : -limit;
+      if (fabsf(prop.offset.z) > inside) prop.offset.z = prop.offset.z > 0.0f ? limit : -limit;
 
       uint32_t prefab = 0;
-      fm_vec3_t scale{1.0f, 1.0f, 1.0f};
-      float offset = 0.0f;
-
-      if (data->propTypes[i] == PROP_TABLE)
-      {
-        prefab = "prefabs/SM_Table"_prefab;
-        scale = {1.0f, 1.0f, 1.0f};
-        offset = 0.0f;
-      }
-      else if (data->propTypes[i] == PROP_TV)
-      {
-        prefab = "prefabs/SM_TV"_prefab;
-        scale = {1.0f, 1.0f, 1.0f};
-        offset = 0.0f;
-      }
-      else if (data->propTypes[i] == PROP_FRIDGE)
-      {
-        prefab = "prefabs/SM_Fridge"_prefab;
-        scale = {1.0f, 1.0f, 1.0f};
-        offset = 0.0f;
-      }
-
+      if (prop.type == PROP_TABLE) prefab = "prefabs/SM_Table"_prefab;
+      else if (prop.type == PROP_TV) prefab = "prefabs/SM_TV"_prefab;
+      else if (prop.type == PROP_FRIDGE) prefab = "prefabs/SM_Fridge"_prefab;
       if (prefab == 0) continue;
 
-      fm_vec3_t pos = {
-        obj.pos.x + data->propOffsetX[i],
-        obj.pos.y + offset,
-        obj.pos.z + data->propOffsetZ[i]
-      };
-
-      data->propIds[i] = scene.addObject(prefab, pos, scale, rots[data->propRotIndex[i] & 3]);
+      data->propIds[i] = scene.addObject(prefab, obj.pos + prop.offset, {1.0f, 1.0f, 1.0f}, prop.rot);
     }
 
     data->propsSpawned = true;
@@ -252,6 +434,9 @@ namespace P64::Script::CAE1FE30BF923578
   static void despawnProps(Object &obj, Data *data, bool fromDestroy = false)
   {
     if (!data->propsSpawned) return;
+
+    // When destroyed, the scene itself may be going away: keep the state of the last update
+    if (!fromDestroy) syncProps(obj, data);
 
     auto &scene = obj.getScene();
     for (uint8_t i = 0; i < data->propCount; i++)
@@ -264,7 +449,7 @@ namespace P64::Script::CAE1FE30BF923578
         }
         else if (Object *prop = scene.getObjectById(data->propIds[i]))
         {
-          scene.removeObject(*prop);
+          prop->remove();
         }
         data->propIds[i] = 0;
       }
@@ -335,8 +520,17 @@ namespace P64::Script::CAE1FE30BF923578
   static void spawnEnemies(Object &obj, Data *data)
   {
     auto &scene = obj.getScene();
-    float halfSpread = data->roomSize * 0.5f - data->spawnMargin;
-    if (halfSpread < 0.0f) halfSpread = 0.0f;
+
+    OccupiedAreas solid; // what an enemy would get stuck in
+    addRoomAreas(obj, data, solid);
+    for (uint8_t i = 0; i < data->propCount; i++)
+    {
+      if (data->propAliveMask & (1u << i))
+        solid.add(getPropFootprint(data->props[i]));
+    }
+
+    OccupiedAreas occupied = solid;
+    occupied.add(CENTER_AREA);
 
     for (uint8_t i = 0; i < data->enemyCount; i++) //determines which ennemy to spawn, (set the scale and offset manually for each ennemy)
     {
@@ -397,11 +591,18 @@ namespace P64::Script::CAE1FE30BF923578
      }
 
       if (prefab == 0) continue;
+
+      const Footprint enemyArea = {0.0f, 0.0f, ENEMY_HALF_SIZE, ENEMY_HALF_SIZE};
+      float spotX = 0.0f, spotZ = 0.0f;
+      if (!findSpawnSpot(data, occupied, enemyArea, spotX, spotZ))
+        findSpawnSpot(data, solid, enemyArea, spotX, spotZ);
+      occupied.add({spotX, spotZ, ENEMY_HALF_SIZE, ENEMY_HALF_SIZE});
+
       //vector for the position of the ennemy
       fm_vec3_t pos = {
-        obj.pos.x + randRange(-halfSpread, halfSpread),
+        obj.pos.x + spotX,
         obj.pos.y + offset,
-        obj.pos.z + randRange(-halfSpread, halfSpread)
+        obj.pos.z + spotZ
       };
 
       data->enemyIds[i] = scene.addObject(prefab, pos, scale, {0, 0, 0, 1}); //spawns the ennemy
@@ -555,12 +756,10 @@ namespace P64::Script::CAE1FE30BF923578
         }
 
         data->propCount = slot.propCount;
+        data->propAliveMask = slot.propAliveMask;
         for (uint8_t k = 0; k < data->propCount; k++)
         {
-          data->propTypes[k] = slot.propTypes[k];
-          data->propRotIndex[k] = slot.propRotIndex[k];
-          data->propOffsetX[k] = slot.propOffsetX[k];
-          data->propOffsetZ[k] = slot.propOffsetZ[k];
+          data->props[k] = slot.props[k];
           data->propIds[k] = 0;
         }
         return;
@@ -578,19 +777,9 @@ namespace P64::Script::CAE1FE30BF923578
       data->enemyIds[k] = 0;
     }
 
-    float halfSpread = data->roomSize * 0.5f - data->spawnMargin;
-    if (halfSpread < 0.0f) halfSpread = 0.0f;
-
-    uint8_t propRange = data->maxProps - data->minProps;
-    data->propCount = data->minProps + (propRange > 0 ? (uint8_t)(rand() % (propRange + 1)) : 0);
-    for (uint8_t k = 0; k < data->propCount; k++)
-    {
-      data->propTypes[k] = pickWeightedPropType(data);
-      data->propRotIndex[k] = (uint8_t)(rand() % 4);
-      data->propOffsetX[k] = randRange(-halfSpread, halfSpread);
-      data->propOffsetZ[k] = randRange(-halfSpread, halfSpread);
+    generateProps(obj, data);
+    for (uint8_t k = 0; k < User::MAX_ROOM_PROPS; k++)
       data->propIds[k] = 0;
-    }
 
     if (freeSlot >= 0)
     {
@@ -605,16 +794,8 @@ namespace P64::Script::CAE1FE30BF923578
       for (uint8_t k = 0; k < data->enemyCount; k++)
         slot.enemyTypes[k] = data->enemyTypes[k];
 
-      slot.propCount = data->propCount;
-      for (uint8_t k = 0; k < data->propCount; k++)
-      {
-        slot.propTypes[k] = data->propTypes[k];
-        slot.propRotIndex[k] = data->propRotIndex[k];
-        slot.propOffsetX[k] = data->propOffsetX[k];
-        slot.propOffsetZ[k] = data->propOffsetZ[k];
-      }
-
       data->saveIndex = (int16_t)freeSlot;
+      saveProps(data);
     }
   }
 
@@ -655,6 +836,8 @@ namespace P64::Script::CAE1FE30BF923578
 
     if (!data->propsSpawned)
       spawnProps(obj, data);
+    else
+      syncProps(obj, data);
 
     if (!data->spawned)
     {

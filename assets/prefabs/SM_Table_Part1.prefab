@@ -99,7 +99,7 @@
             "debris4": "",
             "debrisCount": "0",
             "debrisSpread": " 0.0f",
-            "despawnTime": " 0.0f",
+            "despawnTime": "5.0",
             "fractureColor": "224,105,54,255",
             "fractureDuration": " 0.45f",
             "fractureEndScale": " 1.6f",
