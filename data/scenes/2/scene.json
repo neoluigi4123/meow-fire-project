@@ -7,7 +7,7 @@
       0.23642170429229736,
       1.0
     ],
-    "doClearColor": true,
+    "doClearColor": false,
     "doClearDepth": true,
     "fbFormat": 0,
     "fbHeight": 240,
@@ -108,7 +108,9 @@
         "components": [
           {
             "data": {
-              "args": {},
+              "args": {
+                "fireCar": "4149157887"
+              },
               "script": 14604819704386215537
             },
             "enabled": true,
@@ -574,7 +576,31 @@
                 "setEnv": false,
                 "setFresnel": false,
                 "setLighting": false,
-                "setPrim": false
+                "setPrim": false,
+                "tex0": {
+                  "dynPlaceholder": 0,
+                  "dynType": 1,
+                  "mirrorS": false,
+                  "mirrorT": false,
+                  "offset": [
+                    0.0,
+                    0.0
+                  ],
+                  "repeat": [
+                    64.0,
+                    64.0
+                  ],
+                  "scale": [
+                    0,
+                    0
+                  ],
+                  "set": true,
+                  "texSize": [
+                    64,
+                    64
+                  ],
+                  "texUUID": 10950923283294991000
+                }
               },
               "model": 2934715044240220941,
               "previewAnimName": "CarAction.001"
@@ -622,6 +648,16 @@
             "id": 10,
             "name": "Model (Animated)",
             "uuid": 16127939691246315732
+          },
+          {
+            "data": {
+              "args": {},
+              "script": 14114907749278428457
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 3927567770661530168
           }
         ],
         "enabled": true,
