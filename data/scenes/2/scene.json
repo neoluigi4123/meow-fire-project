@@ -2,9 +2,9 @@
   "conf": {
     "audioFreq": 32000,
     "clearColor": [
-      0.23642170429229736,
-      0.23642170429229736,
-      0.23642170429229736,
+      0.692800760269165,
+      0.9552715420722961,
+      0.89741051197052,
       1.0
     ],
     "doClearColor": true,
@@ -283,15 +283,15 @@
         "propOverrides": {},
         "proportionalScale": false,
         "rot": [
-          0.08786587417125702,
-          -0.5161242485046387,
-          0.8514807224273682,
-          0.029596278443932533
+          -0.31675484776496887,
+          -0.4710649251937866,
+          0.795241117477417,
+          -0.21296890079975128
         ],
         "scale": [
-          1.0000008344650269,
-          1.000004768371582,
-          0.9999995231628418
+          1.0000019073486328,
+          1.000008225440979,
+          1.000000238418579
         ],
         "selectable": true,
         "uuid": 2320253219,
@@ -722,6 +722,115 @@
         ],
         "selectable": true,
         "uuid": 4149157887,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 1371765891,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false,
+                "tex0": {
+                  "dynPlaceholder": 0,
+                  "dynType": 2,
+                  "mirrorS": false,
+                  "mirrorT": false,
+                  "offset": [
+                    0.0,
+                    0.0
+                  ],
+                  "repeat": [
+                    0.0,
+                    1.0
+                  ],
+                  "scale": [
+                    0,
+                    0
+                  ],
+                  "set": true,
+                  "texSize": [
+                    32,
+                    32
+                  ],
+                  "texUUID": 14310522238965798592
+                }
+              },
+              "meshFilter": "",
+              "model": 10028330721671173191
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 8843098015538896869
+          },
+          {
+            "data": {
+              "args": {
+                "interval": "0.185000002",
+                "placeholderSlot": "0",
+                "texture1": "14310522238965798592",
+                "texture2": "274921849589837716",
+                "texture3": "5657984468793546539"
+              },
+              "script": 13839569321761041752
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 4384406970682507929
+          }
+        ],
+        "enabled": true,
+        "name": "Flames",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 2040744408,
         "uuidPrefab": 0,
         "visMask": 1
       }
