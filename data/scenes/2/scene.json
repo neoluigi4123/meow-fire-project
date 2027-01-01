@@ -149,7 +149,7 @@
             "data": {
               "aspect": 0.0,
               "far": 40.0,
-              "fov": 65.0,
+              "fov": 43.0,
               "mode": 1,
               "near": 1.0,
               "orthoSize": 3.0,
@@ -180,9 +180,55 @@
         "enabled": true,
         "name": "Camera",
         "pos": [
-          0.0,
-          0.0,
-          0.0
+          1.9709436893463135,
+          0.4000000059604645,
+          -1.875748634338379
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0003643141535576433,
+          0.9423651099205017,
+          -0.017135752364993095,
+          0.33414700627326965
+        ],
+        "scale": [
+          1.0000004768371582,
+          0.9999650716781616,
+          1.000016212463379
+        ],
+        "selectable": true,
+        "uuid": 4235483901,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "color": [
+                0.6261980533599854,
+                0.8643462061882019,
+                1.0,
+                1.0
+              ],
+              "index": 0,
+              "size": 0.004999999888241291,
+              "type": 0
+            },
+            "enabled": true,
+            "id": 2,
+            "name": "Light",
+            "uuid": 17810945128247966012
+          }
+        ],
+        "enabled": true,
+        "name": "Ambient Light",
+        "pos": [
+          -0.027499999850988388,
+          3.778749942779541,
+          2.5374999046325684
         ],
         "propOverrides": {},
         "proportionalScale": false,
@@ -198,7 +244,53 @@
           1.0
         ],
         "selectable": true,
-        "uuid": 4235483901,
+        "uuid": 1620205080,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "color": [
+                0.9265175461769104,
+                0.7651484608650208,
+                0.592024028301239,
+                0.9529411792755127
+              ],
+              "index": 0,
+              "size": 0.004999999888241291,
+              "type": 1
+            },
+            "enabled": true,
+            "id": 2,
+            "name": "Light",
+            "uuid": 7911520859892149400
+          }
+        ],
+        "enabled": true,
+        "name": "Dir. Light",
+        "pos": [
+          -0.5999999642372131,
+          3.6999998092651367,
+          3.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.08786587417125702,
+          -0.5161242485046387,
+          0.8514807224273682,
+          0.029596278443932533
+        ],
+        "scale": [
+          1.0000008344650269,
+          1.000004768371582,
+          0.9999995231628418
+        ],
+        "selectable": true,
+        "uuid": 2320253219,
         "uuidPrefab": 0,
         "visMask": 1
       },
@@ -240,6 +332,320 @@
         ],
         "selectable": true,
         "uuid": 2493503617,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 18355616922592052747
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 8062883389401450187
+          }
+        ],
+        "enabled": true,
+        "name": "FarMap",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 2081521643,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 1371765891,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 12834686358641399732
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 10494842347790569400
+          }
+        ],
+        "enabled": true,
+        "name": "FarGrassBlades",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 4177447462,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "culling": false,
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "meshFilter": "",
+              "model": 14329700704293898043
+            },
+            "enabled": true,
+            "id": 1,
+            "name": "Model (Static)",
+            "uuid": 13015214250106128446
+          }
+        ],
+        "enabled": true,
+        "name": "Road",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 1747497983,
+        "uuidPrefab": 0,
+        "visMask": 1
+      },
+      {
+        "children": [],
+        "components": [
+          {
+            "data": {
+              "layerIdx": 758828833,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "model": 2934715044240220941,
+              "previewAnimName": "CarAction.001"
+            },
+            "enabled": true,
+            "id": 10,
+            "name": "Model (Animated)",
+            "uuid": 10041061662053321471
+          },
+          {
+            "data": {
+              "layerIdx": 1371765891,
+              "material": {
+                "depth": 0,
+                "env": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "fresnel": 0,
+                "fresnelColor": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "lighting": false,
+                "prim": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "setDepth": false,
+                "setEnv": false,
+                "setFresnel": false,
+                "setLighting": false,
+                "setPrim": false
+              },
+              "model": 10220406517154182939,
+              "previewAnimName": "CarAction.001"
+            },
+            "enabled": true,
+            "id": 10,
+            "name": "Model (Animated)",
+            "uuid": 16127939691246315732
+          }
+        ],
+        "enabled": true,
+        "name": "FireCar",
+        "pos": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "propOverrides": {},
+        "proportionalScale": false,
+        "rot": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "selectable": true,
+        "uuid": 4149157887,
         "uuidPrefab": 0,
         "visMask": 1
       }
