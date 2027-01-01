@@ -7,7 +7,7 @@
       0.23642170429229736,
       1.0
     ],
-    "doClearColor": false,
+    "doClearColor": true,
     "doClearDepth": true,
     "fbFormat": 0,
     "fbHeight": 240,
@@ -109,7 +109,9 @@
           {
             "data": {
               "args": {
-                "fireCar": "4149157887"
+                "fireCar": "4149157887",
+                "uvTransitionDuration": "0.504999995",
+                "uvTransitionSteps": "9"
               },
               "script": 14604819704386215537
             },
@@ -508,7 +510,31 @@
                 "setEnv": false,
                 "setFresnel": false,
                 "setLighting": false,
-                "setPrim": false
+                "setPrim": false,
+                "tex0": {
+                  "dynPlaceholder": 0,
+                  "dynType": 1,
+                  "mirrorS": false,
+                  "mirrorT": false,
+                  "offset": [
+                    0.0,
+                    0.0
+                  ],
+                  "repeat": [
+                    16.0,
+                    16.0
+                  ],
+                  "scale": [
+                    0,
+                    0
+                  ],
+                  "set": true,
+                  "texSize": [
+                    0,
+                    0
+                  ],
+                  "texUUID": 0
+                }
               },
               "meshFilter": "",
               "model": 14329700704293898043
@@ -517,6 +543,20 @@
             "id": 1,
             "name": "Model (Static)",
             "uuid": 13015214250106128446
+          },
+          {
+            "data": {
+              "args": {
+                "uScrollSpeed": " 1.0f",
+                "xScrollSpeed": " 0.0f",
+                "yScrollSpeed": "-25.0f"
+              },
+              "script": 14356961495219334809
+            },
+            "enabled": true,
+            "id": 0,
+            "name": "Code",
+            "uuid": 4238388112863601643
           }
         ],
         "enabled": true,

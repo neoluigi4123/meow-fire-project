@@ -14,11 +14,19 @@ namespace P64::Script::CAAEBE243890DE71
 
   P64_DATA(
     float stickMax = 0.0f;
-    int8_t selectionID = 0;
-    bool stickNeutral = 1;
     [[P64::Name("Fire Car")]]
     ObjectRef fireCar;
+    int8_t selectionID = 0;
+    bool stickNeutral = 1;
     int8_t buttonUvSelection = -1;
+    [[P64::Group("Fire Car UV Transition"), P64::Name("Step Count (lower = chunkier)"), P64::Range(1, 16)]]
+    uint8_t uvTransitionSteps = 4;
+    [[P64::Name("Transition Duration (s)"), P64::Range(0.1, 1.0)]]
+    float uvTransitionDuration = 0.8f;
+    [[P64::Group("")]]
+    float buttonUvStartOffset = 0.0f;
+    float buttonUvTargetOffset = 0.0f;
+    float buttonUvElapsed = 0.0f;
   );
 
   constexpr uint8_t BUTTONS_UV_PLACEHOLDER_SLOT = 0;
@@ -56,25 +64,93 @@ namespace P64::Script::CAAEBE243890DE71
     return animModel;
   }
 
-  static void applyButtonUV(Object& obj, Data *data)
+  static void updateButtonUV(Object& obj, Data *data, float deltaTime)
   {
     auto *animModel = findButtonsAnimModel(obj, data);
     if (!animModel) return;
     auto *placeholder = animModel->getMatInstance().getPlaceholder(BUTTONS_UV_PLACEHOLDER_SLOT);
     if (!placeholder) return;
 
-    placeholder->tile.phType = P64::Renderer::Material::Tile::PlaceholderType::TILE;
-    placeholder->tile.t.setOffset(
-      data->selectionID == BTN_STAFF_ROLL ? BUTTONS_ATLAS_HALF_SIZE : 0.0f
-    );
-    placeholder->tile.t.setRepeat(BUTTONS_ATLAS_HALF_SIZE);
-    placeholder->update();
-    data->buttonUvSelection = data->selectionID;
+    bool changed = false;
+    if (placeholder->tile.phType != P64::Renderer::Material::Tile::PlaceholderType::TILE)
+    {
+      placeholder->tile.phType = P64::Renderer::Material::Tile::PlaceholderType::TILE;
+      changed = true;
+    }
+
+    const uint16_t repeat = static_cast<uint16_t>(BUTTONS_ATLAS_HALF_SIZE * 16.0f);
+    if (placeholder->tile.t.repeat != repeat)
+    {
+      placeholder->tile.t.setRepeat(BUTTONS_ATLAS_HALF_SIZE);
+      changed = true;
+    }
+
+    if (data->buttonUvSelection != data->selectionID)
+    {
+      data->buttonUvStartOffset = static_cast<float>(placeholder->tile.t.offset) / 64.0f;
+      data->buttonUvTargetOffset =
+        data->selectionID == BTN_STAFF_ROLL ? BUTTONS_ATLAS_HALF_SIZE : 0.0f;
+      data->buttonUvElapsed = 0.0f;
+      data->buttonUvSelection = data->selectionID;
+    }
+
+    float offset = data->buttonUvTargetOffset;
+    if (data->uvTransitionSteps > 0 && data->uvTransitionDuration > 0.0f)
+    {
+      if (deltaTime > 0.0f)
+        data->buttonUvElapsed += deltaTime;
+
+      if (data->uvTransitionSteps == 1)
+      {
+        offset = data->buttonUvElapsed >= data->uvTransitionDuration
+          ? data->buttonUvTargetOffset
+          : data->buttonUvStartOffset;
+      }
+      else
+      {
+        uint8_t completedSteps = data->uvTransitionSteps;
+        if (data->buttonUvElapsed < data->uvTransitionDuration)
+        {
+          const float stepDuration =
+            data->uvTransitionDuration / data->uvTransitionSteps;
+          completedSteps = static_cast<uint8_t>(data->buttonUvElapsed / stepDuration);
+        }
+
+        const float progress =
+          static_cast<float>(completedSteps) / data->uvTransitionSteps;
+        offset = data->buttonUvStartOffset +
+          (data->buttonUvTargetOffset - data->buttonUvStartOffset) * progress;
+      }
+    }
+    else
+    {
+      offset = data->buttonUvTargetOffset;
+    }
+
+    const uint16_t targetOffset = static_cast<uint16_t>(offset * 64.0f);
+    if (placeholder->tile.t.offset != targetOffset)
+    {
+      placeholder->tile.t.setOffset(offset);
+      changed = true;
+    }
+
+    if (changed) placeholder->update();
+  }
+
+  static bool isButtonUVTransitioning(const Data *data)
+  {
+    return data->buttonUvSelection == data->selectionID &&
+      data->buttonUvStartOffset != data->buttonUvTargetOffset &&
+      data->uvTransitionSteps > 0 &&
+      data->uvTransitionDuration > 0.0f &&
+      data->buttonUvElapsed < data->uvTransitionDuration;
   }
 
   void init(Object& obj, Data *data)
   {
     if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
+    if (data->uvTransitionSteps == 0) data->uvTransitionSteps = 4;
+    if (data->uvTransitionDuration <= 0.0f) data->uvTransitionDuration = 0.8f;
     data->stickNeutral = 1;
     data->buttonUvSelection = -1;
   }
@@ -85,7 +161,12 @@ namespace P64::Script::CAAEBE243890DE71
     auto inp = joypad_get_inputs(JOYPAD_PORT_1);
     float sy = inp.stick_y / data->stickMax;
 
-    if (data->stickNeutral)
+    if (isButtonUVTransitioning(data))
+    {
+      if (sy > -0.25f && sy < 0.25f)
+        data->stickNeutral = true;
+    }
+    else if (data->stickNeutral)
     {
       if (sy < -0.5f) // Stick down -> move down the list
       {
@@ -107,8 +188,7 @@ namespace P64::Script::CAAEBE243890DE71
     if (data->selectionID >= BTN_COUNT) data->selectionID = 0;
     if (data->selectionID < 0) data->selectionID = BTN_COUNT - 1;
 
-    if (data->buttonUvSelection != data->selectionID)
-      applyButtonUV(obj, data);
+    updateButtonUV(obj, data, deltaTime);
 
     // Check if button A is pressed to enter scene transition
     auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
@@ -129,7 +209,7 @@ namespace P64::Script::CAAEBE243890DE71
   void onEvent(Object& obj, Data *data, const ObjectEvent &event)
   {
     if (event.type == EVENT_TYPE_READY)
-      applyButtonUV(obj, data);
+      updateButtonUV(obj, data, 0.0f);
   }
 
 }
