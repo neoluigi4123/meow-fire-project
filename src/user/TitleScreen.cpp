@@ -2,12 +2,13 @@
 #include "scene/sceneManager.h"
 #include "scene/components/animModel.h"
 #include "GameManagerData.h"
+#include "Fade.h"
 
 namespace P64::Script::CAAEBE243890DE71
 {
   enum BTNType : uint8_t
   {
-    BTN_START = 0,      // Scene 5 is tutorial followed by game loop
+    BTN_START = 0,      // Scene 6 is the intro slide show, followed by tutorial (5) then game loop (1)
     BTN_STAFF_ROLL = 1, // Scene 3 is staff roll
     BTN_COUNT
   };
@@ -157,6 +158,13 @@ namespace P64::Script::CAAEBE243890DE71
 
   void update(Object& obj, Data *data, float deltaTime)
   {
+    // Already leaving: ignore inputs, only let the button animation finish
+    if (User::Fade::gScenePending)
+    {
+      updateButtonUV(obj, data, deltaTime);
+      return;
+    }
+
     // Get stick angle
     auto inp = joypad_get_inputs(JOYPAD_PORT_1);
     float sy = inp.stick_y / data->stickMax;
@@ -197,7 +205,7 @@ namespace P64::Script::CAAEBE243890DE71
       switch (data->selectionID)
       {
         case BTN_START:
-          SceneManager::load(User::gHasPlayedGameThisSession ? 1 : 5);
+          User::Fade::toScene(User::gHasPlayedGameThisSession ? 1 : 6, 0.5f, 0.5f);
           break;
         case BTN_STAFF_ROLL:
           SceneManager::load(3);

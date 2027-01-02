@@ -97,6 +97,7 @@ namespace P64::Script::C91313F286B5E1B1
     {
       case "TitleScreen"_scene:
       case "Staff Rolls"_scene:   data->music = playSong("Audio/Songs/title_screen_loop.wav64"_asset, data->volume); break;
+      case "IntroSlideShow"_scene: data->music = playSong("Audio/Songs/cinematic_loop.wav64"_asset, data->volume); break;
       case "TutorialScene"_scene: data->music = playSong("Audio/Songs/ingame_A_loop.wav64"_asset, data->volume); break;
       case "Scene"_scene:         playTrack(data, TRACK_INGAME_LOOP); break;
       case "EndScreen"_scene:
