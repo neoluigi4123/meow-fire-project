@@ -3,6 +3,7 @@
 #include "scene/components/animModel.h"
 #include "GameManagerData.h"
 #include "Fade.h"
+#include "Sfx.h"
 
 namespace P64::Script::CAAEBE243890DE71
 {
@@ -223,7 +224,11 @@ namespace P64::Script::CAAEBE243890DE71
               }
             }
           }
-
+          P64::User::playSfx(
+            "Audio/SFX/TitleScreen/titleScreenSiren.wav64"_asset,
+            1.0f,
+            1.0f
+          );
           User::Fade::toScene(User::gHasPlayedGameThisSession ? 1 : 6, 2.0f, 0.5f);
           break;
         }
