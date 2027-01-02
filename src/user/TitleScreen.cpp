@@ -206,20 +206,21 @@ namespace P64::Script::CAAEBE243890DE71
       {
         case BTN_START:
         {
-          // Play the driving to city animation on the car
-          Object* car = data->fireCar.get();
-          auto* animModel = car
-            ? car->getComponent<P64::Comp::AnimModel>()
-            : nullptr;
-
-          if (animModel)
+          // Play the driving to city animation on the car and its glowing part
+          // (both are animated models on the same object so rip ToT)
+          if (Object* car = data->fireCar.get())
           {
-            animModel->setMainAnim(0);
-
-            if (auto* mainAnim = animModel->getMainAnim())
+            for (uint32_t i = 0; ; ++i)
             {
-              t3d_anim_set_playing(mainAnim, true);
-              t3d_anim_update(mainAnim, 0.0f);
+              auto* animModel = car->getComponent<P64::Comp::AnimModel>(i);
+              if (!animModel) break;
+
+              animModel->setMainAnim(0);
+              if (auto* mainAnim = animModel->getMainAnim())
+              {
+                t3d_anim_set_playing(mainAnim, true);
+                t3d_anim_update(mainAnim, 0.0f);
+              }
             }
           }
 
