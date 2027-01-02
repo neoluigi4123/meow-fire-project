@@ -643,7 +643,7 @@
                 }
               },
               "model": 2934715044240220941,
-              "previewAnimName": "CarAction.001"
+              "previewAnimName": "Driving"
             },
             "enabled": true,
             "id": 10,
@@ -682,7 +682,7 @@
                 "setPrim": false
               },
               "model": 10220406517154182939,
-              "previewAnimName": "CarAction.001"
+              "previewAnimName": "Driving"
             },
             "enabled": true,
             "id": 10,

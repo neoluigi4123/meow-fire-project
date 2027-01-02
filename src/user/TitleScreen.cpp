@@ -205,8 +205,27 @@ namespace P64::Script::CAAEBE243890DE71
       switch (data->selectionID)
       {
         case BTN_START:
-          User::Fade::toScene(User::gHasPlayedGameThisSession ? 1 : 6, 0.5f, 0.5f);
+        {
+          // Play the driving to city animation on the car
+          Object* car = data->fireCar.get();
+          auto* animModel = car
+            ? car->getComponent<P64::Comp::AnimModel>()
+            : nullptr;
+
+          if (animModel)
+          {
+            animModel->setMainAnim(0);
+
+            if (auto* mainAnim = animModel->getMainAnim())
+            {
+              t3d_anim_set_playing(mainAnim, true);
+              t3d_anim_update(mainAnim, 0.0f);
+            }
+          }
+
+          User::Fade::toScene(User::gHasPlayedGameThisSession ? 1 : 6, 2.0f, 0.5f);
           break;
+        }
         case BTN_STAFF_ROLL:
           SceneManager::load(3);
           break;
