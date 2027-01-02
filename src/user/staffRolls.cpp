@@ -50,6 +50,7 @@ namespace
 
     { "Special Thanks To", CreditRole::SectionHeader, 14.0f },
     { "Nico Sinban",           CreditRole::Name, 10.0f },
+    { "Cyrb",                  CreditRole::Name, 10.0f },
     { "Playtesters",           CreditRole::Name, 10.0f },
     { "The N64Brew Community", CreditRole::Name, 44.0f },
 
