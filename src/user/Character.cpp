@@ -12,6 +12,7 @@
 #define private public
 #include "scene/components/animModel.h"
 #undef private
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -22,6 +23,7 @@
 #include "levelHandlerData.h"
 #include "GameManagerData.h"
 #include "WaterSpill.h"
+#include "Sfx.h"
 
 static inline float wrapAngle(float a)
 {
@@ -385,6 +387,7 @@ static bool runsIntoProp(P64::Object &obj, const P64::Coll::CharacterBody &body,
 namespace P64::Script::C4E8B9D13A5C0760
 {
   P64_DATA_TYPE(User::CharacterData);
+  static float footstepTimer = 0.0f;
 
   // Spawns the fire effect
   static void syncFireFx(Object &obj, Data *data)
@@ -418,6 +421,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   {
     // initialization, this is called once when the object spawns
     destroyZoomiesTrail();
+    footstepTimer = 0.0f;
     gPlayerObj = &obj;
     if (data->speed <= 0.0f) data->speed = 2.5f;
     if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
@@ -491,6 +495,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   void destroy(Object& obj, Data *data)
   {
     // clean-up, this is called when the object gets deleted
+    footstepTimer = 0.0f;
     destroyZoomiesTrail();
     if (gPlayerObj == &obj) gPlayerObj = nullptr; // This is used to clean up some unused pointed ref
   }
@@ -918,6 +923,25 @@ namespace P64::Script::C4E8B9D13A5C0760
 
     float horizSpeed = std::sqrt(dx * dx + dz * dz);
     float vertSpeed  = std::fabs(dy);
+
+    constexpr float FOOTSTEP_INTERVAL = 0.38f;
+    if (body.isOnFloor() && horizSpeed > 0.1f)
+    {
+      footstepTimer -= deltaTime;
+      if (footstepTimer <= 0.0f)
+      {
+        P64::User::playSfx(
+          "Audio/SFX/CatPlayer/FootStep.wav64"_asset,
+          0.5f, // Volume
+          P64::User::randomFloat(1.7f, 2.1f) // Pitch
+        );
+        footstepTimer = std::clamp(FOOTSTEP_INTERVAL * 4.0f / horizSpeed, 0.05f, 0.6f);
+      }
+    }
+    else
+    {
+      footstepTimer = 0.0f;
+    }
 
     float dHoriz = horizSpeed - data->prevHorizSpeed;
     float dVert  = vertSpeed  - data->prevVertSpeed;
