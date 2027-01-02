@@ -93,7 +93,7 @@ namespace P64::Script::CC5C799850628C1C
   constexpr float APPROACH_MAX_TIME = 3.7f; //Si le joueur fuit trop longtemps, repasse en roam
 
   // Mouvement & Réactions aux coups
-  constexpr float TURN_SPEED = 7.0f;
+  constexpr float TURN_SPEED = 5.0f;
   constexpr float BRAKE = 8.0f;
   constexpr float WATER_HIT_RADIUS = 0.8f;
   constexpr float HIT_COOLDOWN = 0.75f;
@@ -373,7 +373,7 @@ namespace P64::Script::CC5C799850628C1C
         {
           setAnim(obj, 2); // 2 is attacking
           data->attackImpactPending = true;
-          data->attackImpactTimer = 0.75f;
+          data->attackImpactTimer = 0.6f;
         }
       }
     }
