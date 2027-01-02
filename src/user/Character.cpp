@@ -388,6 +388,7 @@ namespace P64::Script::C4E8B9D13A5C0760
 {
   P64_DATA_TYPE(User::CharacterData);
   static float footstepTimer = 0.0f;
+  static float catMeowCooldown = 0.0f;
 
   // Spawns the fire effect
   static void syncFireFx(Object &obj, Data *data)
@@ -422,6 +423,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     // initialization, this is called once when the object spawns
     destroyZoomiesTrail();
     footstepTimer = 0.0f;
+    catMeowCooldown = 0.0f;
     gPlayerObj = &obj;
     if (data->speed <= 0.0f) data->speed = 2.5f;
     if (data->stickMax <= 0.0f) data->stickMax = 80.0f;
@@ -496,6 +498,7 @@ namespace P64::Script::C4E8B9D13A5C0760
   {
     // clean-up, this is called when the object gets deleted
     footstepTimer = 0.0f;
+    catMeowCooldown = 0.0f;
     destroyZoomiesTrail();
     if (gPlayerObj == &obj) gPlayerObj = nullptr; // This is used to clean up some unused pointed ref
   }
@@ -602,6 +605,7 @@ namespace P64::Script::C4E8B9D13A5C0760
     if(data->bounceCooldown > 0.0f) data->bounceCooldown -= deltaTime;
     if(data->knockbackTimer > 0.0f) data->knockbackTimer -= deltaTime;
     if(data->attackCooldown > 0.0f) data->attackCooldown -= deltaTime;
+    if(catMeowCooldown > 0.0f) catMeowCooldown -= deltaTime;
 
     // bounce combo expires if no new bounce happens in time
     if (data->bounceCombo > 0)
@@ -623,7 +627,16 @@ namespace P64::Script::C4E8B9D13A5C0760
     auto btns = joypad_get_buttons_pressed(JOYPAD_PORT_1);
     bool stopZoomies = false;
     if (!data->zoomies) {
-      if (btns.a && data->zoomiesGauge >= 1.0f) data->zoomies = true;
+      if (btns.a && data->zoomiesGauge >= 1.0f){
+        data->zoomies = true;
+      } else if (btns.a && data->zoomiesGauge < 1.0f && catMeowCooldown <= 0.0f) {
+        P64::User::playSfx(
+          "Audio/SFX/CatPlayer/normal_meow.wav64"_asset,
+          0.9f, // Volume
+          P64::User::randomFloat(1.2f, 2.6f) // Pitch
+        );
+        catMeowCooldown = 0.2f;
+      }
     } else {
       data->zoomiesGauge -= data->zoomiesGaugeDecaySpeed * deltaTime;
       if (data->zoomiesGauge <= 0.0f) stopZoomies = true;
